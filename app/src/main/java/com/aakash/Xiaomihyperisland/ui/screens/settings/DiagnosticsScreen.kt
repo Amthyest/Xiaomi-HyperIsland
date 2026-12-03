@@ -4,9 +4,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,38 +13,21 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Android
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -67,7 +49,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -84,7 +65,12 @@ import com.aakash.Xiaomihyperisland.service.diagnostics.DiagnosticEvent
 import com.aakash.Xiaomihyperisland.service.diagnostics.DiagnosticsStore
 import com.aakash.Xiaomihyperisland.ui.components.ExpressiveGroupCard
 import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperMonoTextStyle
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import com.aakash.Xiaomihyperisland.util.XiaomiNotificationHelper
 import com.aakash.Xiaomihyperisland.util.isNotificationServiceEnabled
 import com.aakash.Xiaomihyperisland.util.isPostNotificationsEnabled
@@ -196,39 +182,41 @@ fun DiagnosticsContent(
     onReconnect: (() -> Unit)? = null,
     onCopyDiagnostics: () -> Unit
 ) {
+    val hyperColors = HyperUiTheme.colors
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val cardBorder = BorderStroke(
+        width = 0.8.dp,
+        color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
+    )
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = hyperColors.background,
         topBar = {
             LargeTopAppBar(
-                title = { Text(stringResource(R.string.diagnostics_title)) },
+                title = { Text(stringResource(R.string.diagnostics_title), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    FilledTonalIconButton(
-                        onClick = onBack,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                        )
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                    }
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back),
+                        onClick = onBack
+                    )
                 },
                 actions = {
                     if (onReportError != null) {
-                        IconButton(onClick = onReportError) {
-                            Icon(
-                                imageVector = Icons.Default.BugReport,
-                                contentDescription = stringResource(R.string.bug_report),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
+                        HyperHeaderActionButton(
+                            icon = HyperIcons.Bug,
+                            contentDescription = stringResource(R.string.bug_report),
+                            onClick = onReportError,
+                            tint = hyperColors.orange,
+                            modifier = Modifier.padding(end = 8.dp)
+                        )
                     }
                 },
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
+                    containerColor = hyperColors.background,
+                    scrolledContainerColor = hyperColors.surface
                 )
             )
         }
@@ -236,39 +224,33 @@ fun DiagnosticsContent(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding),
+                .padding(padding)
+                .navigationBarsPadding(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // --- 1. OVERVIEW HERO CARD ---
             item {
+                val heroAccent = if (data.serviceConnected) hyperColors.success else hyperColors.alert
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+                    colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                    border = cardBorder,
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(modifier = Modifier.padding(20.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .background(
-                                        color = if (data.serviceConnected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                                        else MaterialTheme.colorScheme.error.copy(alpha = 0.12f),
-                                        shape = CircleShape
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = if (data.serviceConnected) Icons.Default.CheckCircle else Icons.Default.Warning,
-                                    contentDescription = null,
-                                    tint = if (data.serviceConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.size(26.dp)
-                                )
-                            }
+                            HyperIconBadge(
+                                icon = if (data.serviceConnected) HyperIcons.CheckCircle else HyperIcons.Warning,
+                                tint = heroAccent,
+                                size = 48.dp,
+                                iconSize = 24.dp,
+                                cornerRadius = 15.dp
+                            )
 
                             Spacer(modifier = Modifier.width(16.dp))
 
@@ -277,27 +259,26 @@ fun DiagnosticsContent(
                                     text = stringResource(R.string.diagnostic_service),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    color = hyperColors.primaryText
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = stringResource(if (data.serviceConnected) R.string.connected else R.string.disconnected),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = if (data.serviceConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                                    color = heroAccent,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }
 
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = if (data.serviceConnected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
-                                else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
+                                color = if (data.serviceConnected) hyperColors.successContainer else hyperColors.alertContainer
                             ) {
                                 Text(
                                     text = stringResource(if (data.serviceConnected) R.string.connected else R.string.disconnected),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (data.serviceConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                                    color = if (data.serviceConnected) hyperColors.onSuccessContainer else hyperColors.onAlertContainer,
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                                 )
                             }
@@ -313,7 +294,7 @@ fun DiagnosticsContent(
                                     .height(48.dp),
                                 shape = RoundedCornerShape(16.dp)
                             ) {
-                                Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(HyperIcons.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
                                 Text(
                                     text = stringResource(R.string.diagnostic_reconnect_service),
@@ -325,7 +306,7 @@ fun DiagnosticsContent(
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+                        HorizontalDivider(color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.45f else 0.7f))
                         Spacer(modifier = Modifier.height(16.dp))
 
                         // Quick metric pills
@@ -337,19 +318,22 @@ fun DiagnosticsContent(
                                 modifier = Modifier.weight(1f),
                                 label = stringResource(R.string.diagnostic_active_islands),
                                 value = data.activeIslands.toString(),
-                                icon = Icons.Default.Widgets
+                                icon = HyperIcons.WidgetBlocks,
+                                accentColor = hyperColors.blue
                             )
                             DiagnosticMetricPill(
                                 modifier = Modifier.weight(1f),
                                 label = stringResource(R.string.diagnostic_selected_apps),
                                 value = data.selectedAppsCount.toString(),
-                                icon = Icons.Default.Apps
+                                icon = HyperIcons.AppsGrid,
+                                accentColor = hyperColors.teal
                             )
                             DiagnosticMetricPill(
                                 modifier = Modifier.weight(1f),
                                 label = stringResource(R.string.diagnostic_metric_review),
                                 value = if (data.floatingReviewCount > 0) data.floatingReviewCount.toString() else "0",
-                                icon = Icons.Default.Warning,
+                                icon = HyperIcons.Warning,
+                                accentColor = if (data.floatingReviewCount > 0) hyperColors.alert else hyperColors.green,
                                 isWarning = data.floatingReviewCount > 0
                             )
                         }
@@ -370,7 +354,7 @@ fun DiagnosticsContent(
                             .height(52.dp),
                         shape = RoundedCornerShape(16.dp)
                     ) {
-                        Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(HyperIcons.CopyText, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.copy),
@@ -383,12 +367,16 @@ fun DiagnosticsContent(
                     if (onReportError != null) {
                         Button(
                             onClick = onReportError,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = hyperColors.orange,
+                                contentColor = Color.White
+                            ),
                             modifier = Modifier
                                 .weight(1f)
                                 .height(52.dp),
                             shape = RoundedCornerShape(16.dp)
                         ) {
-                            Icon(Icons.Default.BugReport, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(HyperIcons.Bug, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = stringResource(R.string.bug_report),
@@ -403,10 +391,14 @@ fun DiagnosticsContent(
 
             // --- 3. SERVICE & BRIDGE STATE ---
             item {
-                ExpressiveSectionTitle(stringResource(R.string.diagnostic_section_service))
+                ExpressiveSectionTitle(
+                    text = stringResource(R.string.diagnostic_section_service),
+                    accentColor = hyperColors.blue
+                )
                 ExpressiveGroupCard {
                     ExpressiveDiagnosticRow(
-                        icon = Icons.Default.CheckCircle,
+                        icon = HyperIcons.CheckCircle,
+                        tint = if (data.serviceConnected) hyperColors.success else hyperColors.alert,
                         title = stringResource(R.string.diagnostic_service),
                         subtitle = if (data.serviceConnected) stringResource(R.string.diagnostic_service_active_desc) else stringResource(R.string.diagnostic_service_disconnected_desc),
                         trailingBadge = {
@@ -419,10 +411,11 @@ fun DiagnosticsContent(
                     )
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 20.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                        color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.45f else 0.7f)
                     )
                     ExpressiveDiagnosticRow(
-                        icon = Icons.Default.Widgets,
+                        icon = HyperIcons.WidgetBlocks,
+                        tint = hyperColors.blue,
                         title = stringResource(R.string.diagnostic_active_islands),
                         subtitle = stringResource(R.string.diagnostic_active_islands_desc),
                         trailingBadge = {
@@ -431,10 +424,11 @@ fun DiagnosticsContent(
                     )
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 20.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                        color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.45f else 0.7f)
                     )
                     ExpressiveDiagnosticRow(
-                        icon = Icons.Default.Code,
+                        icon = HyperIcons.CodeBraces,
+                        tint = hyperColors.purple,
                         title = stringResource(R.string.diagnostic_last_classification),
                         subtitle = stringResource(R.string.diagnostic_last_classification_desc),
                         trailingBadge = {
@@ -443,10 +437,11 @@ fun DiagnosticsContent(
                     )
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 20.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                        color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.45f else 0.7f)
                     )
                     ExpressiveDiagnosticRow(
-                        icon = Icons.Default.Phone,
+                        icon = HyperIcons.CallPhone,
+                        tint = hyperColors.green,
                         title = stringResource(R.string.diagnostic_last_call_state),
                         subtitle = stringResource(R.string.diagnostic_last_call_state_desc),
                         trailingBadge = {
@@ -456,10 +451,11 @@ fun DiagnosticsContent(
                     if (data.lastCustomTranslator != null) {
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 20.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                            color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.45f else 0.7f)
                         )
                         ExpressiveDiagnosticRow(
-                            icon = Icons.Default.Code,
+                            icon = HyperIcons.TranslatorRules,
+                            tint = hyperColors.teal,
                             title = stringResource(R.string.diagnostic_last_custom_translator),
                             subtitle = stringResource(R.string.diagnostic_last_custom_translator_desc),
                             trailingBadge = {
@@ -472,14 +468,17 @@ fun DiagnosticsContent(
 
             // --- 4. PERMISSIONS & HYPEROS INTEGRATION ---
             item {
-                ExpressiveSectionTitle(stringResource(R.string.diagnostic_section_permissions))
+                ExpressiveSectionTitle(
+                    text = stringResource(R.string.diagnostic_section_permissions),
+                    accentColor = if (data.allPermissionsGranted) hyperColors.success else hyperColors.alert
+                )
                 Card(
                     onClick = { onNavigateToHealth?.invoke() },
                     enabled = onNavigateToHealth != null,
                     shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer
-                    ),
+                    colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                    border = cardBorder,
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -488,41 +487,25 @@ fun DiagnosticsContent(
                             .padding(horizontal = 20.dp, vertical = 18.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .background(
-                                    if (data.allPermissionsGranted) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                                    else MaterialTheme.colorScheme.error.copy(alpha = 0.12f),
-                                    CircleShape
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = if (data.allPermissionsGranted) Icons.Default.CheckCircle else Icons.Default.Warning,
-                                contentDescription = null,
-                                tint = if (data.allPermissionsGranted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
+                        HyperIconBadge(
+                            icon = if (data.allPermissionsGranted) HyperIcons.CheckCircle else HyperIcons.Warning,
+                            tint = if (data.allPermissionsGranted) hyperColors.success else hyperColors.alert,
+                            size = 44.dp,
+                            iconSize = 22.dp
+                        )
 
                         Spacer(modifier = Modifier.width(16.dp))
 
                         Column(modifier = Modifier.weight(1f)) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Text(
-                                    text = stringResource(
-                                        if (data.allPermissionsGranted) R.string.diagnostic_permissions_granted_title
-                                        else R.string.setup_status_action_required
-                                    ),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
+                            Text(
+                                text = stringResource(
+                                    if (data.allPermissionsGranted) R.string.diagnostic_permissions_granted_title
+                                    else R.string.setup_status_action_required
+                                ),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = hyperColors.primaryText
+                            )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = stringResource(
@@ -530,16 +513,16 @@ fun DiagnosticsContent(
                                     else R.string.diagnostic_permissions_action_desc
                                 ),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = hyperColors.secondaryText
                             )
                         }
 
                         if (onNavigateToHealth != null) {
                             Spacer(modifier = Modifier.width(12.dp))
                             Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                imageVector = HyperIcons.ChevronRight,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                                tint = hyperColors.secondaryText,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -549,10 +532,14 @@ fun DiagnosticsContent(
 
             // --- 5. APPS & FLOATING SETUP ---
             item {
-                ExpressiveSectionTitle(stringResource(R.string.diagnostic_section_apps))
+                ExpressiveSectionTitle(
+                    text = stringResource(R.string.diagnostic_section_apps),
+                    accentColor = hyperColors.teal
+                )
                 ExpressiveGroupCard {
                     ExpressiveDiagnosticRow(
-                        icon = Icons.Default.Apps,
+                        icon = HyperIcons.AppsGrid,
+                        tint = hyperColors.teal,
                         title = stringResource(R.string.diagnostic_selected_apps),
                         subtitle = stringResource(R.string.diagnostic_selected_apps_desc),
                         trailingBadge = {
@@ -561,10 +548,11 @@ fun DiagnosticsContent(
                     )
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 20.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                        color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.45f else 0.7f)
                     )
                     ExpressiveDiagnosticRow(
-                        icon = Icons.Default.Warning,
+                        icon = HyperIcons.Warning,
+                        tint = if (data.floatingReviewCount > 0) hyperColors.orange else hyperColors.success,
                         title = stringResource(R.string.diagnostic_floating_review),
                         subtitle = stringResource(R.string.diagnostic_floating_review_desc),
                         trailingBadge = {
@@ -587,30 +575,34 @@ fun DiagnosticsContent(
 
             // --- 6. RECENT EVENTS SECTION ---
             item {
-                ExpressiveSectionTitle("${stringResource(R.string.diagnostic_recent_events)} (${data.events.size})")
+                ExpressiveSectionTitle(
+                    text = "${stringResource(R.string.diagnostic_recent_events)} (${data.events.size})",
+                    accentColor = hyperColors.purple
+                )
 
                 Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer
-                    ),
+                    colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
                     shape = RoundedCornerShape(16.dp),
+                    border = cardBorder,
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
                         modifier = Modifier.padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Info,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
+                        HyperIconBadge(
+                            icon = HyperIcons.Info,
+                            tint = hyperColors.blue,
+                            size = 34.dp,
+                            iconSize = 18.dp,
+                            cornerRadius = 10.dp
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
                             text = stringResource(R.string.diagnostic_privacy_note),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = hyperColors.secondaryText
                         )
                     }
                 }
@@ -621,7 +613,9 @@ fun DiagnosticsContent(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+                        colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                        border = cardBorder,
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Column(
                             modifier = Modifier
@@ -629,34 +623,25 @@ fun DiagnosticsContent(
                                 .padding(28.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(52.dp)
-                                    .background(
-                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                                        CircleShape
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Info,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(26.dp)
-                                )
-                            }
+                            HyperIconBadge(
+                                icon = HyperIcons.Info,
+                                tint = hyperColors.blue,
+                                size = 52.dp,
+                                iconSize = 24.dp,
+                                cornerRadius = 16.dp
+                            )
                             Spacer(modifier = Modifier.height(12.dp))
                             Text(
                                 text = stringResource(R.string.diagnostic_no_events),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = hyperColors.primaryText
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = stringResource(R.string.diagnostic_no_events_desc),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = hyperColors.secondaryText,
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -667,7 +652,9 @@ fun DiagnosticsContent(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+                        colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                        border = cardBorder,
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             // Top Row: Chips (Classification & Action) + Timestamp
@@ -681,20 +668,20 @@ fun DiagnosticsContent(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     val classification = event.classification
-                                    val (chipBg, chipFg) = when (classification) {
-                                        "MESSAGE" -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.primary
-                                        "CALL" -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
-                                        else -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+                                    val chipTint = when (classification) {
+                                        "MESSAGE" -> hyperColors.blue
+                                        "CALL" -> hyperColors.green
+                                        else -> hyperColors.purple
                                     }
                                     Surface(
                                         shape = RoundedCornerShape(8.dp),
-                                        color = chipBg
+                                        color = chipTint.copy(alpha = 0.14f)
                                     ) {
                                         Text(
                                             text = classification,
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
-                                            color = chipFg,
+                                            color = chipTint,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                         )
                                     }
@@ -702,12 +689,12 @@ fun DiagnosticsContent(
                                     val action = event.action
                                     Surface(
                                         shape = RoundedCornerShape(8.dp),
-                                        color = MaterialTheme.colorScheme.surfaceContainerHighest
+                                        color = hyperColors.inactiveSurface
                                     ) {
                                         Text(
                                             text = action,
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            color = hyperColors.secondaryText,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                         )
                                     }
@@ -715,9 +702,8 @@ fun DiagnosticsContent(
 
                                 Text(
                                     text = formatEventTime(event.timestamp),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontFamily = FontFamily.Monospace,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    style = HyperMonoTextStyle,
+                                    color = hyperColors.secondaryText
                                 )
                             }
 
@@ -726,17 +712,17 @@ fun DiagnosticsContent(
                             // Middle Row: Android package name
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
-                                    imageVector = Icons.Default.Android,
+                                    imageVector = HyperIcons.AndroidBot,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = hyperColors.green,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = event.packageName ?: "System",
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = HyperMonoTextStyle,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface,
+                                    color = hyperColors.primaryText,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -748,7 +734,7 @@ fun DiagnosticsContent(
                                 Text(
                                     text = stringResource(R.string.diagnostic_reason_prefix, event.reason),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = hyperColors.secondaryText
                                 )
                             }
                         }
@@ -762,29 +748,24 @@ fun DiagnosticsContent(
 @Composable
 private fun ExpressiveDiagnosticRow(
     icon: ImageVector,
+    tint: Color = HyperUiTheme.colors.blue,
     title: String,
     subtitle: String? = null,
     trailingBadge: @Composable () -> Unit
 ) {
+    val hyperColors = HyperUiTheme.colors
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(22.dp)
-            )
-        }
+        HyperIconBadge(
+            icon = icon,
+            tint = tint,
+            size = 40.dp,
+            iconSize = 20.dp
+        )
 
         Spacer(modifier = Modifier.width(16.dp))
 
@@ -793,14 +774,14 @@ private fun ExpressiveDiagnosticRow(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface
+                color = hyperColors.primaryText
             )
             if (subtitle != null) {
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = hyperColors.secondaryText
                 )
             }
         }
@@ -817,15 +798,16 @@ private fun StatusBadge(
     isSuccess: Boolean,
     isWarning: Boolean = false
 ) {
+    val hyperColors = HyperUiTheme.colors
     val bgColor = when {
-        isSuccess -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-        isWarning -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f)
-        else -> MaterialTheme.colorScheme.surfaceContainerHighest
+        isSuccess -> hyperColors.successContainer
+        isWarning -> hyperColors.alertContainer
+        else -> hyperColors.inactiveSurface
     }
     val textColor = when {
-        isSuccess -> MaterialTheme.colorScheme.primary
-        isWarning -> MaterialTheme.colorScheme.error
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
+        isSuccess -> hyperColors.onSuccessContainer
+        isWarning -> hyperColors.onAlertContainer
+        else -> hyperColors.secondaryText
     }
 
     Surface(
@@ -837,7 +819,7 @@ private fun StatusBadge(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = if (isSuccess) Icons.Default.CheckCircle else if (isWarning) Icons.Default.Warning else Icons.Default.Close,
+                imageVector = if (isSuccess) HyperIcons.CheckCircle else if (isWarning) HyperIcons.Warning else HyperIcons.Close,
                 contentDescription = null,
                 tint = textColor,
                 modifier = Modifier.size(14.dp)
@@ -856,8 +838,8 @@ private fun StatusBadge(
 @Composable
 private fun ValueBadge(
     text: String,
-    color: Color = MaterialTheme.colorScheme.secondaryContainer,
-    contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer
+    color: Color = HyperUiTheme.colors.inactiveSurface,
+    contentColor: Color = HyperUiTheme.colors.primaryText
 ) {
     Surface(
         shape = RoundedCornerShape(10.dp),
@@ -865,7 +847,7 @@ private fun ValueBadge(
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.labelSmall,
+            style = HyperMonoTextStyle,
             fontWeight = FontWeight.Bold,
             color = contentColor,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -879,13 +861,14 @@ private fun DiagnosticMetricPill(
     label: String,
     value: String,
     icon: ImageVector,
+    accentColor: Color = HyperUiTheme.colors.blue,
     isWarning: Boolean = false
 ) {
+    val hyperColors = HyperUiTheme.colors
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
-        color = if (isWarning) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.25f)
-        else MaterialTheme.colorScheme.surfaceContainerHigh
+        color = if (isWarning) hyperColors.alertContainer else hyperColors.inactiveSurface.copy(alpha = 0.7f)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -894,7 +877,7 @@ private fun DiagnosticMetricPill(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (isWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                tint = if (isWarning) hyperColors.onAlertContainer else accentColor,
                 modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.height(4.dp))
@@ -902,12 +885,12 @@ private fun DiagnosticMetricPill(
                 text = value,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = if (isWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+                color = if (isWarning) hyperColors.onAlertContainer else hyperColors.primaryText
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (isWarning) hyperColors.onAlertContainer else hyperColors.secondaryText,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

@@ -19,6 +19,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,16 +40,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.AccessTime
-import androidx.compose.material.icons.outlined.Autorenew
-import androidx.compose.material.icons.outlined.Layers
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
@@ -57,12 +49,10 @@ import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -104,6 +94,9 @@ import com.aakash.Xiaomihyperisland.data.widget.WidgetManager
 import com.aakash.Xiaomihyperisland.models.WidgetConfig
 import com.aakash.Xiaomihyperisland.models.WidgetRenderMode
 import com.aakash.Xiaomihyperisland.models.WidgetSize
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -201,20 +194,19 @@ fun WidgetConfigScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.widget_config_title), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    FilledTonalIconButton(
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back),
                         onClick = onBack,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                        )
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
+                        modifier = Modifier.padding(start = 6.dp)
+                    )
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         },
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
+        val colors = HyperUiTheme.colors
         Box(
             modifier = Modifier.padding(padding).fillMaxSize()
         ) {
@@ -233,7 +225,7 @@ fun WidgetConfigScreen(
                         horizontalArrangement = Arrangement.End
                     ) {
                         TextButton(onClick = { safeLaunchEdit() }) {
-                            Icon(Icons.Default.Settings, null, modifier = Modifier.size(18.dp))
+                            Icon(HyperIcons.SettingsGear, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.widget_settings_button))
                         }
@@ -242,7 +234,8 @@ fun WidgetConfigScreen(
 
                 // Preview Card
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                    border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)),
                     shape = RoundedCornerShape(24.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -315,12 +308,14 @@ fun WidgetConfigScreen(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .padding(bottom = 24.dp),
+                    .navigationBarsPadding()
+                    .padding(bottom = 18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // A. Dynamic Settings Container
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                    border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)),
                     shape = RoundedCornerShape(24.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                     modifier = Modifier
@@ -393,7 +388,7 @@ fun WidgetConfigScreen(
                                 }
                             }
                         ) {
-                            Icon(Icons.Default.PlayArrow, contentDescription = stringResource(R.string.save))
+                            Icon(HyperIcons.Play, contentDescription = stringResource(R.string.save))
                         }
                     },
                     content = {
@@ -404,14 +399,14 @@ fun WidgetConfigScreen(
                         ) {
                             ToolbarOption(
                                 selected = selectedTab == 0,
-                                icon = Icons.Outlined.Palette,
+                                icon = HyperIcons.ThemePalette,
                                 text = stringResource(R.string.config_tab_appearance),
                                 onClick = { selectedTab = 0 }
                             )
 
                             ToolbarOption(
                                 selected = selectedTab == 1,
-                                icon = Icons.Outlined.Layers,
+                                icon = HyperIcons.Layers,
                                 text = stringResource(R.string.config_tab_behavior),
                                 onClick = { selectedTab = 1 }
                             )
@@ -475,7 +470,7 @@ fun AppearanceSettings(
                     selected = renderMode == mode,
                     onClick = { onRenderModeChange(mode) },
                     shape = SegmentedButtonDefaults.itemShape(index = index, count = WidgetRenderMode.entries.size),
-                    icon = { if (renderMode == mode) Icon(Icons.Default.Check, null, Modifier.size(16.dp)) }
+                    icon = { if (renderMode == mode) Icon(HyperIcons.Check, null, Modifier.size(16.dp)) }
                 ) { Text(stringResource(mode.labelRes)) }
             }
         }
@@ -501,7 +496,7 @@ fun AppearanceSettings(
                 readOnly = true,
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = sizeExpanded) },
                 modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, true).fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
             )
             ExposedDropdownMenu(
@@ -537,7 +532,7 @@ fun BehaviorSettings(
         ListItem(
             headlineContent = { Text(stringResource(R.string.config_shade_title)) },
             supportingContent = { Text(stringResource(R.string.config_shade_desc)) },
-            leadingContent = { Icon(Icons.Outlined.Visibility, null) },
+            leadingContent = { Icon(HyperIcons.Eye, null, modifier = Modifier.size(20.dp)) },
             trailingContent = { Switch(checked = isShowShade, onCheckedChange = onShowShadeChange) },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent)
         )
@@ -547,7 +542,7 @@ fun BehaviorSettings(
         ListItem(
             headlineContent = { Text(stringResource(R.string.config_timeout_title)) },
             supportingContent = { Text(stringResource(R.string.config_timeout_desc)) },
-            leadingContent = { Icon(Icons.Outlined.AccessTime, null) },
+            leadingContent = { Icon(HyperIcons.Clock, null, modifier = Modifier.size(20.dp)) },
             trailingContent = { Switch(checked = isTimeoutEnabled, onCheckedChange = onTimeoutEnabledChange) },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent)
         )
@@ -558,7 +553,7 @@ fun BehaviorSettings(
                     pluralStringResource(R.plurals.config_timeout_fmt, timeoutSeconds, timeoutSeconds),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = HyperUiTheme.colors.blue
                 )
                 Slider(
                     value = timeoutSeconds.toFloat(),
@@ -576,7 +571,7 @@ fun BehaviorSettings(
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.config_refresh_title)) },
                     supportingContent = { Text(stringResource(R.string.config_refresh_desc)) },
-                    leadingContent = { Icon(Icons.Outlined.Autorenew, null) },
+                    leadingContent = { Icon(HyperIcons.Refresh, null, modifier = Modifier.size(20.dp)) },
                     trailingContent = { Switch(checked = autoUpdateEnabled, onCheckedChange = onAutoUpdateChange) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent)
                 )
@@ -587,7 +582,7 @@ fun BehaviorSettings(
                             pluralStringResource(R.plurals.config_refresh_fmt, updateInterval.roundToInt(),updateInterval.roundToInt()),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
+                            color = HyperUiTheme.colors.blue
                         )
                         Slider(
                             value = updateInterval,

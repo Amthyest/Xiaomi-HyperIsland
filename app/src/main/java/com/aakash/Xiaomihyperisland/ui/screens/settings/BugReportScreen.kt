@@ -24,52 +24,27 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Article
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.Android
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.OpenInBrowser
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Smartphone
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -101,7 +76,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -115,7 +89,13 @@ import com.aakash.Xiaomihyperisland.data.theme.ThemeRepository
 import com.aakash.Xiaomihyperisland.service.diagnostics.DiagnosticsStore
 import com.aakash.Xiaomihyperisland.ui.components.ExpressiveGroupCard
 import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperMonoTextStyle
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import com.aakash.Xiaomihyperisland.util.AppConfigScope
 import com.aakash.Xiaomihyperisland.util.BugReportCollector
 import com.aakash.Xiaomihyperisland.util.DeviceDiagnosticInfo
@@ -451,6 +431,8 @@ fun BugReportContent(
     onNavigateToDiagnostics: (() -> Unit)? = null
 ) {
     val uriHandler = LocalUriHandler.current
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     // UI BottomSheet state
@@ -478,22 +460,29 @@ fun BugReportContent(
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = hyperColors.background,
         topBar = {
             LargeTopAppBar(
-                title = { Text(stringResource(R.string.bug_report_title)) },
+                title = {
+                    Text(
+                        stringResource(R.string.bug_report_title),
+                        fontWeight = FontWeight.Bold,
+                        color = hyperColors.primaryText
+                    )
+                },
                 navigationIcon = {
-                    FilledTonalIconButton(
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back),
                         onClick = onBack,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                        )
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                    }
+                        modifier = Modifier.padding(start = 6.dp)
+                    )
                 },
                 scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = hyperColors.background,
+                    scrolledContainerColor = hyperColors.background
+                )
             )
         }
     ) { padding ->
@@ -502,46 +491,41 @@ fun BugReportContent(
                 .padding(padding)
                 .fillMaxSize()
                 .verticalScroll(scrollState)
+                .navigationBarsPadding()
                 .padding(horizontal = 16.dp)
         ) {
             // --- SCREEN DESCRIPTION AT TOP ---
             Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                ),
-                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                border = BorderStroke(0.8.dp, dividerColor),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                shape = RoundedCornerShape(24.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 8.dp)
             ) {
                 Row(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(18.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.BugReport,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(16.dp))
+                    HyperIconBadge(
+                        icon = HyperIcons.Bug,
+                        tint = hyperColors.brand,
+                        size = 44.dp,
+                        iconSize = 22.dp,
+                        cornerRadius = 14.dp
+                    )
+                    Spacer(modifier = Modifier.width(14.dp))
                     Text(
                         text = stringResource(R.string.bug_report_screen_description),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = hyperColors.secondaryText
                     )
                 }
             }
 
             // --- USER REPORT INPUTS ---
-            ExpressiveSectionTitle(stringResource(R.string.bug_report_details_title))
+            ExpressiveSectionTitle(stringResource(R.string.bug_report_details_title), accentColor = hyperColors.brand)
             OutlinedTextField(
                 value = userDescription,
                 onValueChange = {
@@ -554,7 +538,7 @@ fun BugReportContent(
                 placeholder = { Text(stringResource(R.string.bug_report_what_happened_hint)) },
                 isError = showDescriptionError,
                 supportingText = if (showDescriptionError) {
-                    { Text(stringResource(R.string.bug_report_what_happened_error), color = MaterialTheme.colorScheme.error) }
+                    { Text(stringResource(R.string.bug_report_what_happened_error), color = hyperColors.alert) }
                 } else null,
                 minLines = 2,
                 maxLines = 5,
@@ -576,56 +560,61 @@ fun BugReportContent(
             )
 
             // --- INFORMATION TO INCLUDE ---
-            ExpressiveSectionTitle(stringResource(R.string.bug_report_options_title))
+            ExpressiveSectionTitle(stringResource(R.string.bug_report_options_title), accentColor = hyperColors.blue)
 
             ExpressiveGroupCard {
                 // Device Info Toggle
                 ToggleSettingRow(
-                    icon = Icons.Default.Smartphone,
+                    icon = HyperIcons.Smartphone,
+                    iconTint = hyperColors.blue,
                     title = stringResource(R.string.bug_report_include_device),
                     subtitle = stringResource(R.string.bug_report_include_device_desc),
                     checked = includeDevice,
                     onCheckedChange = onIncludeDeviceChange
                 )
 
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = dividerColor)
 
                 // Permissions Toggle
                 ToggleSettingRow(
-                    icon = Icons.Default.Security,
+                    icon = HyperIcons.ShieldCheck,
+                    iconTint = hyperColors.green,
                     title = stringResource(R.string.bug_report_include_permissions),
                     subtitle = stringResource(R.string.bug_report_include_permissions_desc),
                     checked = includePermissions,
                     onCheckedChange = onIncludePermissionsChange
                 )
 
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = dividerColor)
 
                 // Theme Toggle
                 ToggleSettingRow(
-                    icon = Icons.Default.Palette,
+                    icon = HyperIcons.ThemePalette,
+                    iconTint = hyperColors.purple,
                     title = stringResource(R.string.bug_report_include_theme),
                     subtitle = stringResource(R.string.bug_report_include_theme_desc),
                     checked = includeTheme,
                     onCheckedChange = onIncludeThemeChange
                 )
 
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = dividerColor)
 
                 // Custom Translators Toggle
                 ToggleSettingRow(
-                    icon = Icons.Default.Tune,
+                    icon = HyperIcons.TranslatorRules,
+                    iconTint = hyperColors.teal,
                     title = stringResource(R.string.bug_report_include_custom_translators),
                     subtitle = stringResource(R.string.bug_report_include_custom_translators_desc),
                     checked = includeCustomTranslators,
                     onCheckedChange = onIncludeCustomTranslatorsChange
                 )
 
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = dividerColor)
 
                 // Widget Configuration Toggle
                 ToggleSettingRow(
-                    icon = Icons.Default.Widgets,
+                    icon = HyperIcons.WidgetBlocks,
+                    iconTint = hyperColors.orange,
                     title = stringResource(R.string.bug_report_include_widgets),
                     subtitle = stringResource(R.string.bug_report_include_widgets_desc),
                     checked = includeWidgets,
@@ -652,18 +641,18 @@ fun BugReportContent(
                                     "Widget #$selectedWidgetId"
                                 },
                                 style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary
+                                color = hyperColors.blue
                             )
                             Text(
                                 text = stringResource(R.string.configure),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = hyperColors.secondaryText
                             )
                         }
                     }
                 }
 
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = dividerColor)
 
                 // App Configuration Scope: Dropdown opening bottom sheet with 3 options
                 Column(
@@ -672,34 +661,28 @@ fun BugReportContent(
                         .padding(horizontal = 20.dp, vertical = 14.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Tune,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
+                        HyperIconBadge(
+                            icon = HyperIcons.Tune,
+                            tint = hyperColors.blue,
+                            size = 40.dp,
+                            iconSize = 20.dp,
+                            cornerRadius = 13.dp
+                        )
 
-                        Spacer(modifier = Modifier.width(16.dp))
+                        Spacer(modifier = Modifier.width(14.dp))
 
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.bug_report_include_app_config),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = hyperColors.primaryText
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = stringResource(R.string.bug_report_subtitle),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = hyperColors.secondaryText
                             )
                         }
                     }
@@ -711,8 +694,10 @@ fun BugReportContent(
                         onClick = { showScopeBottomSheet = true },
                         shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                            containerColor = hyperColors.background
                         ),
+                        border = BorderStroke(0.8.dp, dividerColor),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -730,7 +715,7 @@ fun BugReportContent(
                                     },
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    color = hyperColors.primaryText
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
@@ -740,15 +725,15 @@ fun BugReportContent(
                                         AppConfigScope.SPECIFIC_APP -> stringResource(R.string.bug_report_app_scope_specific_desc)
                                     },
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = hyperColors.secondaryText
                                 )
                             }
 
                             Icon(
-                                imageVector = Icons.Default.ArrowDropDown,
+                                imageVector = HyperIcons.ExpandMore,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(24.dp)
+                                tint = hyperColors.secondaryText,
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                     }
@@ -769,19 +754,20 @@ fun BugReportContent(
                                 shape = RoundedCornerShape(16.dp),
                                 colors = CardDefaults.cardColors(
                                     containerColor = if (selectedEntry != null) {
-                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                                        hyperColors.blue.copy(alpha = 0.08f)
                                     } else {
-                                        MaterialTheme.colorScheme.surfaceContainerHighest
+                                        hyperColors.background
                                     }
                                 ),
                                 border = BorderStroke(
-                                    width = 1.dp,
+                                    width = 0.8.dp,
                                     color = if (selectedEntry != null) {
-                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                                        hyperColors.blue.copy(alpha = 0.4f)
                                     } else {
-                                        MaterialTheme.colorScheme.outlineVariant
+                                        dividerColor
                                     }
                                 ),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
@@ -796,44 +782,26 @@ fun BugReportContent(
                                             contentDescription = null,
                                             modifier = Modifier
                                                 .size(40.dp)
-                                                .clip(RoundedCornerShape(10.dp))
+                                                .clip(RoundedCornerShape(12.dp))
                                         )
                                         Spacer(modifier = Modifier.width(14.dp))
                                     } else if (selectedEntry != null) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(40.dp)
-                                                .background(
-                                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-                                                    RoundedCornerShape(10.dp)
-                                                ),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.Android,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(24.dp)
-                                            )
-                                        }
+                                        HyperIconBadge(
+                                            icon = HyperIcons.AndroidBot,
+                                            tint = hyperColors.green,
+                                            size = 40.dp,
+                                            iconSize = 22.dp,
+                                            cornerRadius = 12.dp
+                                        )
                                         Spacer(modifier = Modifier.width(14.dp))
                                     } else {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(40.dp)
-                                                .background(
-                                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                                                    CircleShape
-                                                ),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.Apps,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(22.dp)
-                                            )
-                                        }
+                                        HyperIconBadge(
+                                            icon = HyperIcons.AppsGrid,
+                                            tint = hyperColors.blue,
+                                            size = 40.dp,
+                                            iconSize = 20.dp,
+                                            cornerRadius = 12.dp
+                                        )
                                         Spacer(modifier = Modifier.width(14.dp))
                                     }
 
@@ -844,7 +812,7 @@ fun BugReportContent(
                                                     text = selectedEntry.label,
                                                     style = MaterialTheme.typography.bodyLarge,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                    color = hyperColors.primaryText,
                                                     maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis
                                                 )
@@ -852,12 +820,12 @@ fun BugReportContent(
                                                     Spacer(modifier = Modifier.width(8.dp))
                                                     Surface(
                                                         shape = RoundedCornerShape(6.dp),
-                                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                                                        color = hyperColors.green.copy(alpha = 0.14f)
                                                     ) {
                                                         Text(
                                                             text = stringResource(R.string.app_status_bridged),
                                                             style = MaterialTheme.typography.labelSmall,
-                                                            color = MaterialTheme.colorScheme.primary,
+                                                            color = hyperColors.green,
                                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                                         )
                                                     }
@@ -867,7 +835,7 @@ fun BugReportContent(
                                             Text(
                                                 text = selectedEntry.packageName,
                                                 style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                color = hyperColors.secondaryText,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )
@@ -876,20 +844,20 @@ fun BugReportContent(
                                                 text = selectedAppPackage,
                                                 style = MaterialTheme.typography.bodyLarge,
                                                 fontWeight = FontWeight.SemiBold,
-                                                color = MaterialTheme.colorScheme.onSurface
+                                                color = hyperColors.primaryText
                                             )
                                         } else {
                                             Text(
                                                 text = stringResource(R.string.apps_sheet_select_title),
                                                 style = MaterialTheme.typography.bodyLarge,
                                                 fontWeight = FontWeight.SemiBold,
-                                                color = MaterialTheme.colorScheme.primary
+                                                color = hyperColors.blue
                                             )
                                             Spacer(modifier = Modifier.height(2.dp))
                                             Text(
                                                 text = stringResource(R.string.bug_report_app_scope_specific_desc),
                                                 style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                color = hyperColors.secondaryText
                                             )
                                         }
                                     }
@@ -897,10 +865,10 @@ fun BugReportContent(
                                     Spacer(modifier = Modifier.width(8.dp))
 
                                     Icon(
-                                        imageVector = Icons.Default.ChevronRight,
+                                        imageVector = HyperIcons.ChevronRight,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(22.dp)
+                                        tint = hyperColors.secondaryText,
+                                        modifier = Modifier.size(18.dp)
                                     )
                                 }
                             }
@@ -908,11 +876,12 @@ fun BugReportContent(
                     }
                 }
 
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = dividerColor)
 
                 // Diagnostics & Events Toggle
                 ToggleSettingRow(
-                    icon = Icons.Default.Code,
+                    icon = HyperIcons.CodeBraces,
+                    iconTint = hyperColors.purple,
                     title = stringResource(R.string.bug_report_include_diagnostics),
                     subtitle = stringResource(R.string.bug_report_include_diagnostics_desc),
                     checked = includeDiagnostics,
@@ -935,19 +904,19 @@ fun BugReportContent(
                             Text(
                                 text = stringResource(R.string.diagnostics_title),
                                 style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary
+                                color = hyperColors.blue
                             )
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     text = stringResource(R.string.view_diagnostics),
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = hyperColors.secondaryText
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Icon(
-                                    imageVector = Icons.Default.ChevronRight,
+                                    imageVector = HyperIcons.ChevronRight,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = hyperColors.secondaryText,
                                     modifier = Modifier.size(16.dp)
                                 )
                             }
@@ -955,11 +924,12 @@ fun BugReportContent(
                     }
                 }
 
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = dividerColor)
 
                 // Logcat Logs Toggle
                 ToggleSettingRow(
-                    icon = Icons.AutoMirrored.Filled.Article,
+                    icon = HyperIcons.Document,
+                    iconTint = hyperColors.teal,
                     title = stringResource(R.string.bug_report_include_logs),
                     subtitle = stringResource(R.string.bug_report_include_logs_desc),
                     checked = includeLogs,
@@ -968,15 +938,16 @@ fun BugReportContent(
             }
 
             // --- REPORT PREVIEW CARD ---
-            ExpressiveSectionTitle(stringResource(R.string.bug_report_preview_title))
+            ExpressiveSectionTitle(stringResource(R.string.bug_report_preview_title), accentColor = hyperColors.purple)
 
             Surface(
                 onClick = { isPreviewExpanded = !isPreviewExpanded },
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                shape = RoundedCornerShape(22.dp),
+                color = hyperColors.surface,
+                border = BorderStroke(0.8.dp, dividerColor),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(18.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -986,35 +957,37 @@ fun BugReportContent(
                             Text(
                                 text = stringResource(R.string.bug_report_preview_title),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                color = hyperColors.primaryText
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = stringResource(R.string.bug_report_preview_desc),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = hyperColors.secondaryText
                             )
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                         Icon(
-                            imageVector = if (isPreviewExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            imageVector = if (isPreviewExpanded) HyperIcons.ExpandLess else HyperIcons.ExpandMore,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = hyperColors.blue,
+                            modifier = Modifier.size(20.dp)
                         )
                     }
 
                     AnimatedVisibility(visible = isPreviewExpanded) {
                         Column {
                             Spacer(modifier = Modifier.height(12.dp))
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                            HorizontalDivider(color = dividerColor)
                             Spacer(modifier = Modifier.height(12.dp))
                             SelectionContainer {
                                 Text(
                                     text = markdownReport,
-                                    fontFamily = FontFamily.Monospace,
+                                    style = HyperMonoTextStyle,
                                     fontSize = 11.sp,
                                     lineHeight = 15.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = hyperColors.secondaryText,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .heightIn(max = 350.dp)
@@ -1037,13 +1010,17 @@ fun BugReportContent(
                         showShareWarningDialog = true
                     }
                 },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = hyperColors.brand,
+                    contentColor = HyperColors.HyperWhite
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp),
+                    .height(54.dp),
                 shape = RoundedCornerShape(16.dp)
             ) {
-                Icon(Icons.Default.OpenInBrowser, contentDescription = null)
-                Spacer(modifier = Modifier.width(12.dp))
+                Icon(HyperIcons.OpenExternal, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(10.dp))
                 Text(stringResource(R.string.bug_report_submit_github), fontWeight = FontWeight.Bold)
             }
 
@@ -1056,13 +1033,17 @@ fun BugReportContent(
                         onSendEmail()
                     }
                 },
+                border = BorderStroke(1.dp, dividerColor),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = hyperColors.primaryText
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
                 shape = RoundedCornerShape(16.dp)
             ) {
-                Icon(Icons.Default.Email, contentDescription = null)
-                Spacer(modifier = Modifier.width(12.dp))
+                Icon(HyperIcons.Email, contentDescription = null, tint = hyperColors.blue, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(10.dp))
                 Text(stringResource(R.string.bug_report_send_email), fontWeight = FontWeight.SemiBold)
             }
 
@@ -1079,12 +1060,17 @@ fun BugReportContent(
                             onCopyClipboard()
                         }
                     },
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = hyperColors.surface,
+                        contentColor = hyperColors.primaryText
+                    ),
+                    border = BorderStroke(0.8.dp, dividerColor),
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp),
                     shape = RoundedCornerShape(16.dp)
                 ) {
-                    Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(HyperIcons.CopyText, contentDescription = null, tint = hyperColors.teal, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(R.string.island_template_hint_copy))
                 }
@@ -1096,12 +1082,17 @@ fun BugReportContent(
                             showShareWarningDialog = true
                         }
                     },
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = hyperColors.surface,
+                        contentColor = hyperColors.primaryText
+                    ),
+                    border = BorderStroke(0.8.dp, dividerColor),
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp),
                     shape = RoundedCornerShape(16.dp)
                 ) {
-                    Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(HyperIcons.Share, contentDescription = null, tint = hyperColors.purple, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(R.string.translators_share_button))
                 }
@@ -1118,7 +1109,7 @@ fun BugReportContent(
         ModalBottomSheet(
             onDismissRequest = { showScopeBottomSheet = false },
             sheetState = sheetState,
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = hyperColors.surface,
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
         ) {
             Column(
@@ -1131,27 +1122,27 @@ fun BugReportContent(
                     text = stringResource(R.string.bug_report_include_app_config),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = hyperColors.primaryText
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = stringResource(R.string.bug_report_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = hyperColors.secondaryText
                 )
 
                 Spacer(modifier = Modifier.height(20.dp))
 
                 // Option 1: None
+                val isNone = appConfigScope == AppConfigScope.NONE
                 Surface(
                     onClick = {
                         onAppConfigScopeChange(AppConfigScope.NONE)
                         showScopeBottomSheet = false
                     },
                     shape = RoundedCornerShape(16.dp),
-                    color = if (appConfigScope == AppConfigScope.NONE)
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-                    else MaterialTheme.colorScheme.surfaceContainer,
+                    color = if (isNone) hyperColors.blue.copy(alpha = 0.10f) else hyperColors.background,
+                    border = BorderStroke(0.8.dp, if (isNone) hyperColors.blue.copy(alpha = 0.45f) else dividerColor),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -1159,7 +1150,7 @@ fun BugReportContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioButton(
-                            selected = appConfigScope == AppConfigScope.NONE,
+                            selected = isNone,
                             onClick = null
                         )
                         Spacer(modifier = Modifier.width(12.dp))
@@ -1167,12 +1158,13 @@ fun BugReportContent(
                             Text(
                                 text = stringResource(R.string.bug_report_app_scope_none),
                                 style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = FontWeight.SemiBold,
+                                color = hyperColors.primaryText
                             )
                             Text(
                                 text = stringResource(R.string.bug_report_app_scope_none_desc),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = hyperColors.secondaryText
                             )
                         }
                     }
@@ -1181,15 +1173,15 @@ fun BugReportContent(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Option 2: All Apps
+                val isAll = appConfigScope == AppConfigScope.ALL_SETTINGS
                 Surface(
                     onClick = {
                         onAppConfigScopeChange(AppConfigScope.ALL_SETTINGS)
                         showScopeBottomSheet = false
                     },
                     shape = RoundedCornerShape(16.dp),
-                    color = if (appConfigScope == AppConfigScope.ALL_SETTINGS)
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-                    else MaterialTheme.colorScheme.surfaceContainer,
+                    color = if (isAll) hyperColors.blue.copy(alpha = 0.10f) else hyperColors.background,
+                    border = BorderStroke(0.8.dp, if (isAll) hyperColors.blue.copy(alpha = 0.45f) else dividerColor),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -1197,7 +1189,7 @@ fun BugReportContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioButton(
-                            selected = appConfigScope == AppConfigScope.ALL_SETTINGS,
+                            selected = isAll,
                             onClick = null
                         )
                         Spacer(modifier = Modifier.width(12.dp))
@@ -1205,12 +1197,13 @@ fun BugReportContent(
                             Text(
                                 text = stringResource(R.string.bug_report_app_scope_all),
                                 style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = FontWeight.SemiBold,
+                                color = hyperColors.primaryText
                             )
                             Text(
                                 text = stringResource(R.string.bug_report_app_scope_all_desc),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = hyperColors.secondaryText
                             )
                         }
                     }
@@ -1219,6 +1212,7 @@ fun BugReportContent(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Option 3: Specific App
+                val isSpecific = appConfigScope == AppConfigScope.SPECIFIC_APP
                 Surface(
                     onClick = {
                         onAppConfigScopeChange(AppConfigScope.SPECIFIC_APP)
@@ -1228,9 +1222,8 @@ fun BugReportContent(
                         }
                     },
                     shape = RoundedCornerShape(16.dp),
-                    color = if (appConfigScope == AppConfigScope.SPECIFIC_APP)
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-                    else MaterialTheme.colorScheme.surfaceContainer,
+                    color = if (isSpecific) hyperColors.blue.copy(alpha = 0.10f) else hyperColors.background,
+                    border = BorderStroke(0.8.dp, if (isSpecific) hyperColors.blue.copy(alpha = 0.45f) else dividerColor),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -1238,7 +1231,7 @@ fun BugReportContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioButton(
-                            selected = appConfigScope == AppConfigScope.SPECIFIC_APP,
+                            selected = isSpecific,
                             onClick = null
                         )
                         Spacer(modifier = Modifier.width(12.dp))
@@ -1246,19 +1239,21 @@ fun BugReportContent(
                             Text(
                                 text = stringResource(R.string.bug_report_app_scope_specific),
                                 style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = FontWeight.SemiBold,
+                                color = hyperColors.primaryText
                             )
                             Text(
                                 text = stringResource(R.string.bug_report_app_scope_specific_desc),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = hyperColors.secondaryText
                             )
                         }
 
                         Icon(
-                            imageVector = Icons.Default.ChevronRight,
+                            imageVector = HyperIcons.ChevronRight,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = hyperColors.secondaryText,
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
@@ -1285,7 +1280,7 @@ fun BugReportContent(
         ModalBottomSheet(
             onDismissRequest = { showAppPickerBottomSheet = false },
             sheetState = sheetState,
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = hyperColors.surface,
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
         ) {
             Column(
@@ -1298,7 +1293,7 @@ fun BugReportContent(
                     text = stringResource(R.string.apps_sheet_select_title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = hyperColors.primaryText
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -1309,12 +1304,22 @@ fun BugReportContent(
                     onValueChange = { searchQuery = it },
                     placeholder = { Text(stringResource(R.string.search_hint)) },
                     leadingIcon = {
-                        Icon(Icons.Default.Search, contentDescription = null)
+                        Icon(
+                            imageVector = HyperIcons.Search,
+                            contentDescription = null,
+                            tint = hyperColors.secondaryText,
+                            modifier = Modifier.size(20.dp)
+                        )
                     },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Default.Close, contentDescription = null)
+                                Icon(
+                                    imageVector = HyperIcons.Close,
+                                    contentDescription = stringResource(R.string.clear),
+                                    tint = hyperColors.secondaryText,
+                                    modifier = Modifier.size(18.dp)
+                                )
                             }
                         }
                     },
@@ -1332,7 +1337,7 @@ fun BugReportContent(
                             .height(200.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator()
+                        CircularProgressIndicator(color = hyperColors.brand)
                     }
                 } else if (filteredApps.isEmpty()) {
                     Box(
@@ -1344,14 +1349,15 @@ fun BugReportContent(
                         Text(
                             text = stringResource(R.string.no_apps_found),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = hyperColors.secondaryText
                         )
                     }
                 } else {
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(max = 400.dp)
+                            .heightIn(max = 400.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         items(filteredApps, key = { it.packageName }) { app ->
                             val isSelected = selectedAppPackage == app.packageName && appConfigScope == AppConfigScope.SPECIFIC_APP
@@ -1361,15 +1367,14 @@ fun BugReportContent(
                                     onAppConfigScopeChange(AppConfigScope.SPECIFIC_APP)
                                     showAppPickerBottomSheet = false
                                 },
-                                shape = RoundedCornerShape(12.dp),
-                                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                                else Color.Transparent,
+                                shape = RoundedCornerShape(14.dp),
+                                color = if (isSelected) hyperColors.blue.copy(alpha = 0.10f) else Color.Transparent,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 8.dp, vertical = 8.dp),
+                                        .padding(horizontal = 10.dp, vertical = 10.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     if (app.icon != null) {
@@ -1378,17 +1383,16 @@ fun BugReportContent(
                                             contentDescription = null,
                                             modifier = Modifier
                                                 .size(40.dp)
-                                                .clip(RoundedCornerShape(10.dp))
+                                                .clip(RoundedCornerShape(12.dp))
                                         )
                                     } else {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(40.dp)
-                                                .background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(10.dp)),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Icon(Icons.Default.Smartphone, null, modifier = Modifier.size(22.dp))
-                                        }
+                                        HyperIconBadge(
+                                            icon = HyperIcons.Smartphone,
+                                            tint = hyperColors.blue,
+                                            size = 40.dp,
+                                            iconSize = 20.dp,
+                                            cornerRadius = 12.dp
+                                        )
                                     }
 
                                     Spacer(modifier = Modifier.width(14.dp))
@@ -1398,21 +1402,28 @@ fun BugReportContent(
                                             Text(
                                                 text = app.label,
                                                 style = MaterialTheme.typography.bodyLarge,
-                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                                                color = hyperColors.primaryText
                                             )
                                             if (app.isBridged) {
                                                 Spacer(modifier = Modifier.width(8.dp))
-                                                Text(
-                                                    text = stringResource(R.string.app_status_bridged),
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = MaterialTheme.colorScheme.primary
-                                                )
+                                                Surface(
+                                                    shape = RoundedCornerShape(6.dp),
+                                                    color = hyperColors.green.copy(alpha = 0.14f)
+                                                ) {
+                                                    Text(
+                                                        text = stringResource(R.string.app_status_bridged),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = hyperColors.green,
+                                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                    )
+                                                }
                                             }
                                         }
                                         Text(
                                             text = app.packageName,
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = hyperColors.secondaryText
                                         )
                                     }
 
@@ -1433,17 +1444,23 @@ fun BugReportContent(
     if (showWidgetPickerDialog) {
         AlertDialog(
             onDismissRequest = { showWidgetPickerDialog = false },
-            title = { Text(stringResource(R.string.bug_report_include_widgets)) },
+            containerColor = hyperColors.surface,
+            title = {
+                Text(
+                    text = stringResource(R.string.bug_report_include_widgets),
+                    color = hyperColors.primaryText,
+                    fontWeight = FontWeight.Bold
+                )
+            },
             text = {
-                Column {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Surface(
                         onClick = {
                             onSelectedWidgetIdChange(null)
                             showWidgetPickerDialog = false
                         },
                         shape = RoundedCornerShape(12.dp),
-                        color = if (selectedWidgetId == null) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                        else Color.Transparent,
+                        color = if (selectedWidgetId == null) hyperColors.blue.copy(alpha = 0.10f) else Color.Transparent,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -1457,7 +1474,10 @@ fun BugReportContent(
                                 onClick = null
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.bug_report_widget_scope_all))
+                            Text(
+                                text = stringResource(R.string.bug_report_widget_scope_all),
+                                color = hyperColors.primaryText
+                            )
                         }
                     }
 
@@ -1468,8 +1488,7 @@ fun BugReportContent(
                                 showWidgetPickerDialog = false
                             },
                             shape = RoundedCornerShape(12.dp),
-                            color = if (selectedWidgetId == id) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                            else Color.Transparent,
+                            color = if (selectedWidgetId == id) hyperColors.blue.copy(alpha = 0.10f) else Color.Transparent,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -1483,7 +1502,7 @@ fun BugReportContent(
                                     onClick = null
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Widget #$id")
+                                Text("Widget #$id", color = hyperColors.primaryText)
                             }
                         }
                     }
@@ -1491,7 +1510,7 @@ fun BugReportContent(
             },
             confirmButton = {
                 TextButton(onClick = { showWidgetPickerDialog = false }) {
-                    Text(stringResource(R.string.done))
+                    Text(stringResource(R.string.done), color = hyperColors.blue)
                 }
             }
         )
@@ -1504,19 +1523,22 @@ fun BugReportContent(
                 showShareWarningDialog = false
                 pendingShareAction = null
             },
+            containerColor = hyperColors.surface,
             icon = {
-                Icon(
-                    imageVector = Icons.Default.Warning,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(28.dp)
+                HyperIconBadge(
+                    icon = HyperIcons.Warning,
+                    tint = hyperColors.alert,
+                    size = 48.dp,
+                    iconSize = 24.dp,
+                    cornerRadius = 15.dp
                 )
             },
             title = {
                 Text(
                     text = stringResource(R.string.bug_report_privacy_title),
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = hyperColors.primaryText
                 )
             },
             text = {
@@ -1524,21 +1546,23 @@ fun BugReportContent(
                     Text(
                         text = stringResource(R.string.bug_report_privacy_desc, BugReportCollector.DEVELOPER_EMAIL),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = hyperColors.secondaryText
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     OutlinedButton(
                         onClick = { uriHandler.openUri(DocumentationUrls.PRIVACY_POLICY) },
+                        border = BorderStroke(1.dp, dividerColor),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                            imageVector = HyperIcons.OpenExternal,
                             contentDescription = null,
+                            tint = hyperColors.blue,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.bug_report_view_privacy))
+                        Text(stringResource(R.string.bug_report_view_privacy), color = hyperColors.blue)
                     }
                 }
             },
@@ -1549,7 +1573,12 @@ fun BugReportContent(
                         showShareWarningDialog = false
                         pendingShareAction = null
                         action?.invoke()
-                    }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = hyperColors.brand,
+                        contentColor = HyperColors.HyperWhite
+                    ),
+                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(stringResource(R.string.continue_action))
                 }
@@ -1561,7 +1590,7 @@ fun BugReportContent(
                         pendingShareAction = null
                     }
                 ) {
-                    Text(stringResource(R.string.cancel))
+                    Text(stringResource(R.string.cancel), color = hyperColors.secondaryText)
                 }
             }
         )
@@ -1571,11 +1600,13 @@ fun BugReportContent(
 @Composable
 private fun ToggleSettingRow(
     icon: ImageVector,
+    iconTint: Color = HyperUiTheme.colors.blue,
     title: String,
     subtitle: String? = null,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
+    val hyperColors = HyperUiTheme.colors
     Surface(
         onClick = { onCheckedChange(!checked) },
         color = Color.Transparent,
@@ -1587,35 +1618,29 @@ private fun ToggleSettingRow(
                 .padding(horizontal = 20.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
+            HyperIconBadge(
+                icon = icon,
+                tint = if (checked) iconTint else hyperColors.secondaryText,
+                size = 40.dp,
+                iconSize = 20.dp,
+                cornerRadius = 13.dp
+            )
 
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(14.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = hyperColors.primaryText
                 )
                 if (subtitle != null) {
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = hyperColors.secondaryText
                     )
                 }
             }

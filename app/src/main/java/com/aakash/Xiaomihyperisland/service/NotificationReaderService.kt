@@ -566,7 +566,7 @@ class NotificationReaderService : NotificationListenerService() {
                 notificationBuilder.setContentText(message)
                 notificationBuilder.setProgress(100, progress, progress < 0)
                 notificationBuilder.setOngoing(progress in 0..99)
-                notificationBuilder.setSmallIcon(R.drawable.ic_launcher_foreground)
+                notificationBuilder.setSmallIcon(R.drawable.ic_notification_logo)
 
                 val notification = notificationBuilder.build()
                 ShizukuManager.notify(this@NotificationReaderService, bridgeId, notification)
@@ -580,7 +580,7 @@ class NotificationReaderService : NotificationListenerService() {
                 val data = HyperIslandData(builder.buildResourceBundle(), builder.buildJsonParam())
 
                 val notificationBuilder = NotificationCompat.Builder(this@NotificationReaderService, NOTIFICATION_CHANNEL_ID)
-                    .setSmallIcon(R.drawable.ic_launcher_foreground)
+                    .setSmallIcon(R.drawable.ic_notification_logo)
                     .setContentTitle(title)
                     .setContentText(message)
                     .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -1110,7 +1110,7 @@ class NotificationReaderService : NotificationListenerService() {
             val appLabel = getCachedAppLabel(sbn.packageName)
             val relayId = WATCH_RELAY_ID_BASE - (watchRelaySlot++ and 0x0F)
             val notification = NotificationCompat.Builder(this, WATCH_RELAY_CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setSmallIcon(R.drawable.ic_notification_logo)
                 .setContentTitle(if (title.isNotBlank()) "$appLabel · $title" else appLabel)
                 .setContentText(text)
                 .setSilent(true)
@@ -2510,7 +2510,7 @@ class NotificationReaderService : NotificationListenerService() {
             text = fallbackText
         )
         val builder = NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notification_logo)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setOngoing(true)
             .setAutoCancel(false)
@@ -2637,7 +2637,7 @@ class NotificationReaderService : NotificationListenerService() {
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
     private fun postWidgetNotification(notificationId: Int, data: HyperIslandData) {
         val builder = NotificationCompat.Builder(this, WIDGET_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notification_logo)
             .setContentTitle("Widget Overlay").setContentText(getString(R.string.widget_went_wrong))
             .setPriority(NotificationCompat.PRIORITY_LOW).setOngoing(true)
             .setOnlyAlertOnce(true).addExtras(data.resources)

@@ -3,6 +3,7 @@ package com.aakash.Xiaomihyperisland.ui.screens.translators
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,22 +25,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Extension
-import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.FileUpload
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.outlined.FilterList
-import androidx.compose.material.icons.outlined.RestartAlt
-import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -89,9 +75,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.models.translator.CustomTranslator
 import com.aakash.Xiaomihyperisland.models.translator.TargetScope
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.screens.design.DesignShareBottomSheet
 import com.aakash.Xiaomihyperisland.ui.screens.theme.ShapeStyle
 import com.aakash.Xiaomihyperisland.ui.screens.theme.getExpressiveShape
+import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlinx.coroutines.launch
 
 @Composable
@@ -291,31 +282,19 @@ fun TranslatorManagerContent(
                 }
             }
             val navIconContent: @Composable () -> Unit = {
-                FilledTonalIconButton(
+                HyperHeaderActionButton(
                     onClick = onBack,
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.back)
-                    )
-                }
+                    icon = HyperIcons.BackArrow,
+                    contentDescription = stringResource(R.string.back)
+                )
             }
             val actionsContent: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
                 if (onImportClick != null) {
-                    FilledTonalIconButton(
+                    HyperHeaderActionButton(
                         onClick = onImportClick,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                        )
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.FileUpload,
-                            contentDescription = stringResource(R.string.translators_import_button)
-                        )
-                    }
+                        icon = HyperIcons.Upload,
+                        contentDescription = stringResource(R.string.translators_import_button)
+                    )
                 }
             }
 
@@ -346,11 +325,12 @@ fun TranslatorManagerContent(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { onCreateTranslator(null) },
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
+                shape = RoundedCornerShape(16.dp),
+                containerColor = HyperColors.XiaomiOrange,
+                contentColor = HyperColors.HyperWhite
             ) {
                 Icon(
-                    imageVector = Icons.Default.Add,
+                    imageVector = HyperIcons.Add,
                     contentDescription = stringResource(R.string.translators_create_button)
                 )
             }
@@ -372,11 +352,11 @@ fun TranslatorManagerContent(
                     value = searchQuery,
                     onValueChange = onSearchQueryChange,
                     placeholder = { Text(stringResource(R.string.translators_search_hint)) },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    leadingIcon = { Icon(HyperIcons.Search, contentDescription = null) },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { onSearchQueryChange("") }) {
-                                Icon(Icons.Default.Clear, contentDescription = null)
+                                Icon(HyperIcons.ClearCircle, contentDescription = null)
                             }
                         }
                     },
@@ -415,7 +395,7 @@ fun TranslatorManagerContent(
                         onClick = { showFilterSheet = true },
                         leadingIcon = {
                             Icon(
-                                imageVector = Icons.Outlined.FilterList,
+                                imageVector = HyperIcons.Tune,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -481,7 +461,7 @@ fun TranslatorManagerContent(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Default.Extension,
+                                    imageVector = HyperIcons.ExtensionPuzzle,
                                     contentDescription = null,
                                     modifier = Modifier.size(40.dp),
                                     tint = MaterialTheme.colorScheme.primary
@@ -507,7 +487,7 @@ fun TranslatorManagerContent(
                             onClick = { onCreateTranslator(null) },
                             shape = RoundedCornerShape(16.dp)
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = null)
+                            Icon(HyperIcons.Add, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.translators_create_button))
                         }
@@ -550,11 +530,19 @@ fun TranslatorCardItem(
     onShare: () -> Unit = {},
     onExport: () -> Unit = {}
 ) {
+    val colors = HyperUiTheme.colors
+    val scopeAccent = when (translator.targetScope) {
+        TargetScope.GLOBAL -> colors.blue
+        TargetScope.SPECIFIC_APPS -> colors.green
+        TargetScope.SYSTEM_APPS -> colors.red
+        TargetScope.NOTIFICATION_TYPE -> colors.purple
+    }
     Surface(
         onClick = onClick,
         shape = shape,
         color = if (translator.isEnabled) MaterialTheme.colorScheme.surfaceContainer
         else MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -573,12 +561,7 @@ fun TranslatorCardItem(
                     modifier = Modifier.size(48.dp),
                     shape = RoundedCornerShape(14.dp),
                     color = if (translator.isEnabled) {
-                        when (translator.targetScope) {
-                            TargetScope.GLOBAL -> MaterialTheme.colorScheme.primaryContainer
-                            TargetScope.SPECIFIC_APPS -> MaterialTheme.colorScheme.secondaryContainer
-                            TargetScope.SYSTEM_APPS -> MaterialTheme.colorScheme.errorContainer
-                            TargetScope.NOTIFICATION_TYPE -> MaterialTheme.colorScheme.tertiaryContainer
-                        }
+                        scopeAccent.copy(alpha = if (colors.isDark) 0.22f else 0.14f)
                     } else {
                         MaterialTheme.colorScheme.surfaceContainerHigh
                     }
@@ -589,12 +572,7 @@ fun TranslatorCardItem(
                             contentDescription = null,
                             modifier = Modifier.size(24.dp),
                             tint = if (translator.isEnabled) {
-                                when (translator.targetScope) {
-                                    TargetScope.GLOBAL -> MaterialTheme.colorScheme.onPrimaryContainer
-                                    TargetScope.SPECIFIC_APPS -> MaterialTheme.colorScheme.onSecondaryContainer
-                                    TargetScope.SYSTEM_APPS -> MaterialTheme.colorScheme.onErrorContainer
-                                    TargetScope.NOTIFICATION_TYPE -> MaterialTheme.colorScheme.onTertiaryContainer
-                                }
+                                scopeAccent
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                             }
@@ -632,7 +610,7 @@ fun TranslatorCardItem(
                             )
                         }
                         Icon(
-                            imageVector = Icons.Outlined.Speed,
+                            imageVector = HyperIcons.SpeedGauge,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(13.dp)
@@ -650,12 +628,7 @@ fun TranslatorCardItem(
                     Box(modifier = Modifier.fillMaxWidth()) {
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = when (translator.targetScope) {
-                                TargetScope.GLOBAL -> MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                                TargetScope.SPECIFIC_APPS -> MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f)
-                                TargetScope.SYSTEM_APPS -> MaterialTheme.colorScheme.error.copy(alpha = 0.12f)
-                                TargetScope.NOTIFICATION_TYPE -> MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f)
-                            }
+                            color = scopeAccent.copy(alpha = 0.12f)
                         ) {
                             Text(
                                 text = when (translator.targetScope) {
@@ -666,12 +639,7 @@ fun TranslatorCardItem(
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
-                                color = when (translator.targetScope) {
-                                    TargetScope.GLOBAL -> MaterialTheme.colorScheme.primary
-                                    TargetScope.SPECIFIC_APPS -> MaterialTheme.colorScheme.secondary
-                                    TargetScope.SYSTEM_APPS -> MaterialTheme.colorScheme.error
-                                    TargetScope.NOTIFICATION_TYPE -> MaterialTheme.colorScheme.tertiary
-                                },
+                                color = scopeAccent,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -714,7 +682,7 @@ fun TranslatorCardItem(
                     modifier = Modifier.height(36.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Edit,
+                        imageVector = HyperIcons.Edit,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp)
                     )
@@ -737,7 +705,7 @@ fun TranslatorCardItem(
                         )
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Share,
+                            imageVector = HyperIcons.Share,
                             contentDescription = stringResource(R.string.translators_share_button),
                             modifier = Modifier.size(16.dp)
                         )
@@ -774,7 +742,7 @@ private fun TranslatorHamburgerMenuButton(
             )
         ) {
             Icon(
-                imageVector = Icons.Default.Menu,
+                imageVector = HyperIcons.Menu,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp)
             )
@@ -790,7 +758,7 @@ private fun TranslatorHamburgerMenuButton(
                 text = { Text(stringResource(R.string.translators_export_button)) },
                 leadingIcon = {
                     Icon(
-                        imageVector = Icons.Default.FileDownload,
+                        imageVector = HyperIcons.Download,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
@@ -804,7 +772,7 @@ private fun TranslatorHamburgerMenuButton(
                 text = { Text(stringResource(R.string.translators_action_duplicate)) },
                 leadingIcon = {
                     Icon(
-                        imageVector = Icons.Default.ContentCopy,
+                        imageVector = HyperIcons.CopyText,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
@@ -828,7 +796,7 @@ private fun TranslatorHamburgerMenuButton(
                 },
                 leadingIcon = {
                     Icon(
-                        imageVector = Icons.Default.Delete,
+                        imageVector = HyperIcons.Delete,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(18.dp)
@@ -851,7 +819,7 @@ private fun TranslatorHamburgerMenuButton(
             onDismissRequest = { showDeleteConfirm = false },
             icon = {
                 Icon(
-                    imageVector = Icons.Default.Delete,
+                    imageVector = HyperIcons.Delete,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.error
                 )
@@ -1184,6 +1152,7 @@ fun TranslatorFilterSheet(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .navigationBarsPadding()
                         .padding(horizontal = 24.dp, vertical = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -1196,7 +1165,7 @@ fun TranslatorFilterSheet(
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.RestartAlt,
+                            imageVector = HyperIcons.Restart,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp)
                         )
@@ -1259,7 +1228,7 @@ private fun TranslatorManagerPopulatedPreview() {
         )
     )
 
-    MaterialTheme {
+    HyperBridgeTheme {
         TranslatorManagerContent(
             translators = sampleTranslators,
             searchQuery = "",
@@ -1280,7 +1249,7 @@ private fun TranslatorManagerPopulatedPreview() {
 @androidx.compose.ui.tooling.preview.Preview(name = "Translator Manager - Empty", showBackground = true)
 @Composable
 private fun TranslatorManagerEmptyPreview() {
-    MaterialTheme {
+    HyperBridgeTheme {
         TranslatorManagerContent(
             translators = emptyList(),
             searchQuery = "",

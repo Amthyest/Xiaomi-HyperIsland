@@ -1,22 +1,37 @@
 package com.aakash.Xiaomihyperisland.ui.screens.settings
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.Code
-import androidx.compose.material.icons.outlined.Widgets
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,6 +45,11 @@ import com.aakash.Xiaomihyperisland.data.db.SettingsKeys
 import com.aakash.Xiaomihyperisland.data.model.HyperBridgeBackup
 import com.aakash.Xiaomihyperisland.ui.components.ExpressiveGroupCard
 import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import com.aakash.Xiaomihyperisland.util.BackupSelection
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -43,6 +63,8 @@ fun ImportPreviewScreen(
     onConfirmRestore: (BackupSelection) -> Unit
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
 
     // Analyze content
     val settingsList = backupData.settings
@@ -62,33 +84,44 @@ fun ImportPreviewScreen(
     }
 
     var selection by remember {
-        mutableStateOf(BackupSelection(
-            includeSettings = hasSettings,
-            includeBlocklist = hasBlocklist,
-            includePriorities = hasPriorities,
-            includeTranslators = hasTranslators,
-            includeCustomWidgets = hasCustomWidgets
-        ))
+        mutableStateOf(
+            BackupSelection(
+                includeSettings = hasSettings,
+                includeBlocklist = hasBlocklist,
+                includePriorities = hasPriorities,
+                includeTranslators = hasTranslators,
+                includeCustomWidgets = hasCustomWidgets
+            )
+        )
     }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = hyperColors.background,
         topBar = {
             LargeTopAppBar(
-                title = { Text(stringResource(R.string.backup_restore_title)) },
+                title = {
+                    Text(
+                        text = stringResource(R.string.backup_restore_title),
+                        fontWeight = FontWeight.Bold,
+                        color = hyperColors.primaryText
+                    )
+                },
                 navigationIcon = {
-                    FilledTonalIconButton(
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back),
                         onClick = onBack,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                        )
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
+                        modifier = Modifier.padding(start = 8.dp),
+                        tint = hyperColors.primaryText,
+                        containerColor = hyperColors.surface
+                    )
                 },
                 scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = hyperColors.background,
+                    scrolledContainerColor = hyperColors.background
+                )
             )
         }
     ) { padding ->
@@ -101,18 +134,30 @@ fun ImportPreviewScreen(
         ) {
             // METADATA CARD
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                border = BorderStroke(0.8.dp, hyperColors.blue.copy(alpha = 0.35f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
             ) {
-                Column(Modifier.padding(24.dp)) {
-                    Text(
-                        text = stringResource(R.string.backup_info_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                    Spacer(Modifier.height(12.dp))
+                Column(Modifier.padding(20.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        HyperIconBadge(
+                            icon = HyperIcons.Backup,
+                            tint = hyperColors.blue,
+                            size = 40.dp,
+                            iconSize = 20.dp,
+                            cornerRadius = 13.dp
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            text = stringResource(R.string.backup_info_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = hyperColors.primaryText
+                        )
+                    }
+                    Spacer(Modifier.height(14.dp))
 
                     MetadataRow(stringResource(R.string.backup_meta_date), formattedDate)
                     MetadataRow(stringResource(R.string.backup_meta_device), backupData.metadata.deviceModel)
@@ -121,7 +166,10 @@ fun ImportPreviewScreen(
                 }
             }
 
-            ExpressiveSectionTitle(stringResource(R.string.backup_options_subtitle))
+            ExpressiveSectionTitle(
+                text = stringResource(R.string.backup_options_subtitle),
+                accentColor = hyperColors.blue
+            )
 
             // SELECTION LIST
             ExpressiveGroupCard {
@@ -130,11 +178,12 @@ fun ImportPreviewScreen(
                     PreviewCheckboxItem(
                         title = stringResource(R.string.option_app_settings),
                         subtitle = stringResource(R.string.option_app_settings_desc),
-                        icon = Icons.Default.Settings,
+                        icon = HyperIcons.SettingsGear,
+                        iconTint = hyperColors.blue,
                         checked = selection.includeSettings,
                         onCheckedChange = { selection = selection.copy(includeSettings = it) }
                     )
-                    HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(0.2f))
+                    HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), color = dividerColor)
                 }
 
                 // Blocklist
@@ -142,11 +191,12 @@ fun ImportPreviewScreen(
                     PreviewCheckboxItem(
                         title = stringResource(R.string.option_blocklist),
                         subtitle = stringResource(R.string.option_blocklist_desc),
-                        icon = Icons.Default.CheckCircle,
+                        icon = HyperIcons.BlockOff,
+                        iconTint = hyperColors.alert,
                         checked = selection.includeBlocklist,
                         onCheckedChange = { selection = selection.copy(includeBlocklist = it) }
                     )
-                    HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(0.2f))
+                    HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), color = dividerColor)
                 } else {
                     DisabledPreviewItem(stringResource(R.string.option_blocklist) + stringResource(R.string.backup_empty_suffix))
                 }
@@ -156,7 +206,8 @@ fun ImportPreviewScreen(
                     PreviewCheckboxItem(
                         title = stringResource(R.string.option_priorities),
                         subtitle = stringResource(R.string.option_priorities_desc),
-                        icon = Icons.Default.CheckCircle,
+                        icon = HyperIcons.LowPriority,
+                        iconTint = hyperColors.teal,
                         checked = selection.includePriorities,
                         onCheckedChange = { selection = selection.copy(includePriorities = it) }
                     )
@@ -164,7 +215,7 @@ fun ImportPreviewScreen(
                     DisabledPreviewItem(stringResource(R.string.option_priorities) + stringResource(R.string.backup_empty_suffix))
                 }
 
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(0.2f))
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), color = dividerColor)
 
                 // Translators
                 if (hasTranslators) {
@@ -172,7 +223,8 @@ fun ImportPreviewScreen(
                     PreviewCheckboxItem(
                         title = stringResource(R.string.option_translators),
                         subtitle = "$count ${stringResource(R.string.option_translators_count_suffix)}",
-                        icon = Icons.Outlined.Code,
+                        icon = HyperIcons.CodeBraces,
+                        iconTint = hyperColors.purple,
                         checked = selection.includeTranslators,
                         onCheckedChange = { selection = selection.copy(includeTranslators = it) }
                     )
@@ -180,7 +232,7 @@ fun ImportPreviewScreen(
                     DisabledPreviewItem(stringResource(R.string.option_translators) + stringResource(R.string.backup_empty_suffix))
                 }
 
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(0.2f))
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), color = dividerColor)
 
                 // Custom Widgets & Designs
                 if (hasCustomWidgets) {
@@ -188,7 +240,8 @@ fun ImportPreviewScreen(
                     PreviewCheckboxItem(
                         title = stringResource(R.string.option_custom_widgets),
                         subtitle = "$count ${stringResource(R.string.option_custom_widgets_count_suffix)}",
-                        icon = Icons.Outlined.Widgets,
+                        icon = HyperIcons.WidgetBlocks,
+                        iconTint = hyperColors.orange,
                         checked = selection.includeCustomWidgets,
                         onCheckedChange = { selection = selection.copy(includeCustomWidgets = it) }
                     )
@@ -206,9 +259,13 @@ fun ImportPreviewScreen(
                     .fillMaxWidth()
                     .height(56.dp),
                 shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = hyperColors.brand,
+                    contentColor = HyperColors.HyperWhite
+                ),
                 enabled = selection.includeSettings || selection.includeBlocklist || selection.includePriorities || selection.includeTranslators || selection.includeCustomWidgets
             ) {
-                Icon(Icons.Default.Restore, contentDescription = null)
+                Icon(HyperIcons.Refresh, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.action_restore_selected))
             }
@@ -220,18 +277,19 @@ fun ImportPreviewScreen(
 
 @Composable
 fun MetadataRow(label: String, value: String) {
-    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+    val hyperColors = HyperUiTheme.colors
+    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
         Text(
-            text = "$label: ",
+            text = "$label:",
             style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f),
-            modifier = Modifier.width(100.dp) // Slightly wider for localization
+            fontWeight = FontWeight.SemiBold,
+            color = hyperColors.secondaryText,
+            modifier = Modifier.width(104.dp)
         )
         Text(
             text = value,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSecondaryContainer
+            color = hyperColors.primaryText
         )
     }
 }
@@ -242,35 +300,39 @@ fun PreviewCheckboxItem(
     subtitle: String,
     icon: ImageVector,
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
+    onCheckedChange: (Boolean) -> Unit,
+    iconTint: Color = HyperUiTheme.colors.blue
 ) {
+    val hyperColors = HyperUiTheme.colors
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Icon Circle
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(24.dp)
-            )
-        }
+        HyperIconBadge(
+            icon = icon,
+            tint = iconTint,
+            size = 40.dp,
+            iconSize = 20.dp,
+            cornerRadius = 13.dp
+        )
 
-        Spacer(modifier = Modifier.width(16.dp))
+        Spacer(modifier = Modifier.width(14.dp))
 
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = hyperColors.primaryText
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = hyperColors.secondaryText
+            )
         }
         Checkbox(checked = checked, onCheckedChange = onCheckedChange)
     }
@@ -278,25 +340,25 @@ fun PreviewCheckboxItem(
 
 @Composable
 fun DisabledPreviewItem(title: String) {
+    val hyperColors = HyperUiTheme.colors
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .background(Color.Gray.copy(alpha = 0.1f), CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(Icons.Default.Check, null, tint = Color.Gray.copy(alpha = 0.3f))
-        }
-        Spacer(modifier = Modifier.width(16.dp))
+        HyperIconBadge(
+            icon = HyperIcons.Check,
+            tint = hyperColors.secondaryText,
+            size = 40.dp,
+            iconSize = 18.dp,
+            cornerRadius = 13.dp
+        )
+        Spacer(modifier = Modifier.width(14.dp))
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
-            color = Color.Gray.copy(alpha = 0.5f),
+            color = hyperColors.secondaryText.copy(alpha = 0.6f),
             modifier = Modifier.weight(1f)
         )
     }

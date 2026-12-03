@@ -46,7 +46,7 @@ Xiaomi HyperIsland</string>
     <string name="no_apps_found">لم يتم العثور على تطبيقات</string>
 
     <string name="version_template">الإصدار %s</string>
-    <string name="developer_credit">بواسطة D4vidDf</string>
+    <string name="developer_credit">بواسطة Aakash</string>
 
     <string name="group_configuration">التهيئة</string>
     <string name="system_setup">إعداد النظام</string>
@@ -69,7 +69,7 @@ Xiaomi HyperIsland</string>
     <string name="source_code_subtitle">مستودع GitHub</string>
     <string name="licenses">رخص المصادر المفتوحة</string>
     <string name="licenses_subtitle">برمجيات الطرف الثالث</string>
-    <string name="footer_made_with_love">صُنع بـ ❤️ في إسبانيا</string>
+    <string name="footer_made_with_love">صُنع بـ ❤️</string>
 
     <string name="req_permissions">الأذونات المطلوبة</string>
     <string name="notif_access">الوصول إلى الإشعارات</string>

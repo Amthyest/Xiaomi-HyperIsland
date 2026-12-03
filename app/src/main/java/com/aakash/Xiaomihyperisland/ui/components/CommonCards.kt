@@ -1,23 +1,23 @@
 package com.aakash.Xiaomihyperisland.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,6 +27,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 
 @Composable
 fun WarningCard(
@@ -35,9 +38,11 @@ fun WarningCard(
     color: Color,
     onClick: () -> Unit
 ) {
+    val colors = HyperUiTheme.colors
     Card(
         colors = CardDefaults.cardColors(containerColor = color),
-        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(0.8.dp, colors.alert.copy(alpha = 0.3f)),
+        shape = RoundedCornerShape(20.dp),
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
@@ -47,16 +52,20 @@ fun WarningCard(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(Icons.Default.Warning, null)
-            Spacer(modifier = Modifier.width(16.dp))
+            HyperIconBadge(
+                icon = HyperIcons.Warning,
+                tint = colors.alert,
+                size = 40.dp,
+                iconSize = 20.dp
+            )
+            Spacer(modifier = Modifier.width(14.dp))
             Column {
-                Text(title, fontWeight = FontWeight.Bold)
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(description, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
 }
-
 
 @Composable
 fun ListOptionCard(
@@ -68,55 +77,78 @@ fun ListOptionCard(
     isSelected: Boolean = false,
     trailingContent: (@Composable () -> Unit)? = null
 ) {
+    val colors = HyperUiTheme.colors
     val containerColor = if (isSelected) {
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
     } else {
         MaterialTheme.colorScheme.surfaceContainer
     }
+    val tint = if (isSelected) MaterialTheme.colorScheme.primary else colors.secondaryText
+
     Card(
         onClick = onClick,
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        border = if (isSelected) {
-            androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
-        } else null,
+        border = BorderStroke(
+            width = if (isSelected) 1.5.dp else 0.8.dp,
+            color = if (isSelected) MaterialTheme.colorScheme.primary else colors.divider.copy(alpha = if (colors.isDark) 0.5f else 0.75f)
+        ),
         shape = shape,
-        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 88.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 84.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                icon,
-                null,
-                tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+            HyperIconBadge(
+                icon = icon,
+                tint = tint,
+                size = 44.dp,
+                iconSize = 21.dp,
+                cornerRadius = 14.dp
             )
-            Spacer(Modifier.width(20.dp))
+            Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     title,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold
                 )
                 Text(
                     subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            Spacer(Modifier.width(10.dp))
             if (trailingContent != null) {
                 trailingContent()
             } else {
-                Icon(
-                    Icons.AutoMirrored.Rounded.ArrowForwardIos,
-                    null,
-                    modifier = Modifier.size(16.dp),
-                    tint = if (isSelected) {
-                        MaterialTheme.colorScheme.primary
+                Surface(
+                    modifier = Modifier.size(28.dp),
+                    shape = RoundedCornerShape(9.dp),
+                    color = if (isSelected) {
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
                     } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                        MaterialTheme.colorScheme.surfaceContainerHigh
                     }
-                )
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = if (isSelected) HyperIcons.Check else HyperIcons.ChevronRight,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = if (isSelected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                    }
+                }
             }
         }
     }

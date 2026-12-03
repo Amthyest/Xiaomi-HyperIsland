@@ -53,7 +53,7 @@
     <string name="source_code_subtitle">Репозиторий GitHub</string>
     <string name="licenses">Лицензии Open Source</string>
     <string name="licenses_subtitle">Стороннее программное обеспечение</string>
-    <string name="footer_made_with_love">Сделано с ❤️ в Испании</string>
+    <string name="footer_made_with_love">Сделано с ❤️</string>
     <string name="req_permissions">Необходимые разрешения</string>
     <string name="notif_access">Доступ к уведомлениям</string>
     <string name="notif_access_desc">Необходимо для чтения событий приложений</string>

@@ -2,6 +2,7 @@ package com.aakash.Xiaomihyperisland.ui.screens.settings
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
@@ -20,23 +21,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Android
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -49,6 +44,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -66,6 +62,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.data.AppPreferences
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import com.aakash.Xiaomihyperisland.util.toBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -93,6 +93,7 @@ fun AppPriorityScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val preferences = remember { AppPreferences(context) }
     val packageManager = context.packageManager
+    val hyperColors = HyperUiTheme.colors
 
     // Load live data from DataStore
     val enabledPackages: Set<String> by preferences.allowedPackagesFlow.collectAsState(initial = emptySet())
@@ -137,14 +138,30 @@ fun AppPriorityScreen(onBack: () -> Unit) {
     }
 
     Scaffold(
+        containerColor = hyperColors.background,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.priority_order)) },
+                title = {
+                    Text(
+                        text = stringResource(R.string.priority_order),
+                        fontWeight = FontWeight.Bold,
+                        color = hyperColors.primaryText
+                    )
+                },
                 navigationIcon = {
-                    FilledTonalIconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                    }
-                }
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back),
+                        onClick = onBack,
+                        modifier = Modifier.padding(start = 8.dp),
+                        tint = hyperColors.primaryText,
+                        containerColor = hyperColors.surface
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = hyperColors.background,
+                    scrolledContainerColor = hyperColors.background
+                )
             )
         }
     ) { padding ->
@@ -154,23 +171,38 @@ fun AppPriorityScreen(onBack: () -> Unit) {
                 .padding(horizontal = 16.dp)
                 .fillMaxSize()
         ) {
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Text(
                 text = stringResource(R.string.priority_order_desc),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = hyperColors.secondaryText
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
             if (!isLoaded) {
                 Box(Modifier.fillMaxSize().weight(1f), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(color = hyperColors.blue)
                 }
             } else if (displayList.isEmpty()) {
                 Box(Modifier.fillMaxSize().weight(1f), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.no_active_bridges), color = MaterialTheme.colorScheme.error)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        HyperIconBadge(
+                            icon = HyperIcons.LowPriority,
+                            tint = hyperColors.alert,
+                            size = 56.dp,
+                            iconSize = 26.dp,
+                            cornerRadius = 18.dp
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = stringResource(R.string.no_active_bridges),
+                            color = hyperColors.alert,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                 }
             } else {
                 // The main reorderable list component
@@ -194,7 +226,7 @@ fun AppPriorityScreen(onBack: () -> Unit) {
 
 /**
  * A custom implementation of a Drag-and-Drop list using LazyColumn.
- * * @param onMove Called when two items swap positions during the drag.
+ * @param onMove Called when two items swap positions during the drag.
  * @param onDragEnd Called when the user releases the finger (save data here).
  */
 @Composable
@@ -308,8 +340,8 @@ fun DraggableLazyList(
 
             // Visual Feedback: Lift and scale
             val elevation by animateDpAsState(if (isDragging) 12.dp else 0.dp, label = "elevation")
-            val scale by animateFloatAsState(if (isDragging) 1.05f else 1f, label = "scale")
-            val alpha = if (isDragging) 0.9f else 1f
+            val scale by animateFloatAsState(if (isDragging) 1.03f else 1f, label = "scale")
+            val alpha = if (isDragging) 0.92f else 1f
 
             val areButtonsEnabled = draggingIndex == null
 
@@ -322,7 +354,7 @@ fun DraggableLazyList(
                         this.alpha = alpha
                         translationY = if (isDragging) dragOffset else 0f
                     }
-                    .shadow(elevation, RoundedCornerShape(12.dp))
+                    .shadow(elevation, RoundedCornerShape(18.dp))
                     // Only animate items shifting into place, NOT the item being dragged
                     .then(if (!isDragging) Modifier.animateItem() else Modifier)
             ) {
@@ -362,13 +394,16 @@ fun PriorityAppItem(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit
 ) {
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
+
     // Accessibility Strings
     val moveUpLabel = stringResource(R.string.cd_move_up)
     val moveDownLabel = stringResource(R.string.cd_move_down)
     val handleDesc = stringResource(R.string.cd_drag_handle)
     val appIconDesc = stringResource(R.string.cd_app_icon, app.name)
 
-    val buttonTint = if (areButtonsEnabled) MaterialTheme.colorScheme.primary else Color.Transparent
+    val buttonTint = if (areButtonsEnabled) hyperColors.blue else Color.Transparent
 
     Card(
         modifier = Modifier
@@ -385,27 +420,29 @@ fun PriorityAppItem(
                     }
                 }
             },
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        shape = RoundedCornerShape(12.dp)
+        colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+        border = BorderStroke(0.8.dp, dividerColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        shape = RoundedCornerShape(18.dp)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Visual Drag Handle
             Icon(
-                imageVector = Icons.Default.DragHandle,
+                imageVector = HyperIcons.Menu,
                 contentDescription = handleDesc,
-                tint = if (areButtonsEnabled) MaterialTheme.colorScheme.onSurfaceVariant else Color.Gray,
-                modifier = Modifier.size(48.dp).padding(12.dp)
+                tint = hyperColors.secondaryText,
+                modifier = Modifier.size(44.dp).padding(12.dp)
             )
 
             Text(
                 text = "#$rank",
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
+                color = hyperColors.blue,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.width(32.dp)
+                modifier = Modifier.width(34.dp)
             )
 
             // Icon with Description
@@ -417,17 +454,18 @@ fun PriorityAppItem(
                 text = app.name,
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                color = hyperColors.primaryText
             )
 
             // Manual Control Buttons (Hidden while dragging to prevent layout shifts)
-            IconButton(onClick = onMoveUp, modifier = Modifier.size(32.dp), enabled = areButtonsEnabled && !isFirst) {
-                if (!isFirst) Icon(Icons.Default.ArrowUpward, moveUpLabel, tint = buttonTint, modifier = Modifier.size(20.dp))
+            IconButton(onClick = onMoveUp, modifier = Modifier.size(34.dp), enabled = areButtonsEnabled && !isFirst) {
+                if (!isFirst) Icon(HyperIcons.ArrowUp, moveUpLabel, tint = buttonTint, modifier = Modifier.size(20.dp))
             }
-            IconButton(onClick = onMoveDown, modifier = Modifier.size(32.dp), enabled = areButtonsEnabled && !isLast) {
-                if (!isLast) Icon(Icons.Default.ArrowDownward, moveDownLabel, tint = buttonTint, modifier = Modifier.size(20.dp))
+            IconButton(onClick = onMoveDown, modifier = Modifier.size(34.dp), enabled = areButtonsEnabled && !isLast) {
+                if (!isLast) Icon(HyperIcons.ArrowDown, moveDownLabel, tint = buttonTint, modifier = Modifier.size(20.dp))
             }
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(6.dp))
         }
     }
 }
@@ -435,6 +473,7 @@ fun PriorityAppItem(
 @Composable
 fun AppIconLoader(packageName: String, contentDescription: String) {
     val context = LocalContext.current
+    val hyperColors = HyperUiTheme.colors
     // Remember bitmap so it doesn't reload on every recomposition
     var iconBitmap by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
 
@@ -451,14 +490,17 @@ fun AppIconLoader(packageName: String, contentDescription: String) {
         Image(
             bitmap = iconBitmap!!.asImageBitmap(),
             contentDescription = contentDescription,
-            modifier = Modifier.size(36.dp)
+            modifier = Modifier
+                .size(38.dp)
+                .clip(RoundedCornerShape(10.dp))
         )
     } else {
-        Icon(
-            imageVector = Icons.Default.Android,
-            contentDescription = contentDescription,
-            modifier = Modifier.size(36.dp),
-            tint = MaterialTheme.colorScheme.surfaceVariant
+        HyperIconBadge(
+            icon = HyperIcons.AndroidBot,
+            tint = hyperColors.secondaryText,
+            size = 38.dp,
+            iconSize = 20.dp,
+            cornerRadius = 11.dp
         )
     }
 }

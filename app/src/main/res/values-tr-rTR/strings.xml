@@ -53,7 +53,7 @@
     <string name="source_code_subtitle">GitHub Deposu</string>
     <string name="licenses">Açık Kaynak Lisansları</string>
     <string name="licenses_subtitle">Üçüncü taraf yazılımlar</string>
-    <string name="footer_made_with_love">İspanya\'da ❤️ ile yapıldı</string>
+    <string name="footer_made_with_love">❤️ ile yapıldı</string>
     <string name="req_permissions">Gerekli İzinler</string>
     <string name="notif_access">Bildirim Erişimi</string>
     <string name="notif_access_desc">Uygulama olaylarını okumak için gerekli</string>

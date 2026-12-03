@@ -27,42 +27,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
-import androidx.compose.material.icons.automirrored.rounded.MenuOpen
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.filled.Android
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Brush
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Extension
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material.icons.filled.ToggleOn
-import androidx.compose.material.icons.outlined.Apps
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Brush
-import androidx.compose.material.icons.outlined.DashboardCustomize
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.SystemUpdate
-import androidx.compose.material.icons.outlined.ToggleOff
-import androidx.compose.material.icons.outlined.Videocam
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Android
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ColorLens
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.VpnKey
-import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -100,6 +64,8 @@ import com.aakash.Xiaomihyperisland.ui.AppInfo
 import com.aakash.Xiaomihyperisland.ui.SystemIntegrationId
 import com.aakash.Xiaomihyperisland.ui.SystemIntegrationInfo
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 
 // ============================================================================
 // SHARED MOCK DATA & UNIFIED EXPRESSIVE RAIL SHELL
@@ -173,7 +139,7 @@ private fun UnifiedExpressiveRailShell(
                 ) {
                     IconButton(onClick = {}) {
                         Icon(
-                            imageVector = if (expanded) Icons.AutoMirrored.Rounded.MenuOpen else Icons.Default.Menu,
+                            imageVector = if (expanded) HyperIcons.MenuOpen else HyperIcons.Menu,
                             contentDescription = "Toggle Rail"
                         )
                     }
@@ -183,7 +149,7 @@ private fun UnifiedExpressiveRailShell(
                                 onClick = {},
                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                icon = { Icon(Icons.Rounded.Add, null) },
+                                icon = { Icon(HyperIcons.Add, null) },
                                 text = { Text("Create New") }
                             )
                         } else {
@@ -192,7 +158,7 @@ private fun UnifiedExpressiveRailShell(
                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                             ) {
-                                Icon(Icons.Rounded.Add, contentDescription = "Add")
+                                Icon(HyperIcons.Add, contentDescription = "Add")
                             }
                         }
                     }
@@ -203,21 +169,21 @@ private fun UnifiedExpressiveRailShell(
                 railExpanded = expanded,
                 selected = selectedTab == 0,
                 onClick = {},
-                icon = { Icon(if (selectedTab == 0) Icons.Filled.Brush else Icons.Outlined.Brush, null) },
+                icon = { Icon(if (selectedTab == 0) HyperIcons.DesignStudioFilled else HyperIcons.DesignStudio, null) },
                 label = { Text("Design") }
             )
             WideNavigationRailItem(
                 railExpanded = expanded,
                 selected = selectedTab == 1,
                 onClick = {},
-                icon = { Icon(if (selectedTab == 1) Icons.Filled.Apps else Icons.Outlined.Apps, null) },
+                icon = { Icon(if (selectedTab == 1) HyperIcons.AppLibraryFilled else HyperIcons.AppLibrary, null) },
                 label = { Text("Apps") }
             )
             WideNavigationRailItem(
                 railExpanded = expanded,
                 selected = selectedTab == 2,
                 onClick = {},
-                icon = { Icon(if (selectedTab == 2) Icons.Filled.Settings else Icons.Outlined.Settings, null) },
+                icon = { Icon(if (selectedTab == 2) HyperIcons.SettingsGearFilled else HyperIcons.SettingsGear, null) },
                 label = { Text("Settings") }
             )
         }
@@ -303,7 +269,7 @@ fun CombinedDesignScreenMockup(
                                 Card(
                                     modifier = Modifier.weight(1f).height(156.dp),
                                     shape = RoundedCornerShape(24.dp),
-                                    colors = CardDefaults.cardColors(containerColor = Color(0xFF2196F3).copy(alpha = 0.14f))
+                                    colors = CardDefaults.cardColors(containerColor = HyperUiTheme.colors.blue.copy(alpha = 0.14f))
                                 ) {
                                     Column(
                                         modifier = Modifier.fillMaxSize().padding(20.dp),
@@ -328,7 +294,7 @@ fun CombinedDesignScreenMockup(
                                     modifier = Modifier.weight(1f).height(144.dp),
                                     title = "Themes",
                                     status = "Neon City Active",
-                                    icon = Icons.Rounded.Palette,
+                                    icon = HyperIcons.ThemePalette,
                                     containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
                                     iconColor = MaterialTheme.colorScheme.primary
                                 )
@@ -336,7 +302,7 @@ fun CombinedDesignScreenMockup(
                                     modifier = Modifier.weight(1f).height(144.dp),
                                     title = "Widgets",
                                     status = "4 Saved",
-                                    icon = Icons.Rounded.Widgets,
+                                    icon = HyperIcons.WidgetBlocks,
                                     containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
                                     iconColor = MaterialTheme.colorScheme.secondary
                                 )
@@ -344,7 +310,7 @@ fun CombinedDesignScreenMockup(
                                     modifier = Modifier.weight(1f).height(144.dp),
                                     title = "Designs",
                                     status = "3 Active",
-                                    icon = Icons.Outlined.DashboardCustomize,
+                                    icon = HyperIcons.WidgetBlocks,
                                     containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f),
                                     iconColor = MaterialTheme.colorScheme.tertiary
                                 )
@@ -352,7 +318,7 @@ fun CombinedDesignScreenMockup(
                                     modifier = Modifier.weight(1f).height(144.dp),
                                     title = "Translators",
                                     status = "6 Enabled",
-                                    icon = Icons.Default.Extension,
+                                    icon = HyperIcons.TranslatorRules,
                                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                     iconColor = MaterialTheme.colorScheme.onSurface
                                 )
@@ -364,7 +330,7 @@ fun CombinedDesignScreenMockup(
                                         modifier = Modifier.weight(1f).height(124.dp),
                                         title = "Themes",
                                         status = "Selected • 4 Themes",
-                                        icon = Icons.Rounded.Palette,
+                                        icon = HyperIcons.ThemePalette,
                                         containerColor = MaterialTheme.colorScheme.primaryContainer,
                                         iconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                         isSelected = selectedModule == DesignModuleSelection.THEMES
@@ -373,7 +339,7 @@ fun CombinedDesignScreenMockup(
                                         modifier = Modifier.weight(1f).height(124.dp),
                                         title = "Widgets",
                                         status = "4 Saved",
-                                        icon = Icons.Rounded.Widgets,
+                                        icon = HyperIcons.WidgetBlocks,
                                         containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f),
                                         iconColor = MaterialTheme.colorScheme.secondary,
                                         isSelected = selectedModule == DesignModuleSelection.WIDGETS
@@ -384,7 +350,7 @@ fun CombinedDesignScreenMockup(
                                         modifier = Modifier.weight(1f).height(124.dp),
                                         title = "Designs",
                                         status = "3 Active",
-                                        icon = Icons.Outlined.DashboardCustomize,
+                                        icon = HyperIcons.WidgetBlocks,
                                         containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.4f),
                                         iconColor = MaterialTheme.colorScheme.tertiary,
                                         isSelected = selectedModule == DesignModuleSelection.DESIGNS
@@ -393,7 +359,7 @@ fun CombinedDesignScreenMockup(
                                         modifier = Modifier.weight(1f).height(124.dp),
                                         title = "Translators",
                                         status = "6 Enabled",
-                                        icon = Icons.Default.Extension,
+                                        icon = HyperIcons.TranslatorRules,
                                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                         iconColor = MaterialTheme.colorScheme.onSurface,
                                         isSelected = selectedModule == DesignModuleSelection.TRANSLATORS
@@ -469,7 +435,7 @@ private fun DesignModuleDetailPanel(
                 ) {
                     if (isFullWidthMode) {
                         FilledTonalIconButton(onClick = {}) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to Design Hub")
+                            Icon(HyperIcons.BackArrow, contentDescription = "Back to Design Hub")
                         }
                     }
                     Column {
@@ -490,13 +456,13 @@ private fun DesignModuleDetailPanel(
                         onClick = {},
                         containerColor = MaterialTheme.colorScheme.primaryContainer,
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        icon = { Icon(Icons.Rounded.Add, null) },
+                        icon = { Icon(HyperIcons.Add, null) },
                         text = { Text("New Theme") },
                         modifier = Modifier.height(40.dp)
                     )
                     if (!isFullWidthMode) {
                         IconButton(onClick = {}) {
-                            Icon(Icons.Default.Close, contentDescription = "Close Detail Panel")
+                            Icon(HyperIcons.Close, contentDescription = "Close Detail Panel")
                         }
                     }
                 }
@@ -542,7 +508,7 @@ private fun DesignModuleDetailPanel(
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
-                                            imageVector = if (active) Icons.Rounded.Check else Icons.Outlined.Palette,
+                                            imageVector = if (active) HyperIcons.Check else HyperIcons.ThemePalette,
                                             contentDescription = null,
                                             tint = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
                                         )
@@ -554,7 +520,7 @@ private fun DesignModuleDetailPanel(
                                 }
                             }
                             IconButton(onClick = {}) {
-                                Icon(Icons.Rounded.Tune, contentDescription = "Edit")
+                                Icon(HyperIcons.Tune, contentDescription = "Edit")
                             }
                         }
                     }
@@ -651,7 +617,7 @@ fun CombinedUnifiedAppsScreenMockup(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
-                                    Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                                    Icon(HyperIcons.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                                     Text("Search apps or packages...", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                                 }
                             }
@@ -743,7 +709,7 @@ fun CombinedUnifiedAppsScreenMockup(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
-                                    Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                                    Icon(HyperIcons.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                                     Text("Search apps...", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                                 }
                             }
@@ -783,7 +749,7 @@ fun CombinedUnifiedAppsScreenMockup(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Icon(Icons.Outlined.Apps, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                                    Icon(HyperIcons.AppLibrary, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
                                     Text("Bridge All Apps", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                                     Switch(checked = false, onCheckedChange = {})
                                 }
@@ -870,7 +836,7 @@ private fun AppsScopeSegmentedToggle(scopeFilter: AppsScopeFilter) {
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
         ) {
             Icon(
-                imageVector = if (scopeFilter == AppsScopeFilter.ACTIVE_ONLY) Icons.Filled.ToggleOn else Icons.Outlined.ToggleOff,
+                imageVector = if (scopeFilter == AppsScopeFilter.ACTIVE_ONLY) HyperIcons.BridgeActiveFilled else HyperIcons.BridgeActive,
                 contentDescription = null,
                 modifier = Modifier.size(16.dp)
             )
@@ -888,7 +854,7 @@ private fun AppsScopeSegmentedToggle(scopeFilter: AppsScopeFilter) {
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
         ) {
             Icon(
-                imageVector = if (scopeFilter == AppsScopeFilter.ALL_LIBRARY) Icons.Filled.Apps else Icons.Outlined.Apps,
+                imageVector = if (scopeFilter == AppsScopeFilter.ALL_LIBRARY) HyperIcons.AppLibraryFilled else HyperIcons.AppLibrary,
                 contentDescription = null,
                 modifier = Modifier.size(16.dp)
             )
@@ -921,7 +887,7 @@ private fun AppDetailFullHeightPanel(
             ) {
                 if (isFullWidthMode) {
                     FilledTonalIconButton(onClick = {}) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to Apps")
+                        Icon(HyperIcons.BackArrow, contentDescription = "Back to Apps")
                     }
                 }
                 Surface(
@@ -931,7 +897,7 @@ private fun AppDetailFullHeightPanel(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            Icons.Default.MusicNote,
+                            HyperIcons.MusicNote,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(28.dp)
@@ -956,7 +922,7 @@ private fun AppDetailFullHeightPanel(
                 }
                 if (!isFullWidthMode) {
                     IconButton(onClick = {}) {
-                        Icon(Icons.Default.Close, contentDescription = "Close Detail Panel")
+                        Icon(HyperIcons.Close, contentDescription = "Close Detail Panel")
                     }
                 }
             }
@@ -999,10 +965,10 @@ private fun AppDetailFullHeightPanel(
                 modifier = Modifier.fillMaxSize()
             ) {
                 val configSections = listOf(
-                    Triple("Island Behavior & Priority", "Standard priority • Dynamic media visualizer", Icons.Default.NotificationsActive),
-                    Triple("Color & Theme Override", "Extract album art palette dynamically", Icons.Rounded.ColorLens),
-                    Triple("Smart Actions & Controls", "Play/Pause, Next Track, Like Song", Icons.Rounded.Tune),
-                    Triple("Custom Translator Rules", "1 active media metadata rule", Icons.Default.Extension)
+                    Triple("Island Behavior & Priority", "Standard priority • Dynamic media visualizer", HyperIcons.Notifications),
+                    Triple("Color & Theme Override", "Extract album art palette dynamically", HyperIcons.ThemePalette),
+                    Triple("Smart Actions & Controls", "Play/Pause, Next Track, Like Song", HyperIcons.Tune),
+                    Triple("Custom Translator Rules", "1 active media metadata rule", HyperIcons.TranslatorRules)
                 )
                 items(configSections) { (title, subtitle, icon) ->
                     Card(
@@ -1029,7 +995,7 @@ private fun AppDetailFullHeightPanel(
                                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Icon(
-                                Icons.AutoMirrored.Rounded.ArrowForwardIos,
+                                HyperIcons.ChevronRight,
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1059,7 +1025,7 @@ private fun MockHeroBanner(height: Int) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(0xFF4CAF50).copy(alpha = 0.14f))
+                    .background(HyperUiTheme.colors.green.copy(alpha = 0.14f))
             )
             Box(
                 modifier = Modifier
@@ -1067,7 +1033,7 @@ private fun MockHeroBanner(height: Int) {
                     .offset(x = 20.dp, y = 20.dp)
                     .size(110.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF4CAF50).copy(alpha = 0.22f))
+                    .background(HyperUiTheme.colors.green.copy(alpha = 0.22f))
             )
             Column(
                 modifier = Modifier
@@ -1123,7 +1089,7 @@ private fun MockBentoCard(
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.75f)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Add, null, tint = iconColor, modifier = Modifier.size(16.dp))
+                        Icon(HyperIcons.Add, null, tint = iconColor, modifier = Modifier.size(16.dp))
                     }
                 }
             }
@@ -1150,7 +1116,7 @@ private fun MockFeaturedRow() {
                     modifier = Modifier.fillMaxSize().padding(14.dp),
                     verticalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Icon(Icons.Outlined.AutoAwesome, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Icon(HyperIcons.SmartSpark, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                     Column {
                         Text("Community Hub", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                         Text("Explore top presets", style = MaterialTheme.typography.bodySmall, maxLines = 1)
@@ -1166,7 +1132,7 @@ private fun MockFeaturedRow() {
                     modifier = Modifier.fillMaxSize().padding(14.dp),
                     verticalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Icon(Icons.Rounded.ColorLens, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                    Icon(HyperIcons.ThemePalette, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
                     Column {
                         Text("Color Schemes", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                         Text("Dynamic palettes", style = MaterialTheme.typography.bodySmall, maxLines = 1)
@@ -1201,14 +1167,14 @@ private fun MockGuidesList() {
                         color = MaterialTheme.colorScheme.surface
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.Tune, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                            Icon(HyperIcons.Tune, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                         }
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Text(desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
-                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(HyperIcons.OpenExternal, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -1218,12 +1184,12 @@ private fun MockGuidesList() {
 @Composable
 private fun MockSystemIntegrationCard(integration: SystemIntegrationInfo) {
     val (title, icon) = when (integration.id) {
-        SystemIntegrationId.SCREEN_RECORDER -> "Screen Recorder" to Icons.Outlined.Videocam
-        SystemIntegrationId.CHARGING -> "Charging Island" to Icons.Rounded.Bolt
-        SystemIntegrationId.SYSTEM_UPDATER -> "System Updater" to Icons.Outlined.SystemUpdate
-        SystemIntegrationId.VPN -> "VPN Status" to Icons.Rounded.VpnKey
-        SystemIntegrationId.DEBUGGING -> "ADB Debugging" to Icons.Rounded.Android
-        SystemIntegrationId.PRIVACY_INDICATORS -> "Privacy Indicators" to Icons.Outlined.Videocam
+        SystemIntegrationId.SCREEN_RECORDER -> "Screen Recorder" to HyperIcons.Videocam
+        SystemIntegrationId.CHARGING -> "Charging Island" to HyperIcons.Bolt
+        SystemIntegrationId.SYSTEM_UPDATER -> "System Updater" to HyperIcons.SystemUpdate
+        SystemIntegrationId.VPN -> "VPN Status" to HyperIcons.VpnKey
+        SystemIntegrationId.DEBUGGING -> "ADB Debugging" to HyperIcons.AndroidBot
+        SystemIntegrationId.PRIVACY_INDICATORS -> "Privacy Indicators" to HyperIcons.Videocam
     }
     Card(
         shape = RoundedCornerShape(18.dp),
@@ -1260,10 +1226,10 @@ private fun MockSystemIntegrationCard(integration: SystemIntegrationInfo) {
 @Composable
 private fun MockExpressiveAppCard(app: AppInfo, highlighted: Boolean = false) {
     val catIcon = when (app.category) {
-        AppCategory.MUSIC -> Icons.Default.MusicNote
-        AppCategory.MAPS -> Icons.Default.Place
-        AppCategory.TIMER -> Icons.Default.Timer
-        else -> Icons.Default.Android
+        AppCategory.MUSIC -> HyperIcons.MusicNote
+        AppCategory.MAPS -> HyperIcons.MapPin
+        AppCategory.TIMER -> HyperIcons.TimerWatch
+        else -> HyperIcons.AndroidBot
     }
     Card(
         shape = RoundedCornerShape(20.dp),
@@ -1293,7 +1259,7 @@ private fun MockExpressiveAppCard(app: AppInfo, highlighted: Boolean = false) {
                 Text(app.packageName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             IconButton(onClick = {}) {
-                Icon(Icons.Default.Settings, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                Icon(HyperIcons.SettingsGear, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
             }
             Switch(checked = app.isBridged, onCheckedChange = {})
         }

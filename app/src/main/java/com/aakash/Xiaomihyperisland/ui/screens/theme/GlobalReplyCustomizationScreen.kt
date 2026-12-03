@@ -4,31 +4,29 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aakash.Xiaomihyperisland.R
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.screens.theme.content.ReplyStyleSheetContent
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GlobalReplyCustomizationScreen(
     onBack: () -> Unit
 ) {
-    val context = LocalContext.current
     val viewModel: ThemeViewModel = viewModel()
     val activeThemeId by viewModel.activeThemeId.collectAsState()
     
@@ -46,17 +44,21 @@ fun GlobalReplyCustomizationScreen(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.inline_reply_title)) },
                 navigationIcon = {
-                    FilledTonalIconButton(onClick = {
-                        viewModel.saveTheme(existingId = viewModel.currentEditingThemeId, apply = true)
-                        onBack()
-                    }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                    }
-                }
+                    HyperHeaderActionButton(
+                        onClick = {
+                            viewModel.saveTheme(existingId = viewModel.currentEditingThemeId, apply = true)
+                            onBack()
+                        },
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back)
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         }
     ) { padding ->

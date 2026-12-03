@@ -6,6 +6,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,12 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BatteryFull
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.CallEnd
-import androidx.compose.material.icons.filled.Group
-import androidx.compose.material.icons.filled.SignalCellular4Bar
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -41,19 +36,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlinx.coroutines.delay
 
 @Composable
 fun EnginePreview(isNative: Boolean) {
     var isExpanded by remember { mutableStateOf(false) }
+    val colors = HyperUiTheme.colors
 
     LaunchedEffect(isNative) {
-        while(true) {
+        while (true) {
             isExpanded = false
             delay(2500)
             isExpanded = true
@@ -68,7 +65,7 @@ fun EnginePreview(isNative: Boolean) {
     )
 
     val height by animateDpAsState(
-        targetValue = if (isExpanded && isNative ) 130.dp else if (isExpanded && !isNative) 80.dp else 26.dp,
+        targetValue = if (isExpanded && isNative) 130.dp else if (isExpanded && !isNative) 80.dp else 26.dp,
         animationSpec = spring(0.8f, Spring.StiffnessLow),
         label = "height"
     )
@@ -80,20 +77,19 @@ fun EnginePreview(isNative: Boolean) {
     )
 
     val containerColor by animateColorAsState(
-        if (isNative && isExpanded) Color(0xFF222222) else Color.Black,
+        if (isNative && isExpanded) HyperColors.IslandCard else HyperColors.IslandSurface,
         label = "color"
     )
 
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)),
         shape = RoundedCornerShape(28.dp),
         modifier = Modifier
             .fillMaxWidth()
             .height(200.dp)
     ) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-
-            // Mock Status Bar
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -103,12 +99,11 @@ fun EnginePreview(isNative: Boolean) {
             ) {
                 Text("12:00", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Icons.Default.SignalCellular4Bar, null, modifier = Modifier.size(14.dp))
-                    Icon(Icons.Default.BatteryFull, null, modifier = Modifier.size(14.dp))
+                    Icon(HyperIcons.Signal, null, modifier = Modifier.size(14.dp))
+                    Icon(HyperIcons.Battery, null, modifier = Modifier.size(14.dp))
                 }
             }
 
-            // The Pill
             Box(
                 modifier = Modifier
                     .padding(top = topPadding)
@@ -119,105 +114,92 @@ fun EnginePreview(isNative: Boolean) {
                 contentAlignment = Alignment.Center
             ) {
                 if (!isExpanded) {
-                    // COLLAPSED MOCKUP
                     Row(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.Group, null, tint = Color.White, modifier = Modifier.size(14.dp))
+                        Icon(HyperIcons.GroupUsers, null, tint = HyperColors.IslandPrimaryContent, modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
                             text = if (isNative) "" else "Alice",
-                            color = Color.White,
+                            color = HyperColors.IslandPrimaryContent,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(Modifier.weight(1f))
-                        // Camera cutout mock
-                        Box(Modifier
-                            .size(14.dp)
-                            .background(Color(0xFF1F1F1F), CircleShape))
+                        Box(
+                            Modifier
+                                .size(14.dp)
+                                .background(HyperColors.IslandElevatedCard, CircleShape)
+                        )
                         Spacer(Modifier.weight(1f))
                         Text(
                             text = if (isNative) "Alice" else "Incoming",
-                            color = Color.White,
+                            color = HyperColors.IslandPrimaryContent,
                             fontSize = 10.sp
                         )
                     }
                 } else {
-                    // EXPANDED MOCKUP
                     if (isNative) {
-                        // Live Update Design
-                        Column(Modifier
-                            .fillMaxSize()
-                            .padding(16.dp)) {
+                        Column(
+                            Modifier
+                                .fillMaxSize()
+                                .padding(16.dp)
+                        ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(Modifier
-                                    .size(16.dp)
-                                    .background(Color(0xFF3DDA82), CircleShape), contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Default.Call, null, tint = Color.Black, modifier = Modifier.size(12.dp))
+                                Box(
+                                    Modifier
+                                        .size(16.dp)
+                                        .background(HyperColors.HyperGreen, CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(HyperIcons.CallPhone, null, tint = HyperColors.IslandSurface, modifier = Modifier.size(11.dp))
                                 }
                                 Spacer(Modifier.width(8.dp))
-                                Text("Hyper Bridge • now", color = Color.White.copy(0.6f), fontSize = 10.sp)
+                                Text("Hyper Bridge • now", color = HyperColors.IslandPrimaryContent.copy(0.6f), fontSize = 10.sp)
                             }
                             Spacer(Modifier.height(4.dp))
-                            Column(Modifier.padding(start= 24.dp)) {
-                                Text(
-                                    "Alice",
-                                    color = Color.White,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    "Incoming Call",
-                                    color = Color.White.copy(0.7f),
-                                    fontSize = 12.sp
-                                )
-
+                            Column(Modifier.padding(start = 24.dp)) {
+                                Text("Alice", color = HyperColors.IslandPrimaryContent, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                Text("Incoming Call", color = HyperColors.IslandPrimaryContent.copy(0.7f), fontSize = 12.sp)
                                 Spacer(Modifier.height(4.dp))
-
                                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                                    Text(
-                                        "Reject",
-                                        color = Color(0xFF3DDA82),
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Text(
-                                        "Answer",
-                                        color = Color(0xFF3DDA82),
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
+                                    Text("Reject", color = HyperColors.HyperGreen, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    Text("Answer", color = HyperColors.HyperGreen, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
                     } else {
-                        // Xiaomi Featured Design
-                        Row(Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Group, null, tint = Color.White, modifier = Modifier.size(32.dp))
+                        Row(
+                            Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(HyperIcons.GroupUsers, null, tint = HyperColors.IslandPrimaryContent, modifier = Modifier.size(30.dp))
                             Spacer(Modifier.width(8.dp))
                             Column(Modifier.weight(1f)) {
-                                Text("Alice", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                                Text("Incoming Call", color = Color.White.copy(0.7f), fontSize = 12.sp)
-
+                                Text("Alice", color = HyperColors.IslandPrimaryContent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                Text("Incoming Call", color = HyperColors.IslandPrimaryContent.copy(0.7f), fontSize = 12.sp)
                             }
-                            Box(Modifier
-                                .size(46.dp)
-                                .background(Color(0xFFFF3B30), CircleShape) , contentAlignment = Alignment.Center)
-                            {
-                                Icon(Icons.Default.CallEnd, null, tint = Color.White, modifier = Modifier.size(32.dp))
+                            Box(
+                                Modifier
+                                    .size(44.dp)
+                                    .background(HyperColors.HyperRed, CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(HyperIcons.CallEnd, null, tint = HyperColors.IslandPrimaryContent, modifier = Modifier.size(24.dp))
                             }
-                            Spacer(Modifier.width(16.dp))
-                            Box(Modifier
-                                .size(46.dp)
-                                .background(Color(0xFF34C759), CircleShape), contentAlignment = Alignment.Center)
-                            {
-                                Icon(Icons.Default.Call, null, tint = Color.White, modifier = Modifier.size(32.dp))
+                            Spacer(Modifier.width(12.dp))
+                            Box(
+                                Modifier
+                                    .size(44.dp)
+                                    .background(HyperColors.HyperGreen, CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(HyperIcons.CallPhone, null, tint = HyperColors.IslandPrimaryContent, modifier = Modifier.size(24.dp))
                             }
                         }
                     }
@@ -229,13 +211,17 @@ fun EnginePreview(isNative: Boolean) {
 
 @Composable
 fun EngineOptionCard(title: String, description: String, isSelected: Boolean, onClick: () -> Unit) {
+    val colors = HyperUiTheme.colors
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(0.3f) else MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(0.4f) else MaterialTheme.colorScheme.surfaceContainer
         ),
-        border = if (isSelected) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+        border = BorderStroke(
+            width = if (isSelected) 1.5.dp else 0.8.dp,
+            color = if (isSelected) MaterialTheme.colorScheme.primary else colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)
+        ),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -245,48 +231,6 @@ fun EngineOptionCard(title: String, description: String, isSelected: Boolean, on
                 Text(title, fontWeight = FontWeight.Bold)
                 Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-        }
-    }
-}
-
-
-@Preview(showBackground = true, name = "Xiaomi Featured (False)")
-@Composable
-fun PreviewXiaomiEngine() {
-    MaterialTheme {
-        Box(modifier = Modifier.padding(16.dp)) {
-            EnginePreview(isNative = false)
-        }
-    }
-}
-
-@Preview(showBackground = true, name = "Native Live Update (True)")
-@Composable
-fun PreviewNativeEngine() {
-    MaterialTheme {
-        Box(modifier = Modifier.padding(16.dp)) {
-            EnginePreview(isNative = true)
-        }
-    }
-}
-
-@Preview(showBackground = true, name = "Option Card Preview")
-@Composable
-fun PreviewOptionCard() {
-    MaterialTheme {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            EngineOptionCard(
-                title = "Selected Item",
-                description = "This is how it looks when selected",
-                isSelected = true,
-                onClick = {}
-            )
-            EngineOptionCard(
-                title = "Unselected Item",
-                description = "This is the default state",
-                isSelected = false,
-                onClick = {}
-            )
         }
     }
 }

@@ -11,9 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +32,7 @@ import com.aakash.Xiaomihyperisland.data.AppPreferences
 import com.aakash.Xiaomihyperisland.ui.components.EngineOptionCard
 import com.aakash.Xiaomihyperisland.ui.components.EnginePreview
 import com.aakash.Xiaomihyperisland.ui.components.ListOptionCard
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import kotlinx.coroutines.launch
 
 @Composable
@@ -137,7 +135,7 @@ fun EngineThemeContent(
                 ListOptionCard(
                     title = stringResource(if (isPermissionGranted) R.string.perm_granted else R.string.shizuku_status_running),
                     subtitle = stringResource(if (isPermissionGranted) R.string.shizuku_status_running else R.string.shizuku_permission_denied),
-                    icon = if (isPermissionGranted) Icons.Default.Security else Icons.Default.Warning,
+                    icon = if (isPermissionGranted) HyperIcons.ShieldCheck else HyperIcons.Warning,
                     shape = RoundedCornerShape(16.dp),
                     onClick = {},
                     trailingContent = {}

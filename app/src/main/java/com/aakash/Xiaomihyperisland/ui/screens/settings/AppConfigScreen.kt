@@ -20,12 +20,16 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -37,56 +41,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Android
-import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.Brush
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Extension
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.PlayArrow
-import com.aakash.Xiaomihyperisland.ui.screens.design.DesignManagerHelpSheet
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Call
-import androidx.compose.material.icons.outlined.DashboardCustomize
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Directions
-import androidx.compose.material.icons.outlined.DisplaySettings
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.LocalShipping
-import androidx.compose.material.icons.outlined.Password
-import androidx.compose.material.icons.outlined.Preview
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.outlined.FilterList
-import androidx.compose.material.icons.outlined.RestartAlt
-import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -96,10 +68,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -145,7 +117,9 @@ import com.aakash.Xiaomihyperisland.models.WidgetConfig
 import com.aakash.Xiaomihyperisland.models.WidgetSize
 import com.aakash.Xiaomihyperisland.ui.AppInfo
 import com.aakash.Xiaomihyperisland.ui.AppListViewModel
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.components.IslandSettingsControl
+import com.aakash.Xiaomihyperisland.ui.screens.design.DesignManagerHelpSheet
 import com.aakash.Xiaomihyperisland.ui.screens.design.DesignPreviewCardItem
 import com.aakash.Xiaomihyperisland.ui.screens.design.WidgetConfigScreen
 import com.aakash.Xiaomihyperisland.ui.screens.design.WidgetPickerScreen
@@ -153,6 +127,10 @@ import com.aakash.Xiaomihyperisland.ui.screens.theme.ShapeStyle
 import com.aakash.Xiaomihyperisland.ui.screens.theme.getExpressiveShape
 import com.aakash.Xiaomihyperisland.ui.screens.translators.TRANSLATOR_OUTLINED_ICONS
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -465,6 +443,8 @@ fun AppConfigContent(
     }
 
     var showDesignHelpSheet by remember { mutableStateOf(false) }
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
 
     AnimatedContent(
         targetState = currentSubscreen,
@@ -488,7 +468,7 @@ fun AppConfigContent(
             // MAIN OVERVIEW SCREEN
             // =========================================================================
             val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-            val containerColor = if (isDetailPane) Color.Transparent else MaterialTheme.colorScheme.background
+            val containerColor = if (isDetailPane) Color.Transparent else hyperColors.background
 
             Scaffold(
                 modifier = if (isDetailPane) Modifier else Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -501,27 +481,23 @@ fun AppConfigContent(
                                 text = stringResource(R.string.app_config_title),
                                 style = if (isDetailPane) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
                                 maxLines = 1,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                color = hyperColors.primaryText
                             )
                             Text(
                                 text = stringResource(R.string.app_config_subtitle),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = hyperColors.secondaryText
                             )
                         }
                     }
                     val navIconContent: @Composable () -> Unit = {
-                        FilledTonalIconButton(
+                        HyperHeaderActionButton(
+                            icon = HyperIcons.BackArrow,
+                            contentDescription = stringResource(R.string.back),
                             onClick = onBack,
-                            colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                            )
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.back)
-                            )
-                        }
+                            modifier = Modifier.padding(start = 4.dp)
+                        )
                     }
                     if (isDetailPane) {
                         TopAppBar(
@@ -565,7 +541,7 @@ fun AppConfigContent(
                         )
                     }
 
-                    // --- GROUP 1: NOTIFICATIONS & BEHAVIOR (3 connected items) ---
+                    // --- GROUP 1: NOTIFICATIONS & BEHAVIOR (4 connected items) ---
                     item {
                         val group1Items = listOf(
                             AppConfigSubscreen.NOTIFICATION_TYPES,
@@ -585,28 +561,32 @@ fun AppConfigContent(
                                     AppConfigSubscreen.NOTIFICATION_TYPES -> AppConfigOptionCard(
                                         title = stringResource(R.string.active_notifications_title),
                                         subtitle = activeTypesSubtitle,
-                                        icon = Icons.Default.Notifications,
+                                        icon = HyperIcons.Notifications,
+                                        iconTint = hyperColors.brand,
                                         shape = shape,
                                         onClick = { onNavigateSubscreen(AppConfigSubscreen.NOTIFICATION_TYPES) }
                                     )
                                     AppConfigSubscreen.ISLAND_BEHAVIOR -> AppConfigOptionCard(
                                         title = stringResource(R.string.island_behavior_title),
                                         subtitle = behaviorSubtitle,
-                                        icon = Icons.Outlined.DisplaySettings,
+                                        icon = HyperIcons.IslandPill,
+                                        iconTint = hyperColors.blue,
                                         shape = shape,
                                         onClick = { onNavigateSubscreen(AppConfigSubscreen.ISLAND_BEHAVIOR) }
                                     )
                                     AppConfigSubscreen.SMART_ACTIONS -> AppConfigOptionCard(
                                         title = stringResource(R.string.smart_actions_title),
                                         subtitle = smartActionsSubtitle,
-                                        icon = Icons.Outlined.AutoAwesome,
+                                        icon = HyperIcons.SmartSpark,
+                                        iconTint = hyperColors.purple,
                                         shape = shape,
                                         onClick = { onNavigateSubscreen(AppConfigSubscreen.SMART_ACTIONS) }
                                     )
                                     AppConfigSubscreen.BLOCKED_TERMS -> AppConfigOptionCard(
                                         title = stringResource(R.string.blocked_terms),
                                         subtitle = blockedSubtitle,
-                                        icon = Icons.Default.Block,
+                                        icon = HyperIcons.BlockOff,
+                                        iconTint = hyperColors.alert,
                                         shape = shape,
                                         onClick = { onNavigateSubscreen(AppConfigSubscreen.BLOCKED_TERMS) }
                                     )
@@ -632,7 +612,8 @@ fun AppConfigContent(
                                 AppConfigOptionCard(
                                     title = stringResource(R.string.app_widgets_section_title),
                                     subtitle = widgetsSubtitle,
-                                    icon = Icons.Outlined.Widgets,
+                                    icon = HyperIcons.WidgetBlocks,
+                                    iconTint = hyperColors.orange,
                                     shape = shape,
                                     onClick = { onNavigateSubscreen(AppConfigSubscreen.ISLAND_WIDGETS) }
                                 )
@@ -659,7 +640,8 @@ fun AppConfigContent(
                                         title = stringResource(R.string.custom_design_title),
                                         subtitle = designsSubtitle,
                                         badge = null,
-                                        icon = Icons.Default.Brush,
+                                        icon = HyperIcons.DesignStudio,
+                                        iconTint = hyperColors.purple,
                                         shape = shape,
                                         onClick = { onNavigateSubscreen(AppConfigSubscreen.CUSTOM_DESIGN) }
                                     )
@@ -667,7 +649,8 @@ fun AppConfigContent(
                                         title = stringResource(R.string.custom_translators_title),
                                         subtitle = translatorsSubtitle,
                                         badge = null,
-                                        icon = Icons.Default.Extension,
+                                        icon = HyperIcons.ExtensionPuzzle,
+                                        iconTint = hyperColors.teal,
                                         shape = shape,
                                         onClick = { onNavigateSubscreen(AppConfigSubscreen.CUSTOM_TRANSLATORS) }
                                     )
@@ -758,11 +741,11 @@ fun AppConfigContent(
                         floatingActionButton = {
                             FloatingActionButton(
                                 onClick = onAddWidgetClick,
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary
+                                containerColor = hyperColors.brand,
+                                contentColor = HyperColors.HyperWhite
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Add,
+                                    imageVector = HyperIcons.Add,
                                     contentDescription = stringResource(R.string.add_island_widget)
                                 )
                             }
@@ -784,26 +767,22 @@ fun AppConfigContent(
                         appName = appName,
                         onBack = { onNavigateSubscreen(null) },
                         actions = {
-                            FilledTonalIconButton(
+                            HyperHeaderActionButton(
+                                icon = HyperIcons.Info,
+                                contentDescription = stringResource(R.string.design_manager_help_title),
                                 onClick = { showDesignHelpSheet = true },
-                                colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                                )
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Info,
-                                    contentDescription = stringResource(R.string.design_manager_help_title)
-                                )
-                            }
+                                tint = hyperColors.blue,
+                                modifier = Modifier.padding(end = 6.dp)
+                            )
                         },
                         floatingActionButton = {
                             FloatingActionButton(
                                 onClick = onCreateDesign,
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary
+                                containerColor = hyperColors.brand,
+                                contentColor = HyperColors.HyperWhite
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Add,
+                                    imageVector = HyperIcons.Add,
                                     contentDescription = stringResource(R.string.design_add_design)
                                 )
                             }
@@ -833,11 +812,11 @@ fun AppConfigContent(
                         floatingActionButton = {
                             FloatingActionButton(
                                 onClick = onCreateTranslator,
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary
+                                containerColor = hyperColors.brand,
+                                contentColor = HyperColors.HyperWhite
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Add,
+                                    imageVector = HyperIcons.Add,
                                     contentDescription = stringResource(R.string.app_translators_create_for_app)
                                 )
                             }
@@ -869,6 +848,7 @@ fun SubscreenScaffold(
     floatingActionButton: @Composable () -> Unit = {},
     content: @Composable () -> Unit
 ) {
+    val hyperColors = HyperUiTheme.colors
     Scaffold(
         containerColor = Color.Transparent,
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
@@ -880,27 +860,23 @@ fun SubscreenScaffold(
                         Text(
                             text = title,
                             style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = hyperColors.primaryText
                         )
                         Text(
                             text = appName,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = hyperColors.secondaryText
                         )
                     }
                 },
                 navigationIcon = {
-                    FilledTonalIconButton(
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back),
                         onClick = onBack,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                        )
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back)
-                        )
-                    }
+                        modifier = Modifier.padding(start = 6.dp)
+                    )
                 },
                 actions = { actions() },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -939,40 +915,47 @@ fun AppConfigOptionCard(
     icon: ImageVector,
     shape: Shape,
     badge: String? = null,
+    iconTint: Color = HyperUiTheme.colors.blue,
     onClick: () -> Unit,
     trailingContent: (@Composable () -> Unit)? = null
 ) {
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
     Card(
         onClick = onClick,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+        border = BorderStroke(0.8.dp, dividerColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         shape = shape,
         modifier = Modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = 88.dp)
+            .defaultMinSize(minHeight = 84.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
+                .padding(horizontal = 18.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            HyperIconBadge(
+                icon = icon,
+                tint = iconTint,
+                size = 42.dp,
+                iconSize = 20.dp,
+                cornerRadius = 13.dp
             )
-            Spacer(Modifier.width(20.dp))
+            Spacer(Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 if (badge != null) {
                     Surface(
-                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                        color = hyperColors.purple.copy(alpha = 0.14f),
                         shape = RoundedCornerShape(6.dp)
                     ) {
                         Text(
                             text = badge,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            color = hyperColors.purple,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
@@ -981,12 +964,13 @@ fun AppConfigOptionCard(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.SemiBold,
+                    color = hyperColors.primaryText
                 )
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = hyperColors.secondaryText,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -996,10 +980,10 @@ fun AppConfigOptionCard(
                 trailingContent()
             } else {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowForwardIos,
+                    imageVector = HyperIcons.ChevronRight,
                     contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    modifier = Modifier.size(18.dp),
+                    tint = hyperColors.secondaryText.copy(alpha = 0.75f)
                 )
             }
         }
@@ -1019,8 +1003,12 @@ fun AppHeaderCard(
     isManagedByTheme: Boolean,
     onToggleBridged: (Boolean) -> Unit
 ) {
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
+        colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+        border = BorderStroke(0.8.dp, dividerColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         shape = RoundedCornerShape(24.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -1035,23 +1023,16 @@ fun AppHeaderCard(
                         contentDescription = appName,
                         modifier = Modifier
                             .size(54.dp)
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(15.dp))
                     )
                 } else {
-                    Box(
-                        modifier = Modifier
-                            .size(54.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Android,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(32.dp)
-                        )
-                    }
+                    HyperIconBadge(
+                        icon = HyperIcons.AndroidBot,
+                        tint = hyperColors.green,
+                        size = 54.dp,
+                        iconSize = 28.dp,
+                        cornerRadius = 15.dp
+                    )
                 }
 
                 Spacer(Modifier.width(16.dp))
@@ -1060,24 +1041,25 @@ fun AppHeaderCard(
                     Text(
                         text = appName,
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = hyperColors.primaryText
                     )
                     Text(
                         text = packageName,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = hyperColors.secondaryText
                     )
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(6.dp))
                     Surface(
-                        color = if (isBridged) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        color = if (isBridged) hyperColors.green.copy(alpha = 0.14f) else hyperColors.divider.copy(alpha = 0.4f),
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
                             text = if (isBridged) stringResource(R.string.app_status_bridged) else stringResource(R.string.app_status_not_bridged),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
-                            color = if (isBridged) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.outline,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                            color = if (isBridged) hyperColors.green else hyperColors.secondaryText,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                         )
                     }
                 }
@@ -1094,8 +1076,9 @@ fun AppHeaderCard(
             if (isManagedByTheme) {
                 Spacer(Modifier.height(14.dp))
                 Surface(
-                    color = MaterialTheme.colorScheme.tertiaryContainer,
-                    shape = RoundedCornerShape(12.dp),
+                    color = hyperColors.purple.copy(alpha = 0.12f),
+                    border = BorderStroke(0.8.dp, hyperColors.purple.copy(alpha = 0.3f)),
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -1103,15 +1086,15 @@ fun AppHeaderCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.Info,
+                            imageVector = HyperIcons.Info,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                            tint = hyperColors.purple,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(Modifier.width(10.dp))
                         Text(
                             text = stringResource(R.string.theme_managed_banner),
-                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            color = hyperColors.primaryText,
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -1134,6 +1117,8 @@ fun AppNotificationTypesContent(
     onNavConfigClick: () -> Unit,
     navEditDesc: String
 ) {
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -1146,7 +1131,9 @@ fun AppNotificationTypesContent(
 
             Card(
                 shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                border = BorderStroke(0.8.dp, dividerColor),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp)) {
@@ -1160,7 +1147,8 @@ fun AppNotificationTypesContent(
                             Text(
                                 text = typeLabel,
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = FontWeight.SemiBold,
+                                color = hyperColors.primaryText
                             )
                         }
 
@@ -1169,7 +1157,7 @@ fun AppNotificationTypesContent(
                                 onClick = onNavConfigClick,
                                 modifier = Modifier.semantics { contentDescription = navEditDesc }
                             ) {
-                                Icon(Icons.Default.Edit, null, tint = MaterialTheme.colorScheme.primary)
+                                Icon(HyperIcons.Edit, null, tint = hyperColors.blue, modifier = Modifier.size(20.dp))
                             }
                         }
 
@@ -1182,17 +1170,17 @@ fun AppNotificationTypesContent(
 
                     if (type == NotificationType.CALL && isChecked) {
                         Spacer(Modifier.height(12.dp))
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(0.3f))
+                        HorizontalDivider(color = dividerColor)
                         Spacer(Modifier.height(12.dp))
                         Text(
                             text = stringResource(R.string.call_stage_settings),
                             style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary
+                            color = hyperColors.blue
                         )
                         Text(
                             text = stringResource(R.string.call_stage_settings_desc),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = hyperColors.secondaryText
                         )
                         Spacer(Modifier.height(8.dp))
                         CallStage.entries.forEach { stage ->
@@ -1208,12 +1196,13 @@ fun AppNotificationTypesContent(
                                     Text(
                                         text = stringResource(stage.labelRes),
                                         style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.Medium
+                                        fontWeight = FontWeight.Medium,
+                                        color = hyperColors.primaryText
                                     )
                                     Text(
                                         text = stringResource(stage.descriptionRes),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = hyperColors.secondaryText
                                     )
                                 }
                                 Checkbox(
@@ -1244,6 +1233,8 @@ fun AppBehaviorContent(
     inactiveDesc: String
 ) {
     val isUsingGlobal = appConfig.isFloat == null
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -1251,7 +1242,9 @@ fun AppBehaviorContent(
     ) {
         // "Use Global Defaults" toggle as the FIRST option in its own separate container Card
         Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+            border = BorderStroke(0.8.dp, dividerColor),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             shape = RoundedCornerShape(24.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -1274,7 +1267,8 @@ fun AppBehaviorContent(
                     Text(
                         text = stringResource(R.string.use_global_default),
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Medium,
+                        color = hyperColors.primaryText
                     )
                     Text(
                         text = if (isUsingGlobal) {
@@ -1283,7 +1277,7 @@ fun AppBehaviorContent(
                             stringResource(R.string.custom_behavior_desc)
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = hyperColors.secondaryText
                     )
                 }
                 Spacer(Modifier.width(12.dp))
@@ -1336,6 +1330,8 @@ fun AppSmartActionsContent(
 ) {
     val isExcluded = packageName in global.excludedPackages
     val controlsEnabled = global.enabled && !isExcluded
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -1343,24 +1339,27 @@ fun AppSmartActionsContent(
     ) {
         if (!global.enabled) {
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                colors = CardDefaults.cardColors(containerColor = hyperColors.orange.copy(alpha = 0.12f)),
+                border = BorderStroke(0.8.dp, hyperColors.orange.copy(alpha = 0.3f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
-                    modifier = Modifier.padding(20.dp),
+                    modifier = Modifier.padding(18.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Info,
+                        imageVector = HyperIcons.Info,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer
+                        tint = hyperColors.orange,
+                        modifier = Modifier.size(20.dp)
                     )
-                    Spacer(Modifier.width(16.dp))
+                    Spacer(Modifier.width(14.dp))
                     Text(
                         text = stringResource(R.string.app_smart_actions_global_off_banner),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                        color = hyperColors.primaryText
                     )
                 }
             }
@@ -1369,17 +1368,20 @@ fun AppSmartActionsContent(
         // Master switch: on/off for this app is tracked by SmartActionsConfig.excludedPackages,
         // not by a field of its own.
         Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+            border = BorderStroke(0.8.dp, dividerColor),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             shape = RoundedCornerShape(24.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .alpha(if (global.enabled) 1f else 0.55f)
         ) {
             SettingsSwitchItem(
-                icon = Icons.Outlined.AutoAwesome,
+                icon = HyperIcons.SmartSpark,
                 title = stringResource(R.string.app_smart_actions_enable),
                 subtitle = stringResource(R.string.app_smart_actions_enable_desc),
                 checked = !isExcluded,
+                tint = hyperColors.purple,
                 onCheckedChange = if (global.enabled) {
                     { checked -> onExcludedChange(!checked) }
                 } else {
@@ -1392,18 +1394,21 @@ fun AppSmartActionsContent(
             Text(
                 text = stringResource(R.string.app_smart_actions_types_title),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = hyperColors.primaryText
             )
             Text(
                 text = stringResource(R.string.app_smart_actions_types_desc),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = hyperColors.secondaryText,
                 modifier = Modifier.padding(top = 4.dp)
             )
         }
 
         Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+            border = BorderStroke(0.8.dp, dividerColor),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             shape = RoundedCornerShape(24.dp),
             modifier = Modifier
                 .fillMaxWidth()
@@ -1411,10 +1416,11 @@ fun AppSmartActionsContent(
         ) {
             Column(Modifier.padding(vertical = 4.dp)) {
                 SettingsSwitchItem(
-                    icon = Icons.Outlined.Password,
+                    icon = HyperIcons.VpnKey,
                     title = stringResource(R.string.setting_smart_actions_otp),
                     subtitle = stringResource(R.string.setting_smart_actions_otp_desc),
                     checked = override.otp ?: global.otp,
+                    tint = hyperColors.blue,
                     onCheckedChange = if (controlsEnabled) {
                         { value -> onTypeOverride(SmartActionType.OTP, value) }
                     } else {
@@ -1423,13 +1429,14 @@ fun AppSmartActionsContent(
                 )
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = 20.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                    color = dividerColor
                 )
                 SettingsSwitchItem(
-                    icon = Icons.Outlined.Link,
+                    icon = HyperIcons.LinkChain,
                     title = stringResource(R.string.setting_smart_actions_url),
                     subtitle = stringResource(R.string.setting_smart_actions_url_desc),
                     checked = override.url ?: global.url,
+                    tint = hyperColors.purple,
                     onCheckedChange = if (controlsEnabled) {
                         { value -> onTypeOverride(SmartActionType.URL, value) }
                     } else {
@@ -1438,13 +1445,14 @@ fun AppSmartActionsContent(
                 )
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = 20.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                    color = dividerColor
                 )
                 SettingsSwitchItem(
-                    icon = Icons.Outlined.Call,
+                    icon = HyperIcons.CallPhone,
                     title = stringResource(R.string.setting_smart_actions_phone),
                     subtitle = stringResource(R.string.setting_smart_actions_phone_desc),
                     checked = override.phone ?: global.phone,
+                    tint = hyperColors.green,
                     onCheckedChange = if (controlsEnabled) {
                         { value -> onTypeOverride(SmartActionType.PHONE, value) }
                     } else {
@@ -1453,13 +1461,14 @@ fun AppSmartActionsContent(
                 )
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = 20.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                    color = dividerColor
                 )
                 SettingsSwitchItem(
-                    icon = Icons.Outlined.LocalShipping,
+                    icon = HyperIcons.DeliveryBox,
                     title = stringResource(R.string.setting_smart_actions_tracking),
                     subtitle = stringResource(R.string.setting_smart_actions_tracking_desc),
                     checked = override.tracking ?: global.tracking,
+                    tint = hyperColors.orange,
                     onCheckedChange = if (controlsEnabled) {
                         { value -> onTypeOverride(SmartActionType.TRACKING, value) }
                     } else {
@@ -1468,13 +1477,14 @@ fun AppSmartActionsContent(
                 )
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = 20.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                    color = dividerColor
                 )
                 SettingsSwitchItem(
-                    icon = Icons.Outlined.Directions,
+                    icon = HyperIcons.Directions,
                     title = stringResource(R.string.smart_action_directions),
                     subtitle = stringResource(R.string.setting_smart_actions_navigation_desc),
                     checked = override.navigation ?: global.navigation,
+                    tint = hyperColors.teal,
                     onCheckedChange = if (controlsEnabled) {
                         { value -> onTypeOverride(SmartActionType.NAVIGATION, value) }
                     } else {
@@ -1489,7 +1499,9 @@ fun AppSmartActionsContent(
         // is currently set, clearing all of them in one tap.
         val isUsingGlobalDefaults = override.isEmpty
         Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+            border = BorderStroke(0.8.dp, dividerColor),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             shape = RoundedCornerShape(24.dp),
             modifier = Modifier
                 .fillMaxWidth()
@@ -1506,7 +1518,8 @@ fun AppSmartActionsContent(
                     Text(
                         text = stringResource(R.string.use_global_default),
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Medium,
+                        color = hyperColors.primaryText
                     )
                     Text(
                         text = if (isUsingGlobalDefaults) {
@@ -1515,7 +1528,7 @@ fun AppSmartActionsContent(
                             stringResource(R.string.custom_behavior_desc)
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = hyperColors.secondaryText
                     )
                 }
                 Spacer(Modifier.width(12.dp))
@@ -1541,6 +1554,8 @@ fun AppConfigBlockedTermsContent(
 ) {
     var text by remember { mutableStateOf("") }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -1548,7 +1563,9 @@ fun AppConfigBlockedTermsContent(
     ) {
         // Container 1: Input Box Card
         Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+            border = BorderStroke(0.8.dp, dividerColor),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             shape = RoundedCornerShape(24.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -1556,12 +1573,13 @@ fun AppConfigBlockedTermsContent(
                 Text(
                     text = stringResource(R.string.blocked_terms),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = hyperColors.primaryText
                 )
                 Text(
                     text = stringResource(R.string.blocked_terms_desc),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = hyperColors.secondaryText,
                     modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
                 )
 
@@ -1581,9 +1599,10 @@ fun AppConfigBlockedTermsContent(
                             }
                         ) {
                             Icon(
-                                Icons.Default.Add,
+                                HyperIcons.Add,
                                 contentDescription = stringResource(R.string.add),
-                                tint = MaterialTheme.colorScheme.primary
+                                tint = hyperColors.brand,
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                     },
@@ -1604,7 +1623,9 @@ fun AppConfigBlockedTermsContent(
         val termsList = terms.toList()
         if (termsList.isEmpty()) {
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                border = BorderStroke(0.8.dp, dividerColor),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -1615,24 +1636,25 @@ fun AppConfigBlockedTermsContent(
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            imageVector = Icons.Default.Block,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.outline,
-                            modifier = Modifier.size(40.dp)
+                        HyperIconBadge(
+                            icon = HyperIcons.BlockOff,
+                            tint = hyperColors.alert,
+                            size = 56.dp,
+                            iconSize = 26.dp,
+                            cornerRadius = 18.dp
                         )
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(12.dp))
                         Text(
                             text = stringResource(R.string.no_blocked_terms),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.outline
+                            color = hyperColors.primaryText
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = stringResource(R.string.no_blocked_terms_desc),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.outline
+                            color = hyperColors.secondaryText
                         )
                     }
                 }
@@ -1645,7 +1667,9 @@ fun AppConfigBlockedTermsContent(
                 termsList.forEachIndexed { index, term ->
                     val shape = getExpressiveShape(termsList.size, index, ShapeStyle.Medium)
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                        colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                        border = BorderStroke(0.8.dp, dividerColor),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                         shape = shape,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -1655,20 +1679,13 @@ fun AppConfigBlockedTermsContent(
                                 .padding(horizontal = 18.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.errorContainer),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Block,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onErrorContainer,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
+                            HyperIconBadge(
+                                icon = HyperIcons.BlockOff,
+                                tint = hyperColors.alert,
+                                size = 38.dp,
+                                iconSize = 18.dp,
+                                cornerRadius = 12.dp
+                            )
 
                             Spacer(Modifier.width(14.dp))
 
@@ -1676,16 +1693,18 @@ fun AppConfigBlockedTermsContent(
                                 text = term,
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Medium,
+                                color = hyperColors.primaryText,
                                 modifier = Modifier.weight(1f)
                             )
 
                             IconButton(
-                                onClick = { onUpdate(terms - term) },
-                                colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                                onClick = { onUpdate(terms - term) }
                             ) {
                                 Icon(
-                                    imageVector = Icons.Outlined.Delete,
-                                    contentDescription = stringResource(R.string.remove)
+                                    imageVector = HyperIcons.Delete,
+                                    contentDescription = stringResource(R.string.remove),
+                                    tint = hyperColors.alert,
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
                         }
@@ -1708,8 +1727,12 @@ fun AppWidgetsSectionCard(
     onEditWidget: (Int) -> Unit,
     onDeleteWidget: (Int) -> Unit
 ) {
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+        border = BorderStroke(0.8.dp, dividerColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         shape = RoundedCornerShape(24.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -1717,7 +1740,7 @@ fun AppWidgetsSectionCard(
             Text(
                 text = stringResource(R.string.app_widgets_section_desc),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = hyperColors.secondaryText
             )
 
             Spacer(Modifier.height(14.dp))
@@ -1726,21 +1749,22 @@ fun AppWidgetsSectionCard(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 16.dp),
+                        .padding(vertical = 20.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            imageVector = Icons.Outlined.Widgets,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.outline,
-                            modifier = Modifier.size(40.dp)
+                        HyperIconBadge(
+                            icon = HyperIcons.WidgetBlocks,
+                            tint = hyperColors.orange,
+                            size = 56.dp,
+                            iconSize = 26.dp,
+                            cornerRadius = 18.dp
                         )
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(10.dp))
                         Text(
                             text = stringResource(R.string.no_widgets_for_app),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.outline
+                            color = hyperColors.secondaryText
                         )
                     }
                 }
@@ -1769,6 +1793,8 @@ fun AppConfigWidgetChildItem(
     val preferences = remember { AppPreferences(context.applicationContext) }
     val config by preferences.getWidgetConfigFlow(widgetId).collectAsState(initial = WidgetConfig())
     val providerInfo = remember(widgetId) { WidgetManager.getWidgetInfo(context, widgetId) }
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
 
     val viewHeightDp = when (config.size) {
         WidgetSize.ORIGINAL -> 160
@@ -1780,8 +1806,10 @@ fun AppConfigWidgetChildItem(
     val previewContainerHeight = (viewHeightDp + 24).dp
 
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = hyperColors.background),
+        border = BorderStroke(0.8.dp, dividerColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onEdit)
@@ -1796,31 +1824,32 @@ fun AppConfigWidgetChildItem(
                     Text(
                         text = if (!label.isNullOrEmpty()) label else "Widget #$widgetId",
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        color = hyperColors.primaryText
                     )
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier.padding(top = 4.dp)
                     ) {
                         Surface(
-                            color = MaterialTheme.colorScheme.primaryContainer,
+                            color = hyperColors.blue.copy(alpha = 0.14f),
                             shape = RoundedCornerShape(6.dp)
                         ) {
                             Text(
                                 text = config.size.name,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                color = hyperColors.blue,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
                         Surface(
-                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            color = hyperColors.purple.copy(alpha = 0.14f),
                             shape = RoundedCornerShape(6.dp)
                         ) {
                             Text(
                                 text = config.renderMode.name,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                color = hyperColors.purple,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
@@ -1829,9 +1858,10 @@ fun AppConfigWidgetChildItem(
 
                 IconButton(onClick = onEdit) {
                     Icon(
-                        imageVector = Icons.Default.Edit,
+                        imageVector = HyperIcons.Edit,
                         contentDescription = stringResource(R.string.configure),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = hyperColors.secondaryText,
+                        modifier = Modifier.size(18.dp)
                     )
                 }
 
@@ -1845,19 +1875,19 @@ fun AppConfigWidgetChildItem(
                     }
                 ) {
                     Icon(
-                        imageVector = Icons.Default.PlayArrow,
+                        imageVector = HyperIcons.Play,
                         contentDescription = "Test Widget",
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = hyperColors.green,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
 
-                IconButton(
-                    onClick = onDelete,
-                    colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                ) {
+                IconButton(onClick = onDelete) {
                     Icon(
-                        imageVector = Icons.Outlined.Delete,
-                        contentDescription = "Delete Widget"
+                        imageVector = HyperIcons.Delete,
+                        contentDescription = "Delete Widget",
+                        tint = hyperColors.alert,
+                        modifier = Modifier.size(18.dp)
                     )
                 }
             }
@@ -1869,7 +1899,7 @@ fun AppConfigWidgetChildItem(
                     .fillMaxWidth()
                     .height(previewContainerHeight)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color.Black),
+                    .background(HyperColors.IslandSurface),
                 contentAlignment = Alignment.Center
             ) {
                 AndroidView(
@@ -1927,7 +1957,7 @@ private data class AppDesignFilterState(
                 selectedIcons.isNotEmpty()
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun AppDesignFilterSheet(
     filterState: AppDesignFilterState,
@@ -1939,6 +1969,8 @@ private fun AppDesignFilterSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var draftState by remember { mutableStateOf(filterState) }
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
 
     // Designs filtered by the currently selected Status & Scope
     val scopeFilteredDesigns = remember(availableDesigns, draftState.statusScope, packageName) {
@@ -1983,10 +2015,19 @@ private fun AppDesignFilterSheet(
         selectedIcons = sanitizedSelectedIcons
     )
 
+    val chipColors = FilterChipDefaults.filterChipColors(
+        containerColor = hyperColors.background,
+        labelColor = hyperColors.secondaryText,
+        iconColor = hyperColors.secondaryText,
+        selectedContainerColor = hyperColors.blue.copy(alpha = 0.14f),
+        selectedLabelColor = hyperColors.blue,
+        selectedLeadingIconColor = hyperColors.blue
+    )
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = hyperColors.surface,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Column(
@@ -2003,16 +2044,17 @@ private fun AppDesignFilterSheet(
                 Text(
                     text = stringResource(R.string.app_designs_filter_sheet_title),
                     style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = hyperColors.primaryText
                 )
                 Text(
                     text = stringResource(R.string.app_designs_filter_sheet_desc),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = hyperColors.secondaryText
                 )
             }
 
-            HorizontalDivider()
+            HorizontalDivider(color = dividerColor)
 
             // Scrollable filter options
             Column(
@@ -2029,7 +2071,7 @@ private fun AppDesignFilterSheet(
                         text = stringResource(R.string.translators_filter_status_section),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = hyperColors.blue
                     )
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -2050,9 +2092,12 @@ private fun AppDesignFilterSheet(
                                     draftState = currentDraftState.copy(statusScope = scope)
                                 },
                                 label = { Text(stringResource(labelRes)) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                colors = chipColors,
+                                border = FilterChipDefaults.filterChipBorder(
+                                    enabled = true,
+                                    selected = isSelected,
+                                    borderColor = dividerColor,
+                                    selectedBorderColor = hyperColors.blue.copy(alpha = 0.45f)
                                 )
                             )
                         }
@@ -2066,7 +2111,7 @@ private fun AppDesignFilterSheet(
                             text = stringResource(R.string.active_notifications_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
+                            color = hyperColors.blue
                         )
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -2085,9 +2130,12 @@ private fun AppDesignFilterSheet(
                                         draftState = currentDraftState.copy(selectedNotificationTypes = newTypes)
                                     },
                                     label = { Text(type) },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                    colors = chipColors,
+                                    border = FilterChipDefaults.filterChipBorder(
+                                        enabled = true,
+                                        selected = isSelected,
+                                        borderColor = dividerColor,
+                                        selectedBorderColor = hyperColors.blue.copy(alpha = 0.45f)
                                     )
                                 )
                             }
@@ -2102,7 +2150,7 @@ private fun AppDesignFilterSheet(
                             text = stringResource(R.string.app_designs_filter_templates_section),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
+                            color = hyperColors.blue
                         )
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -2124,9 +2172,12 @@ private fun AppDesignFilterSheet(
                                         draftState = currentDraftState.copy(selectedTemplates = newTemplates)
                                     },
                                     label = { Text(labelText) },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                    colors = chipColors,
+                                    border = FilterChipDefaults.filterChipBorder(
+                                        enabled = true,
+                                        selected = isSelected,
+                                        borderColor = dividerColor,
+                                        selectedBorderColor = hyperColors.blue.copy(alpha = 0.45f)
                                     )
                                 )
                             }
@@ -2141,7 +2192,7 @@ private fun AppDesignFilterSheet(
                             text = stringResource(R.string.translators_filter_icons_section),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
+                            color = hyperColors.blue
                         )
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -2170,9 +2221,12 @@ private fun AppDesignFilterSheet(
                                         }
                                     },
                                     label = { Text(iconOption?.label ?: iconName) },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                    colors = chipColors,
+                                    border = FilterChipDefaults.filterChipBorder(
+                                        enabled = true,
+                                        selected = isSelected,
+                                        borderColor = dividerColor,
+                                        selectedBorderColor = hyperColors.blue.copy(alpha = 0.45f)
                                     )
                                 )
                             }
@@ -2182,10 +2236,10 @@ private fun AppDesignFilterSheet(
             }
 
             // Fixed bottom actions bar with divider
-            HorizontalDivider()
+            HorizontalDivider(color = dividerColor)
 
             Surface(
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                color = hyperColors.surface,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -2200,10 +2254,13 @@ private fun AppDesignFilterSheet(
                             draftState = AppDesignFilterState()
                             onReset()
                         },
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(0.8.dp, dividerColor),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = hyperColors.primaryText),
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.RestartAlt,
+                            imageVector = HyperIcons.Restart,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp)
                         )
@@ -2213,6 +2270,11 @@ private fun AppDesignFilterSheet(
 
                     Button(
                         onClick = { onApply(currentDraftState) },
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = hyperColors.brand,
+                            contentColor = HyperColors.HyperWhite
+                        ),
                         modifier = Modifier.weight(1f)
                     ) {
                         Text(stringResource(R.string.translators_filter_apply))
@@ -2235,6 +2297,8 @@ fun AppDesignsSectionCard(
     var filterState by remember { mutableStateOf(AppDesignFilterState()) }
     var showFilterSheet by remember { mutableStateOf(false) }
     var showPreviewView by remember { mutableStateOf(true) }
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
 
     val filteredDesigns = remember(designs, searchQuery, filterState, packageName) {
         designs.filter { design ->
@@ -2278,7 +2342,9 @@ fun AppDesignsSectionCard(
     ) {
         // --- 1. HEADER INFO CARD ---
         Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+            border = BorderStroke(0.8.dp, dividerColor),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             shape = RoundedCornerShape(24.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -2286,13 +2352,22 @@ fun AppDesignsSectionCard(
                 Text(
                     text = stringResource(R.string.app_designs_section_desc),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = hyperColors.secondaryText
                 )
             }
         }
 
         // --- 2. SEARCH & FILTER CONTROLS ---
         if (designs.isNotEmpty()) {
+            val chipColors = FilterChipDefaults.filterChipColors(
+                containerColor = hyperColors.surface,
+                labelColor = hyperColors.secondaryText,
+                iconColor = hyperColors.secondaryText,
+                selectedContainerColor = hyperColors.blue.copy(alpha = 0.14f),
+                selectedLabelColor = hyperColors.blue,
+                selectedLeadingIconColor = hyperColors.blue
+            )
+
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -2305,7 +2380,8 @@ fun AppDesignsSectionCard(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        color = hyperColors.surface,
+                        border = BorderStroke(0.8.dp, dividerColor),
                         modifier = Modifier.weight(1f)
                     ) {
                         OutlinedTextField(
@@ -2314,27 +2390,25 @@ fun AppDesignsSectionCard(
                             placeholder = {
                                 Text(
                                     text = stringResource(R.string.app_designs_search_hint),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = hyperColors.secondaryText
                                 )
                             },
                             leadingIcon = {
                                 Icon(
-                                    imageVector = Icons.Default.Search,
+                                    imageVector = HyperIcons.Search,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    tint = hyperColors.secondaryText,
+                                    modifier = Modifier.size(18.dp)
                                 )
                             },
                             trailingIcon = {
                                 AnimatedVisibility(visible = searchQuery.isNotBlank()) {
-                                    FilledTonalIconButton(
-                                        onClick = { searchQuery = "" },
-                                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                                        )
-                                    ) {
+                                    IconButton(onClick = { searchQuery = "" }) {
                                         Icon(
-                                            imageVector = Icons.Default.Clear,
-                                            contentDescription = stringResource(R.string.clear)
+                                            imageVector = HyperIcons.Close,
+                                            contentDescription = stringResource(R.string.clear),
+                                            tint = hyperColors.secondaryText,
+                                            modifier = Modifier.size(18.dp)
                                         )
                                     }
                                 }
@@ -2344,26 +2418,22 @@ fun AppDesignsSectionCard(
                                 focusedContainerColor = Color.Transparent,
                                 unfocusedContainerColor = Color.Transparent,
                                 focusedIndicatorColor = Color.Transparent,
-                                unfocusedIndicatorColor = Color.Transparent
+                                unfocusedIndicatorColor = Color.Transparent,
+                                focusedTextColor = hyperColors.primaryText,
+                                unfocusedTextColor = hyperColors.primaryText,
+                                cursorColor = hyperColors.blue
                             ),
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
 
-                    FilledTonalIconButton(
+                    HyperHeaderActionButton(
+                        icon = if (showPreviewView) HyperIcons.Eye else HyperIcons.WidgetBlocks,
+                        contentDescription = stringResource(R.string.design_toggle_preview_cd),
                         onClick = { showPreviewView = !showPreviewView },
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = if (showPreviewView) MaterialTheme.colorScheme.primaryContainer
-                            else MaterialTheme.colorScheme.surfaceContainerHighest
-                        )
-                    ) {
-                        Icon(
-                            imageVector = if (showPreviewView) Icons.Outlined.Preview else Icons.Outlined.Widgets,
-                            contentDescription = stringResource(R.string.design_toggle_preview_cd),
-                            tint = if (showPreviewView) MaterialTheme.colorScheme.onPrimaryContainer
-                            else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                        tint = if (showPreviewView) hyperColors.blue else hyperColors.secondaryText,
+                        containerColor = if (showPreviewView) hyperColors.blue.copy(alpha = 0.14f) else hyperColors.surface
+                    )
                 }
 
                 // Filter Chips Row
@@ -2380,9 +2450,12 @@ fun AppDesignsSectionCard(
                         selected = isAllActive,
                         onClick = { filterState = AppDesignFilterState() },
                         label = { Text(stringResource(R.string.all)) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        colors = chipColors,
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = isAllActive,
+                            borderColor = dividerColor,
+                            selectedBorderColor = hyperColors.blue.copy(alpha = 0.45f)
                         )
                     )
 
@@ -2396,23 +2469,23 @@ fun AppDesignsSectionCard(
                         onClick = { showFilterSheet = true },
                         leadingIcon = {
                             Icon(
-                                imageVector = Icons.Outlined.FilterList,
+                                imageVector = HyperIcons.Tune,
                                 contentDescription = null,
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                         },
                         trailingIcon = if (activeCount > 0) {
                             {
                                 Surface(
-                                    shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = hyperColors.brand,
                                     modifier = Modifier.size(18.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Text(
                                             text = "$activeCount",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onPrimary,
+                                            color = HyperColors.HyperWhite,
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
@@ -2420,70 +2493,89 @@ fun AppDesignsSectionCard(
                             }
                         } else null,
                         label = { Text(stringResource(R.string.translators_filter_btn)) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+                        colors = chipColors,
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = filterState.isCustomFilterActive,
+                            borderColor = dividerColor,
+                            selectedBorderColor = hyperColors.blue.copy(alpha = 0.45f)
                         )
                     )
 
+                    val isActiveSelected = filterState.statusScope == AppDesignFilterScope.ACTIVE
                     FilterChip(
-                        selected = filterState.statusScope == AppDesignFilterScope.ACTIVE,
+                        selected = isActiveSelected,
                         onClick = {
-                            filterState = if (filterState.statusScope == AppDesignFilterScope.ACTIVE) {
+                            filterState = if (isActiveSelected) {
                                 filterState.copy(statusScope = AppDesignFilterScope.ALL)
                             } else {
                                 filterState.copy(statusScope = AppDesignFilterScope.ACTIVE)
                             }
                         },
                         label = { Text(stringResource(R.string.status_active)) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        colors = chipColors,
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = isActiveSelected,
+                            borderColor = dividerColor,
+                            selectedBorderColor = hyperColors.blue.copy(alpha = 0.45f)
                         )
                     )
+                    val isInactiveSelected = filterState.statusScope == AppDesignFilterScope.INACTIVE
                     FilterChip(
-                        selected = filterState.statusScope == AppDesignFilterScope.INACTIVE,
+                        selected = isInactiveSelected,
                         onClick = {
-                            filterState = if (filterState.statusScope == AppDesignFilterScope.INACTIVE) {
+                            filterState = if (isInactiveSelected) {
                                 filterState.copy(statusScope = AppDesignFilterScope.ALL)
                             } else {
                                 filterState.copy(statusScope = AppDesignFilterScope.INACTIVE)
                             }
                         },
                         label = { Text(stringResource(R.string.cd_app_state_inactive)) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        colors = chipColors,
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = isInactiveSelected,
+                            borderColor = dividerColor,
+                            selectedBorderColor = hyperColors.blue.copy(alpha = 0.45f)
                         )
                     )
+                    val isGlobalSelected = filterState.statusScope == AppDesignFilterScope.GLOBAL
                     FilterChip(
-                        selected = filterState.statusScope == AppDesignFilterScope.GLOBAL,
+                        selected = isGlobalSelected,
                         onClick = {
-                            filterState = if (filterState.statusScope == AppDesignFilterScope.GLOBAL) {
+                            filterState = if (isGlobalSelected) {
                                 filterState.copy(statusScope = AppDesignFilterScope.ALL)
                             } else {
                                 filterState.copy(statusScope = AppDesignFilterScope.GLOBAL)
                             }
                         },
                         label = { Text(stringResource(R.string.translator_scope_global)) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        colors = chipColors,
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = isGlobalSelected,
+                            borderColor = dividerColor,
+                            selectedBorderColor = hyperColors.blue.copy(alpha = 0.45f)
                         )
                     )
+                    val isAppSpecificSelected = filterState.statusScope == AppDesignFilterScope.APP_SPECIFIC
                     FilterChip(
-                        selected = filterState.statusScope == AppDesignFilterScope.APP_SPECIFIC,
+                        selected = isAppSpecificSelected,
                         onClick = {
-                            filterState = if (filterState.statusScope == AppDesignFilterScope.APP_SPECIFIC) {
+                            filterState = if (isAppSpecificSelected) {
                                 filterState.copy(statusScope = AppDesignFilterScope.ALL)
                             } else {
                                 filterState.copy(statusScope = AppDesignFilterScope.APP_SPECIFIC)
                             }
                         },
                         label = { Text(stringResource(R.string.app_designs_filter_app_specific)) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        colors = chipColors,
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = isAppSpecificSelected,
+                            borderColor = dividerColor,
+                            selectedBorderColor = hyperColors.blue.copy(alpha = 0.45f)
                         )
                     )
                 }
@@ -2510,7 +2602,9 @@ fun AppDesignsSectionCard(
         // --- 3. SEPARATE DESIGN ITEMS / EMPTY STATES ---
         if (designs.isEmpty()) {
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                border = BorderStroke(0.8.dp, dividerColor),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -2521,35 +2615,36 @@ fun AppDesignsSectionCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            imageVector = Icons.Outlined.DashboardCustomize,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.outline,
-                            modifier = Modifier.size(48.dp)
+                        HyperIconBadge(
+                            icon = HyperIcons.DesignStudio,
+                            tint = hyperColors.purple,
+                            size = 56.dp,
+                            iconSize = 26.dp,
+                            cornerRadius = 18.dp
                         )
                         Spacer(Modifier.height(12.dp))
                         Text(
                             text = stringResource(R.string.app_designs_empty_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = hyperColors.primaryText
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
                             text = stringResource(R.string.app_designs_empty_desc),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.outline,
+                            color = hyperColors.secondaryText,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                             modifier = Modifier.fillMaxWidth(0.85f)
                         )
-
-
                     }
                 }
             }
         } else if (filteredDesigns.isEmpty()) {
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                border = BorderStroke(0.8.dp, dividerColor),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -2560,17 +2655,18 @@ fun AppDesignsSectionCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.outline,
-                            modifier = Modifier.size(40.dp)
+                        HyperIconBadge(
+                            icon = HyperIcons.Search,
+                            tint = hyperColors.blue,
+                            size = 52.dp,
+                            iconSize = 24.dp,
+                            cornerRadius = 16.dp
                         )
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(10.dp))
                         Text(
                             text = stringResource(R.string.app_designs_no_results),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = hyperColors.secondaryText,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
                     }
@@ -2613,40 +2709,37 @@ fun FutureFeaturePlaceholderCard(
     icon: ImageVector,
     description: String
 ) {
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+        border = BorderStroke(0.8.dp, dividerColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         shape = RoundedCornerShape(24.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(26.dp)
-                    )
-                }
+                HyperIconBadge(
+                    icon = icon,
+                    tint = hyperColors.purple,
+                    size = 48.dp,
+                    iconSize = 24.dp,
+                    cornerRadius = 15.dp
+                )
 
                 Spacer(Modifier.width(14.dp))
 
                 Column(modifier = Modifier.weight(1f)) {
                     Surface(
-                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                        color = hyperColors.orange.copy(alpha = 0.14f),
                         shape = RoundedCornerShape(6.dp)
                     ) {
                         Text(
                             text = badge,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            color = hyperColors.orange,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
@@ -2654,7 +2747,8 @@ fun FutureFeaturePlaceholderCard(
                     Text(
                         text = title,
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = hyperColors.primaryText
                     )
                 }
             }
@@ -2664,14 +2758,15 @@ fun FutureFeaturePlaceholderCard(
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = hyperColors.secondaryText
             )
 
             Spacer(Modifier.height(14.dp))
 
             Surface(
-                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                shape = RoundedCornerShape(12.dp),
+                color = hyperColors.background,
+                border = BorderStroke(0.8.dp, dividerColor),
+                shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -2679,16 +2774,16 @@ fun FutureFeaturePlaceholderCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Info,
+                        imageVector = HyperIcons.Info,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = hyperColors.blue,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(Modifier.width(10.dp))
                     Text(
                         text = "Track progress on GitHub: Issues #271, #272, #273.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = hyperColors.secondaryText
                     )
                 }
             }
@@ -2707,8 +2802,12 @@ fun AppTranslatorsSectionCard(
     onEditTranslator: (String) -> Unit,
     onCreateTranslator: () -> Unit
 ) {
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+        border = BorderStroke(0.8.dp, dividerColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         shape = RoundedCornerShape(24.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -2716,7 +2815,7 @@ fun AppTranslatorsSectionCard(
             Text(
                 text = stringResource(R.string.app_translators_section_desc),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = hyperColors.secondaryText
             )
 
             Spacer(Modifier.height(14.dp))
@@ -2729,24 +2828,29 @@ fun AppTranslatorsSectionCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            imageVector = Icons.Default.Extension,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.outline,
-                            modifier = Modifier.size(40.dp)
+                        HyperIconBadge(
+                            icon = HyperIcons.ExtensionPuzzle,
+                            tint = hyperColors.purple,
+                            size = 52.dp,
+                            iconSize = 24.dp,
+                            cornerRadius = 16.dp
                         )
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(10.dp))
                         Text(
                             text = stringResource(R.string.app_translators_empty),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.outline
+                            color = hyperColors.secondaryText
                         )
                         Spacer(Modifier.height(12.dp))
                         Button(
                             onClick = onCreateTranslator,
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = hyperColors.brand,
+                                contentColor = HyperColors.HyperWhite
+                            )
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(HyperIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.app_translators_create_for_app))
                         }
@@ -2773,11 +2877,23 @@ fun AppConfigTranslatorChildItem(
     onToggle: (Boolean) -> Unit,
     onEdit: () -> Unit
 ) {
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
+    val scopeTint = when (translator.targetScope) {
+        com.aakash.Xiaomihyperisland.models.translator.TargetScope.GLOBAL -> hyperColors.blue
+        com.aakash.Xiaomihyperisland.models.translator.TargetScope.SPECIFIC_APPS -> hyperColors.teal
+        com.aakash.Xiaomihyperisland.models.translator.TargetScope.SYSTEM_APPS -> hyperColors.alert
+        com.aakash.Xiaomihyperisland.models.translator.TargetScope.NOTIFICATION_TYPE -> hyperColors.purple
+    }
+
     Surface(
         onClick = onEdit,
-        shape = RoundedCornerShape(16.dp),
-        color = if (translator.isEnabled) MaterialTheme.colorScheme.surfaceContainerHigh
-        else MaterialTheme.colorScheme.surfaceContainer,
+        shape = RoundedCornerShape(18.dp),
+        color = if (translator.isEnabled) hyperColors.surface else hyperColors.background,
+        border = BorderStroke(
+            width = 0.8.dp,
+            color = if (translator.isEnabled) scopeTint.copy(alpha = 0.35f) else dividerColor
+        ),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(14.dp)) {
@@ -2790,31 +2906,17 @@ fun AppConfigTranslatorChildItem(
                     modifier = Modifier.size(40.dp),
                     shape = RoundedCornerShape(12.dp),
                     color = if (translator.isEnabled) {
-                        when (translator.targetScope) {
-                            com.aakash.Xiaomihyperisland.models.translator.TargetScope.GLOBAL -> MaterialTheme.colorScheme.primaryContainer
-                            com.aakash.Xiaomihyperisland.models.translator.TargetScope.SPECIFIC_APPS -> MaterialTheme.colorScheme.secondaryContainer
-                            com.aakash.Xiaomihyperisland.models.translator.TargetScope.SYSTEM_APPS -> MaterialTheme.colorScheme.errorContainer
-                            com.aakash.Xiaomihyperisland.models.translator.TargetScope.NOTIFICATION_TYPE -> MaterialTheme.colorScheme.tertiaryContainer
-                        }
+                        scopeTint.copy(alpha = 0.14f)
                     } else {
-                        MaterialTheme.colorScheme.surfaceContainerHighest
+                        hyperColors.inactiveSurface
                     }
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = com.aakash.Xiaomihyperisland.ui.screens.translators.getTranslatorOutlinedIcon(translator.meta.iconName),
                             contentDescription = null,
-                            modifier = Modifier.size(22.dp),
-                            tint = if (translator.isEnabled) {
-                                when (translator.targetScope) {
-                                    com.aakash.Xiaomihyperisland.models.translator.TargetScope.GLOBAL -> MaterialTheme.colorScheme.onPrimaryContainer
-                                    com.aakash.Xiaomihyperisland.models.translator.TargetScope.SPECIFIC_APPS -> MaterialTheme.colorScheme.onSecondaryContainer
-                                    com.aakash.Xiaomihyperisland.models.translator.TargetScope.SYSTEM_APPS -> MaterialTheme.colorScheme.onErrorContainer
-                                    com.aakash.Xiaomihyperisland.models.translator.TargetScope.NOTIFICATION_TYPE -> MaterialTheme.colorScheme.onTertiaryContainer
-                                }
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                            }
+                            modifier = Modifier.size(20.dp),
+                            tint = if (translator.isEnabled) scopeTint else hyperColors.secondaryText
                         )
                     }
                 }
@@ -2825,13 +2927,14 @@ fun AppConfigTranslatorChildItem(
                     Text(
                         text = translator.meta.name,
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        color = hyperColors.primaryText
                     )
                     if (translator.meta.description.isNotEmpty()) {
                         Text(
                             text = translator.meta.description,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = hyperColors.secondaryText,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -2841,13 +2944,13 @@ fun AppConfigTranslatorChildItem(
                         modifier = Modifier.padding(top = 4.dp)
                     ) {
                         Surface(
-                            color = MaterialTheme.colorScheme.primaryContainer,
+                            color = hyperColors.blue.copy(alpha = 0.14f),
                             shape = RoundedCornerShape(6.dp)
                         ) {
                             Text(
                                 text = stringResource(R.string.translators_priority_label, translator.priority),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                color = hyperColors.blue,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
@@ -2856,9 +2959,10 @@ fun AppConfigTranslatorChildItem(
 
                 IconButton(onClick = onEdit) {
                     Icon(
-                        imageVector = Icons.Default.Edit,
+                        imageVector = HyperIcons.Edit,
                         contentDescription = stringResource(R.string.translators_action_edit),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = hyperColors.secondaryText,
+                        modifier = Modifier.size(18.dp)
                     )
                 }
 

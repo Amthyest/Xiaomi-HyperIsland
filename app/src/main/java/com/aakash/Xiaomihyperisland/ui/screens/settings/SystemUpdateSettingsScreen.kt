@@ -6,6 +6,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,16 +24,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +39,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -67,15 +64,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.createBitmap
 import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.data.AppPreferences
 import com.aakash.Xiaomihyperisland.models.SystemUpdateLeftDesign
 import com.aakash.Xiaomihyperisland.models.SystemUpdateRightDesign
+import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.components.formatSeconds
 import com.aakash.Xiaomihyperisland.ui.components.timeoutSteps
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlinx.coroutines.launch
-import androidx.core.graphics.createBitmap
 
 @Composable
 fun SystemUpdateSettingsScreen(
@@ -124,35 +127,39 @@ fun SystemUpdateSettingsContent(
     onSavedTimeoutChange: (Int) -> Unit,
     onBack: () -> Unit
 ) {
+    val hyperColors = HyperUiTheme.colors
     var showLeftSheet by remember { mutableStateOf(false) }
     var showRightSheet by remember { mutableStateOf(false) }
     var showIconSheet by remember { mutableStateOf(false) }
 
     Scaffold(
+        containerColor = hyperColors.background,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.system_updater_customization_title)) },
+                title = { Text(stringResource(R.string.system_updater_customization_title), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    FilledTonalIconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                    }
-                }
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back),
+                        onClick = onBack
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = hyperColors.background)
             )
         }
     ) { padding ->
         Column(
             modifier = Modifier
                 .padding(padding)
+                .navigationBarsPadding()
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
-            Text(
-                stringResource(R.string.preview),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+            ExpressiveSectionTitle(
+                text = stringResource(R.string.preview),
+                accentColor = hyperColors.blue
             )
-            Spacer(modifier = Modifier.height(16.dp))
 
             SystemUpdateIslandPreview(
                 left = leftDesign,
@@ -160,20 +167,22 @@ fun SystemUpdateSettingsContent(
                 iconSource = iconSource
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(28.dp))
 
-            Text(
-                stringResource(R.string.group_configuration),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.semantics { heading() }
+            ExpressiveSectionTitle(
+                text = stringResource(R.string.group_configuration),
+                accentColor = hyperColors.blue
             )
-            Spacer(modifier = Modifier.height(16.dp))
 
             // Configuration Options Card
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
                 shape = RoundedCornerShape(24.dp),
+                border = BorderStroke(
+                    width = 0.8.dp,
+                    color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.padding(vertical = 4.dp)) {
@@ -189,7 +198,8 @@ fun SystemUpdateSettingsContent(
                             Text(
                                 text = stringResource(R.string.left_content),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium
+                                fontWeight = FontWeight.SemiBold,
+                                color = hyperColors.primaryText
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
@@ -199,19 +209,20 @@ fun SystemUpdateSettingsContent(
                                     SystemUpdateLeftDesign.TEXT_ONLY -> stringResource(R.string.system_updater_left_option_text_only)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary
+                                color = hyperColors.blue,
+                                fontWeight = FontWeight.Medium
                             )
                         }
                         Icon(
-                            imageVector = Icons.Default.ChevronRight,
+                            imageVector = HyperIcons.ChevronRight,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = hyperColors.secondaryText
                         )
                     }
 
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 20.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                        color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.45f else 0.7f)
                     )
 
                     // Right Content Row
@@ -226,7 +237,8 @@ fun SystemUpdateSettingsContent(
                             Text(
                                 text = stringResource(R.string.right_content),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium
+                                fontWeight = FontWeight.SemiBold,
+                                color = hyperColors.primaryText
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
@@ -236,19 +248,20 @@ fun SystemUpdateSettingsContent(
                                     SystemUpdateRightDesign.NONE -> stringResource(R.string.screen_recording_right_option_none)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary
+                                color = hyperColors.blue,
+                                fontWeight = FontWeight.Medium
                             )
                         }
                         Icon(
-                            imageVector = Icons.Default.ChevronRight,
+                            imageVector = HyperIcons.ChevronRight,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = hyperColors.secondaryText
                         )
                     }
 
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 20.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                        color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.45f else 0.7f)
                     )
 
                     // Icon Selection Row
@@ -263,7 +276,8 @@ fun SystemUpdateSettingsContent(
                             Text(
                                 text = stringResource(R.string.system_updater_icon_title),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium
+                                fontWeight = FontWeight.SemiBold,
+                                color = hyperColors.primaryText
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
@@ -274,41 +288,51 @@ fun SystemUpdateSettingsContent(
                                     com.aakash.Xiaomihyperisland.models.SystemUpdateIconSource.PROVIDED_DOWNLOAD -> stringResource(R.string.system_updater_icon_option_download)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary
+                                color = hyperColors.blue,
+                                fontWeight = FontWeight.Medium
                             )
                         }
                         Icon(
-                            imageVector = Icons.Default.ChevronRight,
+                            imageVector = HyperIcons.ChevronRight,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = hyperColors.secondaryText
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             // Completion Auto-Hide Timeout Section
             val isTimeoutEnabled = savedTimeout > 0
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
                 shape = RoundedCornerShape(24.dp),
+                border = BorderStroke(
+                    width = 0.8.dp,
+                    color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.AccessTime, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Spacer(Modifier.width(20.dp))
+                        HyperIconBadge(
+                            icon = HyperIcons.Clock,
+                            tint = hyperColors.blue
+                        )
+                        Spacer(Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                stringResource(R.string.auto_hide_island),
+                                text = stringResource(R.string.auto_hide_island),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium
+                                fontWeight = FontWeight.SemiBold,
+                                color = hyperColors.primaryText
                             )
                             Text(
                                 text = stringResource(R.string.system_updater_saved_auto_hide_desc),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = hyperColors.secondaryText
                             )
                         }
                         Switch(
@@ -329,7 +353,7 @@ fun SystemUpdateSettingsContent(
                             Text(
                                 text = formatSeconds(savedTimeout),
                                 style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = hyperColors.blue,
                                 fontWeight = FontWeight.Bold
                             )
 
@@ -347,6 +371,7 @@ fun SystemUpdateSettingsContent(
                     }
                 }
             }
+            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 
@@ -419,10 +444,15 @@ private fun SystemUpdateIslandPreview(
     iconSource: com.aakash.Xiaomihyperisland.models.SystemUpdateIconSource,
     modifier: Modifier = Modifier
 ) {
+    val hyperColors = HyperUiTheme.colors
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+        shape = RoundedCornerShape(24.dp),
+        color = hyperColors.surface,
+        border = BorderStroke(
+            width = 0.8.dp,
+            color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
+        )
     ) {
         Box(
             modifier = Modifier
@@ -433,7 +463,7 @@ private fun SystemUpdateIslandPreview(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(Color.Black)
+                    .background(HyperColors.IslandSurface)
                     .animateContentSize(
                         animationSpec = spring(
                             dampingRatio = Spring.DampingRatioMediumBouncy,
@@ -479,7 +509,7 @@ private fun SymmetricalUpdateIslandLayout(
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = "3.0.304.0",
-                                color = Color.White,
+                                color = HyperColors.IslandPrimaryContent,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium,
                                 maxLines = 1
@@ -489,7 +519,7 @@ private fun SymmetricalUpdateIslandLayout(
                     SystemUpdateLeftDesign.TEXT_ONLY -> {
                         Text(
                             text = "3.0.304.0",
-                            color = Color.White,
+                            color = HyperColors.IslandPrimaryContent,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
                             maxLines = 1
@@ -503,14 +533,14 @@ private fun SymmetricalUpdateIslandLayout(
                 modifier = Modifier
                     .size(24.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF1E1E1E)),
+                    .background(HyperColors.IslandCard),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
                     modifier = Modifier
                         .size(10.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF0F0F0F))
+                        .background(HyperColors.IslandSurface)
                 )
             }
 
@@ -520,7 +550,7 @@ private fun SymmetricalUpdateIslandLayout(
                     SystemUpdateRightDesign.PERCENTAGE -> {
                         Text(
                             text = "17%",
-                            color = Color.White,
+                            color = HyperColors.IslandPrimaryContent,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Normal,
                             maxLines = 1
@@ -530,8 +560,8 @@ private fun SymmetricalUpdateIslandLayout(
                         CircularProgressIndicator(
                             progress = { 0.17f },
                             modifier = Modifier.size(16.dp),
-                            color = Color(0xFF007AFF),
-                            trackColor = Color.DarkGray,
+                            color = HyperColors.HyperBlue,
+                            trackColor = HyperColors.IslandTrack,
                             strokeWidth = 2.dp
                         )
                     }
@@ -584,13 +614,14 @@ private fun <T> SystemUpdateOptionBottomSheet(
     onSelect: (T) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val hyperColors = HyperUiTheme.colors
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        containerColor = hyperColors.surface
     ) {
         Column(
             modifier = Modifier
@@ -658,7 +689,7 @@ private fun SystemUpdateIconDisplay(
             Icon(
                 painter = painterResource(R.drawable.ic_system_update_arrow),
                 contentDescription = null,
-                tint = Color.White,
+                tint = HyperColors.IslandPrimaryContent,
                 modifier = modifier.size(16.dp)
             )
         }
@@ -687,9 +718,9 @@ private fun SystemUpdateIconDisplay(
                 )
             } else {
                 Icon(
-                    imageVector = Icons.Outlined.SystemUpdate,
+                    imageVector = HyperIcons.SystemUpdate,
                     contentDescription = null,
-                    tint = Color(0xFF007AFF),
+                    tint = HyperColors.HyperBlue,
                     modifier = modifier.size(16.dp)
                 )
             }
@@ -698,7 +729,7 @@ private fun SystemUpdateIconDisplay(
             Icon(
                 painter = painterResource(R.drawable.ic_system_update_arrow),
                 contentDescription = null,
-                tint = Color(0xFF007AFF),
+                tint = HyperColors.HyperBlue,
                 modifier = modifier.size(16.dp)
             )
         }
@@ -706,7 +737,7 @@ private fun SystemUpdateIconDisplay(
             Icon(
                 painter = painterResource(R.drawable.ic_system_update_download),
                 contentDescription = null,
-                tint = Color(0xFF007AFF),
+                tint = HyperColors.HyperBlue,
                 modifier = modifier.size(16.dp)
             )
         }

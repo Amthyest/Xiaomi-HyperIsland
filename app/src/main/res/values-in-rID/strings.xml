@@ -53,7 +53,7 @@
     <string name="source_code_subtitle">Repository GitHub</string>
     <string name="licenses">Lisensi Open Source</string>
     <string name="licenses_subtitle">Perangkat lunak pihak ketiga</string>
-    <string name="footer_made_with_love">Dibuat dengan ❤️ di Spanyol</string>
+    <string name="footer_made_with_love">Dibuat dengan ❤️</string>
     <string name="req_permissions">Diperlukan Perizinan</string>
     <string name="notif_access">Akses Pemberitahuan</string>
     <string name="notif_access_desc">Diperlukan untuk membaca event aplikasi</string>

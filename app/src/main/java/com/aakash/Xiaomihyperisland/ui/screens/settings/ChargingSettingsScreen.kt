@@ -3,6 +3,7 @@ package com.aakash.Xiaomihyperisland.ui.screens.settings
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,15 +22,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +36,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -67,7 +65,13 @@ import com.aakash.Xiaomihyperisland.data.AppPreferences
 import com.aakash.Xiaomihyperisland.models.ChargingLeftDesign
 import com.aakash.Xiaomihyperisland.models.ChargingRightDesign
 import com.aakash.Xiaomihyperisland.models.ChargingSpeedMode
+import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlinx.coroutines.launch
 
 @Composable
@@ -124,52 +128,58 @@ fun ChargingSettingsContent(
     onShowOnLockscreenChange: (Boolean) -> Unit,
     onBack: () -> Unit
 ) {
+    val hyperColors = HyperUiTheme.colors
     var showLeftSheet by remember { mutableStateOf(false) }
     var showRightSheet by remember { mutableStateOf(false) }
     var showSpeedModeSheet by remember { mutableStateOf(false) }
 
     Scaffold(
+        containerColor = hyperColors.background,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.charging_island_title)) },
+                title = { Text(stringResource(R.string.charging_island_title), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    FilledTonalIconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                    }
-                }
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back),
+                        onClick = onBack
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = hyperColors.background)
             )
         }
     ) { padding ->
         Column(
             modifier = Modifier
                 .padding(padding)
+                .navigationBarsPadding()
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
-            Text(
-                stringResource(R.string.preview),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+            ExpressiveSectionTitle(
+                text = stringResource(R.string.preview),
+                accentColor = hyperColors.green
             )
-            Spacer(modifier = Modifier.height(16.dp))
 
             ChargingIslandPreview(left = leftDesign, right = rightDesign)
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(28.dp))
 
-            Text(
-                stringResource(R.string.group_configuration),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.semantics { heading() }
+            ExpressiveSectionTitle(
+                text = stringResource(R.string.group_configuration),
+                accentColor = hyperColors.green
             )
-            Spacer(modifier = Modifier.height(16.dp))
 
             // Configuration Options Card
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
                 shape = RoundedCornerShape(24.dp),
+                border = BorderStroke(
+                    width = 0.8.dp,
+                    color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.padding(vertical = 4.dp)) {
@@ -185,7 +195,8 @@ fun ChargingSettingsContent(
                             Text(
                                 text = stringResource(R.string.left_content),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium
+                                fontWeight = FontWeight.SemiBold,
+                                color = hyperColors.primaryText
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
@@ -196,19 +207,20 @@ fun ChargingSettingsContent(
                                     ChargingLeftDesign.ICON_ONLY -> stringResource(R.string.charging_left_option_icon_only)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary
+                                color = hyperColors.green,
+                                fontWeight = FontWeight.Medium
                             )
                         }
                         Icon(
-                            imageVector = Icons.Default.ChevronRight,
+                            imageVector = HyperIcons.ChevronRight,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = hyperColors.secondaryText
                         )
                     }
 
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 20.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                        color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.45f else 0.7f)
                     )
 
                     // Right Content Row
@@ -223,7 +235,8 @@ fun ChargingSettingsContent(
                             Text(
                                 text = stringResource(R.string.right_content),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium
+                                fontWeight = FontWeight.SemiBold,
+                                color = hyperColors.primaryText
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
@@ -235,19 +248,20 @@ fun ChargingSettingsContent(
                                     ChargingRightDesign.NONE -> stringResource(R.string.charging_right_option_none)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary
+                                color = hyperColors.green,
+                                fontWeight = FontWeight.Medium
                             )
                         }
                         Icon(
-                            imageVector = Icons.Default.ChevronRight,
+                            imageVector = HyperIcons.ChevronRight,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = hyperColors.secondaryText
                         )
                     }
 
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 20.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                        color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.45f else 0.7f)
                     )
 
                     // Charging Speed Mode Row
@@ -262,7 +276,8 @@ fun ChargingSettingsContent(
                             Text(
                                 text = stringResource(R.string.charging_speed_mode_title),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium
+                                fontWeight = FontWeight.SemiBold,
+                                color = hyperColors.primaryText
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
@@ -271,46 +286,52 @@ fun ChargingSettingsContent(
                                     ChargingSpeedMode.MAX_NEGOTIATED -> stringResource(R.string.charging_speed_mode_max_negotiated)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary
+                                color = hyperColors.green,
+                                fontWeight = FontWeight.Medium
                             )
                         }
                         Icon(
-                            imageVector = Icons.Default.ChevronRight,
+                            imageVector = HyperIcons.ChevronRight,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = hyperColors.secondaryText
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             // Expanded Progress Bar Card
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
                 shape = RoundedCornerShape(24.dp),
+                border = BorderStroke(
+                    width = 0.8.dp,
+                    color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_charging_bolt),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    HyperIconBadge(
+                        icon = HyperIcons.Bolt,
+                        tint = hyperColors.green
                     )
-                    Spacer(Modifier.width(20.dp))
-                    Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+                    Spacer(Modifier.width(16.dp))
+                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                         Text(
-                            stringResource(R.string.charging_island_expanded_progress),
+                            text = stringResource(R.string.charging_island_expanded_progress),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Medium
+                            fontWeight = FontWeight.SemiBold,
+                            color = hyperColors.primaryText
                         )
                         Text(
                             text = stringResource(R.string.charging_island_expanded_progress_desc),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = hyperColors.secondaryText
                         )
                     }
                     Switch(
@@ -320,30 +341,39 @@ fun ChargingSettingsContent(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             // Lockscreen Card
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
                 shape = RoundedCornerShape(24.dp),
+                border = BorderStroke(
+                    width = 0.8.dp,
+                    color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Outlined.Lock, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.width(20.dp))
-                    Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+                    HyperIconBadge(
+                        icon = HyperIcons.Lock,
+                        tint = hyperColors.blue
+                    )
+                    Spacer(Modifier.width(16.dp))
+                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                         Text(
-                            stringResource(R.string.charging_island_lockscreen),
+                            text = stringResource(R.string.charging_island_lockscreen),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Medium
+                            fontWeight = FontWeight.SemiBold,
+                            color = hyperColors.primaryText
                         )
                         Text(
                             text = stringResource(R.string.charging_island_lockscreen_desc),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = hyperColors.secondaryText
                         )
                     }
                     Switch(checked = showOnLockscreen, onCheckedChange = onShowOnLockscreenChange)
@@ -422,9 +452,15 @@ private fun ChargingIslandPreview(
     left: ChargingLeftDesign,
     right: ChargingRightDesign
 ) {
+    val hyperColors = HyperUiTheme.colors
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
         shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(
+            width = 0.8.dp,
+            color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Box(
@@ -436,7 +472,7 @@ private fun ChargingIslandPreview(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(Color.Black)
+                    .background(HyperColors.IslandSurface)
                     .animateContentSize(
                         animationSpec = spring(
                             dampingRatio = Spring.DampingRatioMediumBouncy,
@@ -474,7 +510,7 @@ private fun SymmetricalChargingIslandLayout(
                     Icon(
                         painter = painterResource(R.drawable.ic_charging_bolt),
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = HyperColors.IslandPrimaryContent,
                         modifier = Modifier.size(16.dp)
                     )
                     if (left != ChargingLeftDesign.ICON_ONLY) {
@@ -486,7 +522,7 @@ private fun SymmetricalChargingIslandLayout(
                                 ChargingLeftDesign.BATTERY_PERCENTAGE -> "75%"
                                 ChargingLeftDesign.ICON_ONLY -> ""
                             },
-                            color = Color.White,
+                            color = HyperColors.IslandPrimaryContent,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
                             maxLines = 1
@@ -500,14 +536,14 @@ private fun SymmetricalChargingIslandLayout(
                 modifier = Modifier
                     .size(24.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF1E1E1E)),
+                    .background(HyperColors.IslandCard),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
                     modifier = Modifier
                         .size(10.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF0F0F0F))
+                        .background(HyperColors.IslandSurface)
                 )
             }
 
@@ -517,7 +553,7 @@ private fun SymmetricalChargingIslandLayout(
                     ChargingRightDesign.BATTERY_PERCENTAGE -> {
                         Text(
                             text = "75%",
-                            color = Color.White,
+                            color = HyperColors.IslandPrimaryContent,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Normal,
                             maxLines = 1
@@ -527,15 +563,15 @@ private fun SymmetricalChargingIslandLayout(
                         CircularProgressIndicator(
                             progress = { 0.75f },
                             modifier = Modifier.size(16.dp),
-                            color = Color(0xFF34C759),
-                            trackColor = Color.DarkGray,
+                            color = HyperColors.HyperGreen,
+                            trackColor = HyperColors.IslandTrack,
                             strokeWidth = 2.dp
                         )
                     }
                     ChargingRightDesign.CHARGING_SPEED -> {
                         Text(
                             text = stringResource(R.string.charging_island_watts, 67),
-                            color = Color.White,
+                            color = HyperColors.IslandPrimaryContent,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Normal,
                             maxLines = 1
@@ -544,7 +580,7 @@ private fun SymmetricalChargingIslandLayout(
                     ChargingRightDesign.REMAINING_TIME -> {
                         Text(
                             text = stringResource(R.string.charging_island_minutes, 25),
-                            color = Color.White,
+                            color = HyperColors.IslandPrimaryContent,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Normal,
                             maxLines = 1
@@ -599,13 +635,14 @@ private fun <T> ChargingOptionBottomSheet(
     onSelect: (T) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val hyperColors = HyperUiTheme.colors
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        containerColor = hyperColors.surface
     ) {
         Column(
             modifier = Modifier

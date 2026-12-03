@@ -1,12 +1,18 @@
 package com.aakash.Xiaomihyperisland.ui.screens.home
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -14,13 +20,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.NotificationsOff
-import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -37,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -44,7 +47,6 @@ import androidx.compose.ui.unit.dp
 import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.ui.AppCategory
 import com.aakash.Xiaomihyperisland.ui.AppInfo
-import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
 import com.aakash.Xiaomihyperisland.ui.AppListViewModel
 import com.aakash.Xiaomihyperisland.ui.SortOption
 import com.aakash.Xiaomihyperisland.ui.SystemIntegrationId
@@ -52,8 +54,13 @@ import com.aakash.Xiaomihyperisland.ui.SystemIntegrationInfo
 import com.aakash.Xiaomihyperisland.ui.components.AppListFilterSection
 import com.aakash.Xiaomihyperisland.ui.components.AppListItem
 import com.aakash.Xiaomihyperisland.ui.components.EmptyState
+import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
 import com.aakash.Xiaomihyperisland.ui.components.FeaturedNotificationWarningBanner
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.components.SystemIntegrationListItem
+import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -67,7 +74,8 @@ fun ActiveAppsPage(
     onDismissWarning: () -> Unit = {},
     onConfig: (AppInfo) -> Unit,
     onSystemConfig: (SystemIntegrationInfo) -> Unit,
-    onSettingsClick: () -> Unit
+    onSettingsClick: () -> Unit = {},
+    showSettingsButton: Boolean = false
 ) {
     val searchQuery = viewModel.activeSearch.collectAsState().value
     val selectedCategory = viewModel.activeCategory.collectAsState().value
@@ -94,7 +102,8 @@ fun ActiveAppsPage(
         onDismissWarning = onDismissWarning,
         onConfig = onConfig,
         onSystemConfig = onSystemConfig,
-        onSettingsClick = onSettingsClick
+        onSettingsClick = onSettingsClick,
+        showSettingsButton = showSettingsButton
     )
 }
 
@@ -120,43 +129,88 @@ fun ActiveAppsPageContent(
     onDismissWarning: () -> Unit = {},
     onConfig: (AppInfo) -> Unit = {},
     onSystemConfig: (SystemIntegrationInfo) -> Unit = {},
-    onSettingsClick: () -> Unit = {}
+    onSettingsClick: () -> Unit = {},
+    showSettingsButton: Boolean = false
 ) {
+    val colors = HyperUiTheme.colors
     val activeSystemIntegrations = remember(systemIntegrations) {
         systemIntegrations.filter { it.enabled }
     }
     val showSystem = systemSelected || (selectedCategory == AppCategory.ALL && searchQuery.isBlank())
     val hasSystemContent = showSystem && activeSystemIntegrations.isNotEmpty()
+    val totalActiveCount = apps.size + activeSystemIntegrations.size
 
     val isRefreshing = isLoading && apps.isNotEmpty()
     val pullState = rememberPullToRefreshState()
 
     Scaffold(
-        // [FIX] Only respect Status Bars here. The bottom nav bar space is handled by the parent HomeScreen.
         contentWindowInsets = WindowInsets.statusBars,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold) },
-                actions = {
-                    Surface(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .padding(end = 8.dp)
-                            .clip(CircleShape)
-                            .clickable(onClick = onSettingsClick),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh
+                title = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.Settings, stringResource(R.string.settings), modifier = Modifier.size(20.dp))
-                        }
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_logo_foreground),
+                            contentDescription = null,
+                            modifier = Modifier.size(34.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
+                actions = {
+                    if (totalActiveCount > 0) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = colors.successContainer,
+                            border = BorderStroke(0.8.dp, colors.success.copy(alpha = 0.35f)),
+                            modifier = Modifier.padding(end = 12.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(7.dp)
+                                        .clip(CircleShape)
+                                        .background(colors.success)
+                                )
+                                Text(
+                                    text = "$totalActiveCount",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = colors.onSuccessContainer
+                                )
+                            }
+                        }
+                    }
+                    if (showSettingsButton) {
+                        HyperHeaderActionButton(
+                            icon = HyperIcons.SettingsGear,
+                            contentDescription = stringResource(R.string.settings),
+                            onClick = onSettingsClick,
+                            modifier = Modifier.padding(end = 12.dp)
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         }
     ) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize()
+        ) {
             AppListFilterSection(
                 searchQuery = searchQuery,
                 onSearchChange = onSearchQueryChange,
@@ -200,30 +254,35 @@ fun ActiveAppsPageContent(
                             LoadingIndicator()
                         }
                     } else if (apps.isEmpty() && !hasSystemContent) {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .navigationBarsPadding()
+                                .padding(bottom = 80.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
                             EmptyState(
                                 title = stringResource(R.string.no_active_bridges),
                                 description = stringResource(R.string.no_active_bridges_desc),
-                                icon = Icons.Outlined.NotificationsOff
+                                icon = HyperIcons.NotificationsOff
                             )
                         }
                     } else {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(bottom = 80.dp)
+                            contentPadding = PaddingValues(bottom = 112.dp)
                         ) {
                             if (hasSystemContent) {
                                 item(key = "system_header") {
-                                    Text(
-                                        text = stringResource(R.string.system_integrations),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
-                                    )
+                                    Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                                        ExpressiveSectionTitle(
+                                            text = stringResource(R.string.system_integrations),
+                                            accentColor = colors.teal
+                                        )
+                                    }
                                 }
                                 items(activeSystemIntegrations, key = { "system_${it.id.name}" }) { integration ->
-                                    Column(modifier = Modifier.animateItem()) {
+                                    Box(modifier = Modifier.animateItem()) {
                                         SystemIntegrationListItem(
                                             integration = integration,
                                             onToggle = { onToggleSystem(integration.id, it) },
@@ -231,32 +290,25 @@ fun ActiveAppsPageContent(
                                                 { onSystemConfig(integration) }
                                             } else null
                                         )
-                                        HorizontalDivider(
-                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f)
-                                        )
                                     }
                                 }
                             }
                             if (hasSystemContent && apps.isNotEmpty()) {
                                 item(key = "apps_header") {
-                                    Text(
-                                        text = stringResource(R.string.apps_section_header),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
-                                    )
+                                    Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                                        ExpressiveSectionTitle(
+                                            text = stringResource(R.string.apps_section_header),
+                                            accentColor = colors.blue
+                                        )
+                                    }
                                 }
                             }
                             items(apps, key = { it.packageName }) { app ->
-                                Column(modifier = Modifier.animateItem()) {
+                                Box(modifier = Modifier.animateItem()) {
                                     AppListItem(
                                         app = app,
                                         onToggle = { onToggleApp(app.packageName) },
                                         onSettingsClick = { onConfig(app) },
-                                    )
-                                    HorizontalDivider(
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f)
                                     )
                                 }
                             }
@@ -264,7 +316,9 @@ fun ActiveAppsPageContent(
                             if (isLoading) {
                                 item {
                                     Box(
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 24.dp),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         LoadingIndicator(modifier = Modifier.width(40.dp))
@@ -284,47 +338,7 @@ fun ActiveAppsPageContent(
 fun ActiveAppsPageWarningPreview() {
     HyperBridgeTheme {
         ActiveAppsPageContent(
-            apps = listOf(
-                AppInfo(
-                    name = "Spotify",
-                    packageName = "com.spotify.music",
-                    icon = null,
-                    isBridged = true
-                )
-            ),
-            isLoading = false,
-            systemIntegrations = emptyList(),
-            searchQuery = "",
-            onSearchQueryChange = {},
-            selectedCategory = AppCategory.ALL,
-            onCategoryChange = {},
-            sortOption = SortOption.NAME_AZ,
-            onSortChange = {},
-            systemSelected = false,
-            onSystemSelected = {},
-            onRefresh = {},
-            onToggleSystem = { _, _ -> },
-            onToggleApp = {},
-            showWarning = true,
-            onWarningClick = {},
-            onDismissWarning = {}
-        )
-    }
-}
-
-@Preview(showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
-@Composable
-fun ActiveAppsPageWarningDarkPreview() {
-    HyperBridgeTheme(darkTheme = true) {
-        ActiveAppsPageContent(
-            apps = listOf(
-                AppInfo(
-                    name = "Spotify",
-                    packageName = "com.spotify.music",
-                    icon = null,
-                    isBridged = true
-                )
-            ),
+            apps = listOf(AppInfo(name = "Spotify", packageName = "com.spotify.music", icon = null, isBridged = true)),
             isLoading = false,
             systemIntegrations = emptyList(),
             searchQuery = "",

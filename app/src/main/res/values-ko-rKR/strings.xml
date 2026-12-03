@@ -53,7 +53,7 @@
     <string name="source_code_subtitle">GitHub 저장소</string>
     <string name="licenses">오픈소스 라이선스</string>
     <string name="licenses_subtitle">서드파티 소프트웨어</string>
-    <string name="footer_made_with_love">스페인에서 ❤️로 제작됨</string>
+    <string name="footer_made_with_love">❤️로 제작됨</string>
     <string name="req_permissions">필수 권한</string>
     <string name="notif_access">알림 접근</string>
     <string name="notif_access_desc">앱 이벤트를 읽기 위해 필요합니다</string>

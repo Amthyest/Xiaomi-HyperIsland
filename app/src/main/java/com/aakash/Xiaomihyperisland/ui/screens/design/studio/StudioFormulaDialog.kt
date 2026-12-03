@@ -17,13 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Calculate
-import androidx.compose.material.icons.rounded.Clear
-import androidx.compose.material.icons.rounded.Email
-import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -57,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.data.widget.VariableContext
 import com.aakash.Xiaomihyperisland.data.widget.WidgetVariableEngine
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 
 /**
  * Categorized variable token descriptor for the Studio Formula Editor ($fx$).
@@ -68,10 +62,10 @@ data class FormulaTokenItem(
 )
 
 enum class FormulaTokenCategory(val labelRes: Int, val icon: ImageVector) {
-    NOTIFICATION(R.string.studio_formula_cat_notif, Icons.Rounded.Email),
-    DEVICE(R.string.studio_formula_cat_device, Icons.Rounded.PhoneAndroid),
-    THEME(R.string.studio_formula_cat_theme, Icons.Rounded.Palette),
-    SOURCES(R.string.studio_formula_cat_sources, Icons.Rounded.Layers)
+    NOTIFICATION(R.string.studio_formula_cat_notif, HyperIcons.Email),
+    DEVICE(R.string.studio_formula_cat_device, HyperIcons.Smartphone),
+    THEME(R.string.studio_formula_cat_theme, HyperIcons.ThemePalette),
+    SOURCES(R.string.studio_formula_cat_sources, HyperIcons.Layers)
 }
 
 val FORMULA_TOKEN_CATALOG: Map<FormulaTokenCategory, List<FormulaTokenItem>> = mapOf(
@@ -159,7 +153,7 @@ fun StudioFormulaDialog(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Calculate,
+                    imageVector = HyperIcons.FormulaFx,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)
@@ -202,7 +196,7 @@ fun StudioFormulaDialog(
                     trailingIcon = {
                         if (textFieldValue.text.isNotEmpty()) {
                             IconButton(onClick = { textFieldValue = TextFieldValue("") }) {
-                                Icon(Icons.Rounded.Clear, contentDescription = "Clear", modifier = Modifier.size(18.dp))
+                                Icon(HyperIcons.ClearCircle, contentDescription = "Clear", modifier = Modifier.size(18.dp))
                             }
                         }
                     },

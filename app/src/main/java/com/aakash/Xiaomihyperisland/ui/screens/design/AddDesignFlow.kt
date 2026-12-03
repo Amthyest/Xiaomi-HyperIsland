@@ -1,5 +1,6 @@
 package com.aakash.Xiaomihyperisland.ui.screens.design
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,22 +12,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Message
-import androidx.compose.material.icons.outlined.Call
-import androidx.compose.material.icons.outlined.CloudDownload
-import androidx.compose.material.icons.outlined.DashboardCustomize
-import androidx.compose.material.icons.outlined.HourglassEmpty
-import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material.icons.outlined.MusicNote
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.outlined.Videocam
-import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -43,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -56,6 +45,9 @@ import com.aakash.Xiaomihyperisland.models.translator.IslandTemplate
 import com.aakash.Xiaomihyperisland.models.translator.IslandTemplateCatalog
 import com.aakash.Xiaomihyperisland.ui.components.island.IslandTemplateGallery
 import com.aakash.Xiaomihyperisland.ui.screens.translators.getTranslatorOutlinedIcon
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 
 /**
  * Adding a design: pick a template or build a custom one in the Widget Studio, then
@@ -91,7 +83,7 @@ fun AddDesignFlow(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 SheetHeader(
-                    icon = Icons.Outlined.DashboardCustomize,
+                    icon = HyperIcons.DesignStudio,
                     title = stringResource(R.string.design_template_gallery_title)
                 )
                 IslandTemplateGallery(
@@ -124,6 +116,7 @@ private fun DesignSourceContent(
     onFromTemplate: () -> Unit,
     onCustom: () -> Unit
 ) {
+    val colors = HyperUiTheme.colors
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -132,12 +125,13 @@ private fun DesignSourceContent(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         SheetHeader(
-            icon = Icons.Outlined.DashboardCustomize,
+            icon = HyperIcons.DesignStudio,
             title = stringResource(R.string.design_add_design_title)
         )
 
         DesignSourceCard(
-            icon = Icons.Outlined.DashboardCustomize,
+            icon = HyperIcons.DesignStudio,
+            accentColor = colors.xiaomiOrange,
             title = stringResource(R.string.design_add_from_template),
             subtitle = stringResource(R.string.design_add_from_template_desc),
             enabled = true,
@@ -145,7 +139,8 @@ private fun DesignSourceContent(
         )
 
         DesignSourceCard(
-            icon = Icons.Outlined.Widgets,
+            icon = HyperIcons.WidgetBlocks,
+            accentColor = colors.blue,
             title = stringResource(R.string.design_add_custom),
             subtitle = stringResource(R.string.design_add_custom_desc),
             enabled = customEnabled,
@@ -155,15 +150,15 @@ private fun DesignSourceContent(
 }
 private fun getNotificationTypeIcon(type: NotificationType): ImageVector {
     return when (type) {
-        NotificationType.STANDARD -> Icons.Outlined.Notifications
-        NotificationType.MESSAGE -> Icons.AutoMirrored.Outlined.Message
-        NotificationType.PROGRESS -> Icons.Outlined.HourglassEmpty
-        NotificationType.DOWNLOAD -> Icons.Outlined.CloudDownload
-        NotificationType.MEDIA -> Icons.Outlined.MusicNote
-        NotificationType.NAVIGATION -> Icons.Outlined.Map
-        NotificationType.CALL -> Icons.Outlined.Call
-        NotificationType.TIMER -> Icons.Outlined.Timer
-        NotificationType.SCREEN_RECORDING -> Icons.Outlined.Videocam
+        NotificationType.STANDARD -> HyperIcons.Notifications
+        NotificationType.MESSAGE -> HyperIcons.MessageChat
+        NotificationType.PROGRESS -> HyperIcons.Hourglass
+        NotificationType.DOWNLOAD -> HyperIcons.CloudDownload
+        NotificationType.MEDIA -> HyperIcons.MusicWave
+        NotificationType.NAVIGATION -> HyperIcons.MapGrid
+        NotificationType.CALL -> HyperIcons.CallPhone
+        NotificationType.TIMER -> HyperIcons.Clock
+        NotificationType.SCREEN_RECORDING -> HyperIcons.RecordCircle
     }
 }
 
@@ -225,17 +220,23 @@ private fun NotificationTypeGridCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val colors = HyperUiTheme.colors
     val icon = getNotificationTypeIcon(type)
+    val accent = if (isSuggested) colors.xiaomiOrange else colors.blue
 
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (isSuggested) {
                 MaterialTheme.colorScheme.surfaceContainerHigh
             } else {
                 MaterialTheme.colorScheme.surfaceContainer
             }
+        ),
+        border = BorderStroke(
+            width = if (isSuggested) 1.dp else 0.8.dp,
+            color = if (isSuggested) accent.copy(alpha = 0.45f) else colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)
         ),
         modifier = modifier
             .fillMaxWidth()
@@ -248,7 +249,6 @@ private fun NotificationTypeGridCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            // Top slot: Tag or spacer to keep height and icon alignment balanced
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -257,15 +257,15 @@ private fun NotificationTypeGridCard(
             ) {
                 if (isSuggested) {
                     Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                        shape = RoundedCornerShape(8.dp),
+                        color = accent.copy(alpha = 0.16f)
                     ) {
                         Text(
                             text = stringResource(R.string.design_template_type_suggested),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            color = accent,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                         )
                     }
                 }
@@ -273,28 +273,13 @@ private fun NotificationTypeGridCard(
 
             Spacer(Modifier.height(4.dp))
 
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = if (isSuggested) {
-                    MaterialTheme.colorScheme.primaryContainer
-                } else {
-                    MaterialTheme.colorScheme.secondaryContainer
-                },
-                modifier = Modifier.size(48.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = if (isSuggested) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSecondaryContainer
-                        },
-                        modifier = Modifier.size(26.dp)
-                    )
-                }
-            }
+            HyperIconBadge(
+                icon = icon,
+                tint = accent,
+                size = 48.dp,
+                iconSize = 24.dp,
+                cornerRadius = 15.dp
+            )
 
             Spacer(Modifier.height(12.dp))
 
@@ -313,7 +298,13 @@ private fun NotificationTypeGridCard(
 @Composable
 private fun SheetHeader(icon: ImageVector, title: String) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+        HyperIconBadge(
+            icon = icon,
+            tint = HyperUiTheme.colors.xiaomiOrange,
+            size = 40.dp,
+            iconSize = 20.dp,
+            cornerRadius = 13.dp
+        )
         Spacer(Modifier.width(12.dp))
         Text(text = title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
     }
@@ -322,17 +313,20 @@ private fun SheetHeader(icon: ImageVector, title: String) {
 @Composable
 private fun DesignSourceCard(
     icon: ImageVector,
+    accentColor: Color,
     title: String,
     subtitle: String,
     enabled: Boolean,
     onClick: () -> Unit
 ) {
+    val colors = HyperUiTheme.colors
     val contentAlpha = if (enabled) 1f else 0.4f
     Card(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -341,20 +335,13 @@ private fun DesignSourceCard(
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = contentAlpha),
-                modifier = Modifier.size(36.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        icon,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = contentAlpha),
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
+            HyperIconBadge(
+                icon = icon,
+                tint = accentColor.copy(alpha = contentAlpha),
+                size = 44.dp,
+                iconSize = 22.dp,
+                cornerRadius = 14.dp
+            )
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -371,6 +358,13 @@ private fun DesignSourceCard(
                     )
                 }
             }
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                imageVector = HyperIcons.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f * contentAlpha),
+                modifier = Modifier.size(16.dp)
+            )
         }
     }
 }

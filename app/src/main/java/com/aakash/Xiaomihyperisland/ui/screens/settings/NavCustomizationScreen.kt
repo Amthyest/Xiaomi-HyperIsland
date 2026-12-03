@@ -1,25 +1,24 @@
 package com.aakash.Xiaomihyperisland.ui.screens.settings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +28,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -50,9 +50,13 @@ import androidx.compose.ui.unit.dp
 import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.data.AppPreferences
 import com.aakash.Xiaomihyperisland.models.NavContent
+import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.components.NavPreview
 import com.aakash.Xiaomihyperisland.ui.components.getNavContentLabelRes
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlinx.coroutines.launch
 
 @Composable
@@ -135,17 +139,24 @@ fun NavCustomizationContent(
 ) {
     var showLeftSheet by remember { mutableStateOf(false) }
     var showRightSheet by remember { mutableStateOf(false) }
+    val hyperColors = HyperUiTheme.colors
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             if (showTopBar) {
                 TopAppBar(
-                    title = { Text(stringResource(R.string.nav_layout_title)) },
+                    title = { Text(stringResource(R.string.nav_layout_title), fontWeight = FontWeight.Bold) },
                     navigationIcon = {
-                        FilledTonalIconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
+                        Box(modifier = Modifier.padding(start = 8.dp)) {
+                            HyperHeaderActionButton(
+                                icon = HyperIcons.BackArrow,
+                                contentDescription = stringResource(R.string.back),
+                                onClick = onBack
+                            )
                         }
-                    }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
                 )
             }
         }
@@ -159,27 +170,17 @@ fun NavCustomizationContent(
                     start = 16.dp,
                     end = 16.dp,
                     bottom = 16.dp,
-                    top = if (showTopBar) 16.dp else 0.dp
+                    top = if (showTopBar) 8.dp else 0.dp
                 )
+                .navigationBarsPadding()
         ) {
-            Text(
-                stringResource(R.string.preview),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.height(16.dp))
+            ExpressiveSectionTitle(stringResource(R.string.preview), accentColor = hyperColors.blue)
 
             NavPreview(leftContent, rightContent)
 
-            Spacer(modifier = Modifier.height(32.dp))
-
-            Text(
-                stringResource(R.string.group_configuration),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.semantics { heading() }
-            )
             Spacer(modifier = Modifier.height(16.dp))
+
+            ExpressiveSectionTitle(stringResource(R.string.group_configuration), accentColor = hyperColors.teal)
 
             if (!isGlobalMode) {
                 Row(
@@ -199,6 +200,10 @@ fun NavCustomizationContent(
             if (controlsEnabled) {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                    border = BorderStroke(
+                        width = 0.8.dp,
+                        color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
+                    ),
                     shape = RoundedCornerShape(24.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -221,11 +226,11 @@ fun NavCustomizationContent(
                                 Text(
                                     text = stringResource(getNavContentLabelRes(leftContent)),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = hyperColors.blue
                                 )
                             }
                             Icon(
-                                imageVector = Icons.Default.ChevronRight,
+                                imageVector = HyperIcons.ChevronRight,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -233,7 +238,7 @@ fun NavCustomizationContent(
 
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 20.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                            color = hyperColors.divider.copy(alpha = 0.5f)
                         )
 
                         // Right Content Row
@@ -254,11 +259,11 @@ fun NavCustomizationContent(
                                 Text(
                                     text = stringResource(getNavContentLabelRes(rightContent)),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = hyperColors.blue
                                 )
                             }
                             Icon(
-                                imageVector = Icons.Default.ChevronRight,
+                                imageVector = HyperIcons.ChevronRight,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -270,13 +275,15 @@ fun NavCustomizationContent(
             // --- Informational Notes ---
             Spacer(modifier = Modifier.height(24.dp))
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f))
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)),
+                border = BorderStroke(0.8.dp, hyperColors.teal.copy(alpha = 0.25f)),
+                shape = RoundedCornerShape(20.dp)
             ) {
                 Column(Modifier.padding(16.dp)) {
                     Text(
                         text = stringResource(R.string.good_to_know),
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = hyperColors.teal,
                         style = MaterialTheme.typography.titleSmall
                     )
                     Spacer(Modifier.height(4.dp))

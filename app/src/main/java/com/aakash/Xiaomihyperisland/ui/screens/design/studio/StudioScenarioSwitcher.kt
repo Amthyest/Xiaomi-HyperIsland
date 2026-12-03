@@ -6,13 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Email
-import androidx.compose.material.icons.rounded.LinearScale
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.SmartButton
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -26,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.data.widget.VariableContext
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 
 enum class StudioPreviewScenario(
     val labelRes: Int,
@@ -35,32 +29,32 @@ enum class StudioPreviewScenario(
     STANDARD(
         R.string.studio_scenario_standard,
         R.string.studio_scenario_standard_desc,
-        Icons.Rounded.Notifications
+        HyperIcons.Notifications
     ),
     MESSAGE(
         R.string.studio_scenario_message,
         R.string.studio_scenario_message_desc,
-        Icons.Rounded.Email
+        HyperIcons.Email
     ),
     PROGRESS(
         R.string.studio_scenario_progress,
         R.string.studio_scenario_progress_desc,
-        Icons.Rounded.LinearScale
+        HyperIcons.ProgressGlyph
     ),
     OTP(
         R.string.studio_scenario_otp,
         R.string.studio_scenario_otp_desc,
-        Icons.Rounded.SmartButton
+        HyperIcons.ButtonGlyph
     ),
     MEDIA(
         R.string.studio_scenario_media,
         R.string.studio_scenario_media_desc,
-        Icons.Rounded.PlayArrow
+        HyperIcons.Play
     ),
     CUSTOM(
         R.string.studio_scenario_custom,
         R.string.studio_scenario_custom_desc,
-        Icons.Rounded.Tune
+        HyperIcons.Tune
     );
 
     fun toVariableContext(): VariableContext = when (this) {

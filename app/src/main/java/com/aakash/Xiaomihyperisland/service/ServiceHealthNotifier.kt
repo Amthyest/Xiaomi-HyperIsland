@@ -54,7 +54,7 @@ object ServiceHealthNotifier {
         )
         val text = context.getString(R.string.listener_down_text)
         val notification = NotificationCompat.Builder(context, BridgeNotificationChannels.SERVICE_HEALTH)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notification_logo)
             .setContentTitle(context.getString(R.string.listener_down_title))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))

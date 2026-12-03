@@ -23,28 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.AspectRatio
-import androidx.compose.material.icons.rounded.Category
-import androidx.compose.material.icons.rounded.FirstPage
-import androidx.compose.material.icons.rounded.FolderOpen
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.LinearScale
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.OpenWith
-import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material.icons.rounded.Save
-import androidx.compose.material.icons.rounded.SmartButton
-import androidx.compose.material.icons.rounded.Title
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
@@ -87,6 +65,7 @@ import com.aakash.Xiaomihyperisland.models.widget.ShapeNode
 import com.aakash.Xiaomihyperisland.models.widget.TextNode
 import com.aakash.Xiaomihyperisland.models.widget.findNode
 import com.aakash.Xiaomihyperisland.ui.screens.translators.getTranslatorOutlinedIcon
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import java.util.Locale
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -128,7 +107,7 @@ fun StudioUnifiedFloatingThreeColumnMockup(
                 ),
                 navigationIcon = {
                     FilledTonalIconButton(onClick = {}) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                        Icon(HyperIcons.BackArrow, contentDescription = null)
                     }
                 },
                 title = {
@@ -148,7 +127,7 @@ fun StudioUnifiedFloatingThreeColumnMockup(
                             )
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Layers,
+                                imageVector = HyperIcons.Layers,
                                 contentDescription = "Toggle Element Tree",
                                 modifier = Modifier.size(18.dp)
                             )
@@ -181,13 +160,13 @@ fun StudioUnifiedFloatingThreeColumnMockup(
                 },
                 actions = {
                     IconButton(onClick = {}) {
-                        Icon(Icons.Rounded.Restore, contentDescription = null)
+                        Icon(HyperIcons.ResetZoom, contentDescription = null)
                     }
                     FilledTonalButton(
                         onClick = {},
                         modifier = Modifier.padding(end = 8.dp)
                     ) {
-                        Icon(Icons.Rounded.Save, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(HyperIcons.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("Save")
                     }
@@ -382,7 +361,7 @@ fun StudioUnifiedFloatingThreeColumnMockup(
                                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Rounded.Layers,
+                                            imageVector = HyperIcons.Layers,
                                             contentDescription = null,
                                             modifier = Modifier.size(14.dp),
                                             tint = MaterialTheme.colorScheme.onPrimaryContainer
@@ -408,7 +387,7 @@ fun StudioUnifiedFloatingThreeColumnMockup(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.AspectRatio,
+                                        imageVector = HyperIcons.ContainerGlyph,
                                         contentDescription = null,
                                         modifier = Modifier.size(14.dp),
                                         tint = MaterialTheme.colorScheme.primary
@@ -432,7 +411,7 @@ fun StudioUnifiedFloatingThreeColumnMockup(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.OpenWith,
+                                    imageVector = HyperIcons.DragPan,
                                     contentDescription = null,
                                     modifier = Modifier.size(13.dp),
                                     tint = MaterialTheme.colorScheme.onSecondaryContainer
@@ -630,7 +609,7 @@ private fun InspectorColumnHeader(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = if (isRoot) Icons.Rounded.Widgets else Icons.Rounded.Tune,
+                        imageVector = if (isRoot) HyperIcons.WidgetBlocks else HyperIcons.Tune,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                         tint = if (isRoot) {
@@ -703,7 +682,7 @@ private fun CollapsibleElementTreePanel(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Layers,
+                    imageVector = HyperIcons.Layers,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp)
@@ -731,7 +710,7 @@ private fun CollapsibleElementTreePanel(
                     modifier = Modifier.size(32.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Add,
+                        imageVector = HyperIcons.Add,
                         contentDescription = "Add Element",
                         modifier = Modifier.size(18.dp)
                     )
@@ -741,7 +720,7 @@ private fun CollapsibleElementTreePanel(
                     modifier = Modifier.size(32.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.FirstPage,
+                        imageVector = HyperIcons.PanelCollapse,
                         contentDescription = "Hide Element Tree",
                         modifier = Modifier.size(20.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -777,7 +756,7 @@ private fun CollapsibleElementTreePanel(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.KeyboardArrowDown,
+                        imageVector = HyperIcons.ExpandMore,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                         tint = if (isRootSelected) {
@@ -788,7 +767,7 @@ private fun CollapsibleElementTreePanel(
                     )
                     Spacer(Modifier.width(4.dp))
                     Icon(
-                        imageVector = Icons.Rounded.FolderOpen,
+                        imageVector = HyperIcons.FolderOpen,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                         tint = MaterialTheme.colorScheme.primary
@@ -840,12 +819,12 @@ private fun MockTreeElementRow(
     isSelected: Boolean
 ) {
     val icon = when (node) {
-        is LayoutContainer -> Icons.Rounded.FolderOpen
-        is TextNode -> Icons.Rounded.Title
-        is ImageNode -> Icons.Rounded.Image
-        is ProgressNode -> Icons.Rounded.LinearScale
-        is ButtonNode -> Icons.Rounded.SmartButton
-        is ShapeNode -> Icons.Rounded.Category
+        is LayoutContainer -> HyperIcons.FolderOpen
+        is TextNode -> HyperIcons.TextGlyph
+        is ImageNode -> HyperIcons.ImageGlyph
+        is ProgressNode -> HyperIcons.ProgressGlyph
+        is ButtonNode -> HyperIcons.ButtonGlyph
+        is ShapeNode -> HyperIcons.ShapeGlyph
     }
 
     val containerColor = if (isSelected) {
@@ -919,7 +898,7 @@ private fun MockTreeElementRow(
                     }
                 }
                 Icon(
-                    imageVector = if (node.locked) Icons.Rounded.Lock else Icons.Rounded.LockOpen,
+                    imageVector = if (node.locked) HyperIcons.Lock else HyperIcons.LockOpen,
                     contentDescription = null,
                     modifier = Modifier
                         .size(16.dp)
@@ -928,14 +907,14 @@ private fun MockTreeElementRow(
                 )
                 Spacer(Modifier.width(4.dp))
                 Icon(
-                    imageVector = Icons.Rounded.Visibility,
+                    imageVector = HyperIcons.Eye,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
                     tint = contentColor.copy(alpha = 0.55f)
                 )
                 Spacer(Modifier.width(2.dp))
                 Icon(
-                    imageVector = Icons.Rounded.MoreVert,
+                    imageVector = HyperIcons.MoreDots,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
                     tint = contentColor.copy(alpha = 0.55f)

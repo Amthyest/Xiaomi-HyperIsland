@@ -8,8 +8,8 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -27,34 +27,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.Android
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Done
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.NotificationsOff
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SearchOff
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -78,7 +59,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
@@ -94,9 +74,13 @@ import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.data.AppPreferences
 import com.aakash.Xiaomihyperisland.service.floating.FloatingNotificationSetup
 import com.aakash.Xiaomihyperisland.service.floating.FloatingSetupStatus
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.screens.theme.ShapeStyle
 import com.aakash.Xiaomihyperisland.ui.screens.theme.getExpressiveShape
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import com.aakash.Xiaomihyperisland.util.DeviceUtils
 import com.aakash.Xiaomihyperisland.util.NotificationSettingsNavigator
 import com.aakash.Xiaomihyperisland.util.toBitmap
@@ -179,6 +163,8 @@ fun FloatingNotificationSetupContent(
     onConfirmedChange: (packageName: String, confirmed: Boolean) -> Unit
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
 
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedFilter by rememberSaveable { mutableStateOf(FloatingFilterOption.ALL) }
@@ -204,28 +190,30 @@ fun FloatingNotificationSetupContent(
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = hyperColors.background,
         topBar = {
             LargeTopAppBar(
                 title = {
                     Text(
                         text = stringResource(R.string.floating_setup_title),
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = hyperColors.primaryText
                     )
                 },
                 navigationIcon = {
-                    FilledTonalIconButton(
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back),
                         onClick = onBack,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                        )
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back)
-                        )
-                    }
+                        modifier = Modifier.padding(start = 8.dp),
+                        tint = hyperColors.primaryText,
+                        containerColor = hyperColors.surface
+                    )
                 },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = hyperColors.background,
+                    scrolledContainerColor = hyperColors.background
+                ),
                 scrollBehavior = scrollBehavior
             )
         }
@@ -235,16 +223,16 @@ fun FloatingNotificationSetupContent(
                 .fillMaxSize()
                 .padding(padding),
             contentPadding = PaddingValues(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             // --- HERO STATUS & INFO CARD ---
             item {
                 Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
                     Card(
-                        shape = RoundedCornerShape(28.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer
-                        ),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                        border = BorderStroke(0.8.dp, dividerColor),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -256,30 +244,24 @@ fun FloatingNotificationSetupContent(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(14.dp)
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(48.dp)
-                                        .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.primaryContainer),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.NotificationsActive,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(26.dp)
-                                    )
-                                }
+                                HyperIconBadge(
+                                    icon = HyperIcons.Notifications,
+                                    tint = hyperColors.blue,
+                                    size = 48.dp,
+                                    iconSize = 24.dp,
+                                    cornerRadius = 15.dp
+                                )
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = stringResource(R.string.floating_setup_title),
                                         style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        color = hyperColors.primaryText
                                     )
                                     Text(
                                         text = stringResource(R.string.floating_setup_settings_subtitle),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = hyperColors.secondaryText
                                     )
                                 }
                             }
@@ -303,19 +285,19 @@ fun FloatingNotificationSetupContent(
                                         modifier = Modifier
                                             .weight(1f)
                                             .height(8.dp)
-                                            .clip(CircleShape),
-                                        color = if (isAllConfirmed) Color(0xFF34C759) else MaterialTheme.colorScheme.primary,
-                                        trackColor = MaterialTheme.colorScheme.surfaceVariant
+                                            .clip(RoundedCornerShape(4.dp)),
+                                        color = if (isAllConfirmed) hyperColors.success else hyperColors.blue,
+                                        trackColor = hyperColors.inactiveSurface
                                     )
 
                                     Spacer(modifier = Modifier.width(12.dp))
 
                                     Surface(
-                                        shape = RoundedCornerShape(12.dp),
+                                        shape = RoundedCornerShape(10.dp),
                                         color = if (isAllConfirmed) {
-                                            Color(0xFF34C759).copy(alpha = 0.15f)
+                                            hyperColors.success.copy(alpha = 0.14f)
                                         } else {
-                                            MaterialTheme.colorScheme.secondaryContainer
+                                            hyperColors.blue.copy(alpha = 0.14f)
                                         }
                                     ) {
                                         Row(
@@ -325,9 +307,9 @@ fun FloatingNotificationSetupContent(
                                         ) {
                                             if (isAllConfirmed) {
                                                 Icon(
-                                                    imageVector = Icons.Default.CheckCircle,
+                                                    imageVector = HyperIcons.CheckCircle,
                                                     contentDescription = null,
-                                                    tint = Color(0xFF248A3D),
+                                                    tint = hyperColors.success,
                                                     modifier = Modifier.size(14.dp)
                                                 )
                                             }
@@ -339,7 +321,7 @@ fun FloatingNotificationSetupContent(
                                                 },
                                                 style = MaterialTheme.typography.labelMedium,
                                                 fontWeight = FontWeight.SemiBold,
-                                                color = if (isAllConfirmed) Color(0xFF248A3D) else MaterialTheme.colorScheme.onSecondaryContainer
+                                                color = if (isAllConfirmed) hyperColors.success else hyperColors.blue
                                             )
                                         }
                                     }
@@ -349,7 +331,8 @@ fun FloatingNotificationSetupContent(
                             // Collapsible Information & Alternatives
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f),
+                                color = hyperColors.background,
+                                border = BorderStroke(0.8.dp, dividerColor),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(14.dp))
@@ -360,9 +343,9 @@ fun FloatingNotificationSetupContent(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.Info,
+                                        imageVector = HyperIcons.Info,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
+                                        tint = hyperColors.blue,
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(Modifier.width(10.dp))
@@ -370,13 +353,13 @@ fun FloatingNotificationSetupContent(
                                         text = stringResource(R.string.floating_setup_info_toggle),
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.Medium,
-                                        color = MaterialTheme.colorScheme.onSurface,
+                                        color = hyperColors.primaryText,
                                         modifier = Modifier.weight(1f)
                                     )
                                     Icon(
-                                        imageVector = if (isInfoExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                        imageVector = if (isInfoExpanded) HyperIcons.ExpandLess else HyperIcons.ExpandMore,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                        tint = hyperColors.secondaryText
                                     )
                                 }
                             }
@@ -393,18 +376,19 @@ fun FloatingNotificationSetupContent(
                                     Text(
                                         text = stringResource(R.string.floating_setup_intro),
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface
+                                        color = hyperColors.primaryText
                                     )
 
                                     Text(
                                         text = stringResource(R.string.floating_setup_limitation),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = hyperColors.secondaryText
                                     )
 
                                     Surface(
                                         shape = RoundedCornerShape(16.dp),
-                                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+                                        color = hyperColors.purple.copy(alpha = 0.12f),
+                                        border = BorderStroke(0.8.dp, hyperColors.purple.copy(alpha = 0.3f)),
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Row(
@@ -412,32 +396,25 @@ fun FloatingNotificationSetupContent(
                                             verticalAlignment = Alignment.Top,
                                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                                         ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(34.dp)
-                                                    .clip(CircleShape)
-                                                    .background(MaterialTheme.colorScheme.secondaryContainer),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Default.Tune,
-                                                    contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                                    modifier = Modifier.size(18.dp)
-                                                )
-                                            }
+                                            HyperIconBadge(
+                                                icon = HyperIcons.Tune,
+                                                tint = hyperColors.purple,
+                                                size = 34.dp,
+                                                iconSize = 18.dp,
+                                                cornerRadius = 11.dp
+                                            )
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Text(
                                                     text = stringResource(R.string.floating_setup_alternative_title),
                                                     style = MaterialTheme.typography.titleSmall,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                                                    color = hyperColors.primaryText
                                                 )
                                                 Spacer(Modifier.height(4.dp))
                                                 Text(
                                                     text = stringResource(R.string.floating_setup_alternative_desc),
                                                     style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.9f)
+                                                    color = hyperColors.secondaryText
                                                 )
                                             }
                                         }
@@ -455,9 +432,9 @@ fun FloatingNotificationSetupContent(
                     Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                            ),
+                            colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                            border = BorderStroke(0.8.dp, dividerColor),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                             shape = RoundedCornerShape(24.dp)
                         ) {
                             Column(
@@ -467,32 +444,25 @@ fun FloatingNotificationSetupContent(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(64.dp)
-                                        .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.NotificationsOff,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(32.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
+                                HyperIconBadge(
+                                    icon = HyperIcons.NotificationsOff,
+                                    tint = hyperColors.secondaryText,
+                                    size = 64.dp,
+                                    iconSize = 30.dp,
+                                    cornerRadius = 20.dp
+                                )
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Text(
                                     text = stringResource(R.string.floating_setup_no_apps_title),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    color = hyperColors.primaryText
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     text = stringResource(R.string.floating_setup_no_apps),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = hyperColors.secondaryText,
                                     textAlign = TextAlign.Center
                                 )
                             }
@@ -506,20 +476,28 @@ fun FloatingNotificationSetupContent(
                         OutlinedTextField(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
-                            placeholder = { Text(stringResource(R.string.search_hint)) },
+                            placeholder = {
+                                Text(
+                                    text = stringResource(R.string.search_hint),
+                                    color = hyperColors.secondaryText
+                                )
+                            },
                             leadingIcon = {
                                 Icon(
-                                    imageVector = Icons.Default.Search,
+                                    imageVector = HyperIcons.Search,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    tint = hyperColors.secondaryText,
+                                    modifier = Modifier.size(18.dp)
                                 )
                             },
                             trailingIcon = {
                                 if (searchQuery.isNotEmpty()) {
                                     IconButton(onClick = { searchQuery = "" }) {
                                         Icon(
-                                            imageVector = Icons.Default.Clear,
-                                            contentDescription = stringResource(R.string.clear)
+                                            imageVector = HyperIcons.Close,
+                                            contentDescription = stringResource(R.string.clear),
+                                            tint = hyperColors.secondaryText,
+                                            modifier = Modifier.size(18.dp)
                                         )
                                     }
                                 }
@@ -528,10 +506,13 @@ fun FloatingNotificationSetupContent(
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier.fillMaxWidth(),
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                unfocusedBorderColor = Color.Transparent
+                                focusedContainerColor = hyperColors.surface,
+                                unfocusedContainerColor = hyperColors.surface,
+                                focusedBorderColor = hyperColors.blue,
+                                unfocusedBorderColor = dividerColor,
+                                focusedTextColor = hyperColors.primaryText,
+                                unfocusedTextColor = hyperColors.primaryText,
+                                cursorColor = hyperColors.blue
                             )
                         )
                     }
@@ -539,6 +520,15 @@ fun FloatingNotificationSetupContent(
 
                 // --- FILTER CHIPS ROW ---
                 item {
+                    val chipColors = FilterChipDefaults.filterChipColors(
+                        containerColor = hyperColors.surface,
+                        labelColor = hyperColors.secondaryText,
+                        iconColor = hyperColors.secondaryText,
+                        selectedContainerColor = hyperColors.blue.copy(alpha = 0.14f),
+                        selectedLabelColor = hyperColors.blue,
+                        selectedLeadingIconColor = hyperColors.blue
+                    )
+
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -546,45 +536,57 @@ fun FloatingNotificationSetupContent(
                             .padding(horizontal = 16.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        val isAllSelected = selectedFilter == FloatingFilterOption.ALL
                         FilterChip(
-                            selected = selectedFilter == FloatingFilterOption.ALL,
+                            selected = isAllSelected,
                             onClick = { selectedFilter = FloatingFilterOption.ALL },
                             label = { Text(stringResource(R.string.floating_filter_all, totalCount)) },
-                            leadingIcon = if (selectedFilter == FloatingFilterOption.ALL) {
-                                { Icon(Icons.Default.Done, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                            leadingIcon = if (isAllSelected) {
+                                { Icon(HyperIcons.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                             } else null,
                             shape = RoundedCornerShape(12.dp),
-                            colors = FilterChipDefaults.filterChipColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer
+                            colors = chipColors,
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = isAllSelected,
+                                borderColor = dividerColor,
+                                selectedBorderColor = hyperColors.blue.copy(alpha = 0.45f)
                             )
                         )
 
+                        val isReviewSelected = selectedFilter == FloatingFilterOption.NEEDS_REVIEW
                         FilterChip(
-                            selected = selectedFilter == FloatingFilterOption.NEEDS_REVIEW,
+                            selected = isReviewSelected,
                             onClick = { selectedFilter = FloatingFilterOption.NEEDS_REVIEW },
                             label = { Text(stringResource(R.string.floating_filter_needs_review, needsReviewCount)) },
-                            leadingIcon = if (selectedFilter == FloatingFilterOption.NEEDS_REVIEW) {
-                                { Icon(Icons.Default.Done, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                            leadingIcon = if (isReviewSelected) {
+                                { Icon(HyperIcons.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                             } else null,
                             shape = RoundedCornerShape(12.dp),
-                            colors = FilterChipDefaults.filterChipColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer
+                            colors = chipColors,
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = isReviewSelected,
+                                borderColor = dividerColor,
+                                selectedBorderColor = hyperColors.blue.copy(alpha = 0.45f)
                             )
                         )
 
+                        val isConfirmedSelected = selectedFilter == FloatingFilterOption.CONFIRMED
                         FilterChip(
-                            selected = selectedFilter == FloatingFilterOption.CONFIRMED,
+                            selected = isConfirmedSelected,
                             onClick = { selectedFilter = FloatingFilterOption.CONFIRMED },
                             label = { Text(stringResource(R.string.floating_filter_confirmed, confirmedCount)) },
-                            leadingIcon = if (selectedFilter == FloatingFilterOption.CONFIRMED) {
-                                { Icon(Icons.Default.Done, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                            leadingIcon = if (isConfirmedSelected) {
+                                { Icon(HyperIcons.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                             } else null,
                             shape = RoundedCornerShape(12.dp),
-                            colors = FilterChipDefaults.filterChipColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer
+                            colors = chipColors,
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = isConfirmedSelected,
+                                borderColor = dividerColor,
+                                selectedBorderColor = hyperColors.blue.copy(alpha = 0.45f)
                             )
                         )
                     }
@@ -596,9 +598,9 @@ fun FloatingNotificationSetupContent(
                         Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                                ),
+                                colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                                border = BorderStroke(0.8.dp, dividerColor),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                                 shape = RoundedCornerShape(20.dp)
                             ) {
                                 Column(
@@ -608,17 +610,18 @@ fun FloatingNotificationSetupContent(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.Center
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Default.SearchOff,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(36.dp)
+                                    HyperIconBadge(
+                                        icon = HyperIcons.Search,
+                                        tint = hyperColors.blue,
+                                        size = 48.dp,
+                                        iconSize = 22.dp,
+                                        cornerRadius = 15.dp
                                     )
                                     Spacer(modifier = Modifier.height(10.dp))
                                     Text(
                                         text = stringResource(R.string.floating_setup_search_empty),
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = hyperColors.secondaryText,
                                         textAlign = TextAlign.Center
                                     )
                                 }
@@ -653,12 +656,14 @@ private fun FloatingSetupAppCard(
     onOpenSettings: (packageName: String) -> Unit,
     onConfirmedChange: (packageName: String, confirmed: Boolean) -> Unit
 ) {
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = shape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
-        )
+        colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+        border = BorderStroke(0.8.dp, dividerColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier
@@ -684,13 +689,14 @@ private fun FloatingSetupAppCard(
                         text = app.label,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
+                        color = hyperColors.primaryText,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = app.packageName,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = hyperColors.secondaryText,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -700,25 +706,18 @@ private fun FloatingSetupAppCard(
 
                 Spacer(Modifier.width(8.dp))
 
-                FilledTonalIconButton(
+                HyperHeaderActionButton(
+                    icon = HyperIcons.OpenExternal,
+                    contentDescription = stringResource(R.string.open_notification_settings),
                     onClick = { onOpenSettings(app.packageName) },
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                        contentDescription = stringResource(R.string.open_notification_settings),
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
+                    tint = hyperColors.blue,
+                    containerColor = hyperColors.background
+                )
             }
 
             // Bottom Confirmation Switch Row (when device requires manual setup)
             if (requiresManualSetup) {
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
-                )
+                HorizontalDivider(color = dividerColor)
 
                 Row(
                     modifier = Modifier
@@ -731,7 +730,7 @@ private fun FloatingSetupAppCard(
                     Text(
                         text = stringResource(R.string.floating_disabled_confirmation),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = hyperColors.primaryText,
                         modifier = Modifier.weight(1f)
                     )
                     Spacer(Modifier.width(8.dp))
@@ -747,9 +746,10 @@ private fun FloatingSetupAppCard(
 
 @Composable
 private fun StatusBadge(status: FloatingSetupStatus) {
+    val hyperColors = HyperUiTheme.colors
     val icon = when (status) {
-        FloatingSetupStatus.USER_CONFIRMED, FloatingSetupStatus.NOT_REQUIRED -> Icons.Default.CheckCircle
-        FloatingSetupStatus.NEEDS_REVIEW -> Icons.Default.Warning
+        FloatingSetupStatus.USER_CONFIRMED, FloatingSetupStatus.NOT_REQUIRED -> HyperIcons.CheckCircle
+        FloatingSetupStatus.NEEDS_REVIEW -> HyperIcons.Warning
     }
     val labelRes = when (status) {
         FloatingSetupStatus.USER_CONFIRMED -> R.string.floating_status_user_confirmed
@@ -757,14 +757,14 @@ private fun StatusBadge(status: FloatingSetupStatus) {
         FloatingSetupStatus.NOT_REQUIRED -> R.string.floating_status_not_required
     }
     val containerColor = when (status) {
-        FloatingSetupStatus.USER_CONFIRMED -> Color(0xFF34C759).copy(alpha = 0.15f)
-        FloatingSetupStatus.NEEDS_REVIEW -> MaterialTheme.colorScheme.tertiaryContainer
-        FloatingSetupStatus.NOT_REQUIRED -> MaterialTheme.colorScheme.surfaceContainerHighest
+        FloatingSetupStatus.USER_CONFIRMED -> hyperColors.success.copy(alpha = 0.14f)
+        FloatingSetupStatus.NEEDS_REVIEW -> hyperColors.batteryWarning.copy(alpha = 0.18f)
+        FloatingSetupStatus.NOT_REQUIRED -> hyperColors.inactiveSurface
     }
     val contentColor = when (status) {
-        FloatingSetupStatus.USER_CONFIRMED -> Color(0xFF248A3D)
-        FloatingSetupStatus.NEEDS_REVIEW -> MaterialTheme.colorScheme.onTertiaryContainer
-        FloatingSetupStatus.NOT_REQUIRED -> MaterialTheme.colorScheme.onSurfaceVariant
+        FloatingSetupStatus.USER_CONFIRMED -> hyperColors.success
+        FloatingSetupStatus.NEEDS_REVIEW -> hyperColors.batteryWarning
+        FloatingSetupStatus.NOT_REQUIRED -> hyperColors.secondaryText
     }
 
     Surface(
@@ -799,6 +799,7 @@ private fun AppIconImage(
     previewBitmap: ImageBitmap? = null
 ) {
     val context = LocalContext.current
+    val hyperColors = HyperUiTheme.colors
     val iconBitmap by produceState<ImageBitmap?>(initialValue = previewBitmap, packageName) {
         if (previewBitmap != null) {
             value = previewBitmap
@@ -822,19 +823,14 @@ private fun AppIconImage(
             modifier = modifier.clip(RoundedCornerShape(12.dp))
         )
     } else {
-        Box(
+        HyperIconBadge(
+            icon = HyperIcons.AndroidBot,
+            tint = hyperColors.blue,
+            size = 46.dp,
+            iconSize = 22.dp,
+            cornerRadius = 12.dp,
             modifier = modifier
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.Android,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(26.dp)
-            )
-        }
+        )
     }
 }
 
@@ -884,4 +880,3 @@ fun FloatingNotificationSetupScreenEmptyPreview() {
         )
     }
 }
-

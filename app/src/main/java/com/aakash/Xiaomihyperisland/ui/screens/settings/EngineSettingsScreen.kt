@@ -1,7 +1,10 @@
 package com.aakash.Xiaomihyperisland.ui.screens.settings
 
 import android.content.Intent
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,22 +13,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -37,7 +41,12 @@ import com.aakash.Xiaomihyperisland.data.theme.ThemeRepository
 import com.aakash.Xiaomihyperisland.service.NotificationReaderService
 import com.aakash.Xiaomihyperisland.ui.components.EngineOptionCard
 import com.aakash.Xiaomihyperisland.ui.components.EnginePreview
+import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.screens.onboarding.ListOptionCard
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -47,6 +56,8 @@ fun EngineSettingsScreen(onBack: () -> Unit) {
     val prefs = remember { AppPreferences(context) }
     val repo = remember { ThemeRepository(context) }
     val scope = rememberCoroutineScope()
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
 
     // 1. Observe both the Global Preference and the Active Theme
     val defaultEnginePref by prefs.useNativeLiveUpdates.collectAsState(initial = false)
@@ -85,14 +96,30 @@ fun EngineSettingsScreen(onBack: () -> Unit) {
     }
 
     Scaffold(
+        containerColor = hyperColors.background,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.engine), fontWeight = FontWeight.Bold) },
+                title = {
+                    Text(
+                        text = stringResource(R.string.engine),
+                        fontWeight = FontWeight.Bold,
+                        color = hyperColors.primaryText
+                    )
+                },
                 navigationIcon = {
-                    FilledTonalIconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                }
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back),
+                        onClick = onBack,
+                        modifier = Modifier.padding(start = 8.dp),
+                        tint = hyperColors.primaryText,
+                        containerColor = hyperColors.surface
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = hyperColors.background,
+                    scrolledContainerColor = hyperColors.background
+                )
             )
         }
     ) { paddingValues ->
@@ -103,25 +130,17 @@ fun EngineSettingsScreen(onBack: () -> Unit) {
                 .padding(horizontal = 16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
+            ExpressiveSectionTitle(
                 text = stringResource(R.string.preview),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                accentColor = hyperColors.purple
             )
-            Spacer(modifier = Modifier.height(16.dp))
 
             EnginePreview(isNative = isNative)
 
-            Spacer(modifier = Modifier.height(32.dp))
-
-            Text(
+            ExpressiveSectionTitle(
                 text = stringResource(R.string.engine_section_design),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                accentColor = hyperColors.blue
             )
-            Spacer(modifier = Modifier.height(16.dp))
 
             EngineOptionCard(
                 title = stringResource(R.string.engine_xiaomi_title),
@@ -140,49 +159,60 @@ fun EngineSettingsScreen(onBack: () -> Unit) {
             )
 
             if (!isNative) {
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
                 val isShizukuInstalled = remember { com.aakash.Xiaomihyperisland.util.ShizukuManager.isShizukuInstalled(context) }
-                val isShizukuRunning by com.aakash.Xiaomihyperisland.util.ShizukuManager.isShizukuRunning.collectAsState()
                 val isPermissionGranted by com.aakash.Xiaomihyperisland.util.ShizukuManager.isPermissionGranted.collectAsState()
                 val isWorkaroundEnabled by prefs.isShizukuWorkaroundEnabled.collectAsState(initial = false)
 
-                androidx.compose.foundation.layout.Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                    border = BorderStroke(0.8.dp, dividerColor),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = stringResource(R.string.shizuku_workaround_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    androidx.compose.material3.Switch(
-                        checked = isWorkaroundEnabled,
-                        onCheckedChange = { scope.launch { prefs.setShizukuWorkaroundEnabled(it) } },
-                        enabled = isShizukuInstalled
-                    )
+                    Column(modifier = Modifier.padding(18.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = stringResource(R.string.shizuku_workaround_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = hyperColors.primaryText,
+                                modifier = Modifier.weight(1f).padding(end = 12.dp)
+                            )
+                            Switch(
+                                checked = isWorkaroundEnabled,
+                                onCheckedChange = { scope.launch { prefs.setShizukuWorkaroundEnabled(it) } },
+                                enabled = isShizukuInstalled
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = stringResource(R.string.shizuku_workaround_desc),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = hyperColors.secondaryText
+                        )
+                    }
                 }
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = stringResource(R.string.shizuku_workaround_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
                 Spacer(modifier = Modifier.height(16.dp))
 
                 if (isShizukuInstalled && isWorkaroundEnabled) {
                     ListOptionCard(
                         title = stringResource(if (isPermissionGranted) R.string.perm_granted else R.string.shizuku_status_running),
                         subtitle = stringResource(if (isPermissionGranted) R.string.shizuku_status_running else R.string.shizuku_permission_denied),
-                        icon = if (isPermissionGranted) Icons.Default.Security else Icons.Default.Warning,
-                        shape = RoundedCornerShape(16.dp),
+                        icon = if (isPermissionGranted) HyperIcons.ShieldCheck else HyperIcons.Warning,
+                        iconTint = if (isPermissionGranted) hyperColors.success else hyperColors.orange,
+                        shape = RoundedCornerShape(18.dp),
                         onClick = {},
                         trailingContent = {}
                     )
                     Spacer(modifier = Modifier.height(16.dp))
-                    androidx.compose.material3.Button(
+                    Button(
                         onClick = {
                             if (!isPermissionGranted) {
                                 com.aakash.Xiaomihyperisland.util.ShizukuManager.requestPermission(context, 1)
@@ -190,9 +220,10 @@ fun EngineSettingsScreen(onBack: () -> Unit) {
                         },
                         enabled = !isPermissionGranted,
                         modifier = Modifier.fillMaxWidth().height(56.dp),
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = hyperColors.brand,
+                            contentColor = HyperColors.HyperWhite
                         )
                     ) {
                         Text(
@@ -203,14 +234,16 @@ fun EngineSettingsScreen(onBack: () -> Unit) {
                 }
 
                 if (!isShizukuInstalled) {
-                    Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = stringResource(R.string.shizuku_not_installed),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error
+                        color = hyperColors.alert,
+                        modifier = Modifier.padding(horizontal = 4.dp)
                     )
                 }
             }
+
+            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 }

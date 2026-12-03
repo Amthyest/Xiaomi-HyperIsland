@@ -16,12 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.CallEnd
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.LocalTaxi
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -35,6 +29,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -49,10 +44,13 @@ import com.aakash.Xiaomihyperisland.models.translator.TemplateCardLayout.Hint
 import com.aakash.Xiaomihyperisland.models.translator.TemplateCardLayout.Progress
 import com.aakash.Xiaomihyperisland.models.translator.TemplateCardLayout.Style
 import com.aakash.Xiaomihyperisland.ui.screens.translators.getTranslatorOutlinedIcon
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 
-private val CardColor = Color(0xFF232323)
-private val TrackColor = Color(0xFF3A3A3A)
-private val SecondaryText = Color(0xFF9E9E9E)
+private val CardColor = HyperColors.IslandCard
+private val TrackColor = HyperColors.IslandTrack
+private val SecondaryText = HyperColors.IslandSecondaryContent
 
 /**
  * A template as HyperOS draws it: the focus notification card that floats from the island and
@@ -76,7 +74,7 @@ fun TemplateFocusCard(
     val glyph = getTranslatorOutlinedIcon(iconName)
 
     val background = if (layout.tintedBackground) {
-        Brush.horizontalGradient(listOf(Color(0xFF2A100C), accent.copy(alpha = 0.9f)))
+        Brush.horizontalGradient(listOf(lerp(HyperColors.IslandSurface, accent, 0.25f), accent.copy(alpha = 0.9f)))
     } else {
         Brush.linearGradient(listOf(CardColor, CardColor))
     }
@@ -96,21 +94,21 @@ fun TemplateFocusCard(
                         CardText(title, accent, 17.sp, FontWeight.SemiBold, Modifier.weight(1f, fill = false))
                         if (titleExtra != null) {
                             Spacer(Modifier.width(8.dp))
-                            CardText(titleExtra, Color.White, 17.sp, FontWeight.SemiBold)
+                            CardText(titleExtra, HyperColors.IslandPrimaryContent, 17.sp, FontWeight.SemiBold)
                         }
                     }
                 }
                 Spacer(Modifier.width(12.dp))
-                Icon(glyph, null, tint = Color.White, modifier = Modifier.size(34.dp))
+                Icon(glyph, null, tint = HyperColors.IslandPrimaryContent, modifier = Modifier.size(34.dp))
             }
 
             Style.BASE_TYPE_2 -> Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        CardText(title, Color.White, 17.sp, FontWeight.SemiBold, Modifier.weight(1f, fill = false))
+                        CardText(title, HyperColors.IslandPrimaryContent, 17.sp, FontWeight.SemiBold, Modifier.weight(1f, fill = false))
                         if (titleExtra != null) {
                             Spacer(Modifier.width(8.dp))
-                            CardText(titleExtra, Color.White, 17.sp, FontWeight.SemiBold)
+                            CardText(titleExtra, HyperColors.IslandPrimaryContent, 17.sp, FontWeight.SemiBold)
                         }
                     }
                     CardText(subtitle, SecondaryText, 13.sp)
@@ -125,7 +123,7 @@ fun TemplateFocusCard(
                 Thumbnail(glyph)
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    CardText(title, Color.White, 16.sp, FontWeight.SemiBold)
+                    CardText(title, HyperColors.IslandPrimaryContent, 16.sp, FontWeight.SemiBold)
                     CardText(subtitle, SecondaryText, 13.sp)
                 }
                 if (layout.hint == Hint.NONE) {
@@ -137,17 +135,17 @@ fun TemplateFocusCard(
             Style.CALL -> Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(shape = CircleShape, color = TrackColor, modifier = Modifier.size(44.dp)) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Filled.Person, null, tint = Color.White, modifier = Modifier.size(26.dp))
+                        Icon(HyperIcons.PersonAvatar, null, tint = HyperColors.IslandPrimaryContent, modifier = Modifier.size(26.dp))
                     }
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    CardText(title, Color.White, 16.sp, FontWeight.SemiBold)
+                    CardText(title, HyperColors.IslandPrimaryContent, 16.sp, FontWeight.SemiBold)
                     CardText(subtitle, SecondaryText, 13.sp)
                 }
-                RoundButton(Icons.Filled.CallEnd, Color(0xFFFF3B30))
+                RoundButton(HyperIcons.CallEnd, HyperColors.HyperRed)
                 Spacer(Modifier.width(10.dp))
-                RoundButton(Icons.Filled.Call, Color(0xFF34C759))
+                RoundButton(HyperIcons.CallPhone, HyperColors.HyperGreen)
             }
         }
 
@@ -168,12 +166,12 @@ fun TemplateFocusCard(
             Hint.BUTTON -> {
                 HintDivider(layout.tintedBackground)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    CardText(extra ?: title, Color(0xFFBDBDBD), 16.sp, modifier = Modifier.weight(1f))
+                    CardText(extra ?: title, HyperColors.IslandSecondaryContent, 16.sp, modifier = Modifier.weight(1f))
                     layout.hintButtonRes?.let { res ->
                         Surface(shape = RoundedCornerShape(50), color = TrackColor) {
                             Text(
                                 text = stringResource(res),
-                                color = Color.White,
+                                color = HyperColors.IslandPrimaryContent,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium,
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
@@ -185,8 +183,8 @@ fun TemplateFocusCard(
             Hint.TIMER -> {
                 HintDivider(layout.tintedBackground)
                 val (label, value) = splitHint(extra ?: subtitle)
-                if (label.isNotEmpty()) CardText(label, Color.White.copy(alpha = 0.7f), 11.sp)
-                CardText(value, Color.White, 16.sp, FontWeight.Bold)
+                if (label.isNotEmpty()) CardText(label, HyperColors.IslandPrimaryContent.copy(alpha = 0.7f), 11.sp)
+                CardText(value, HyperColors.IslandPrimaryContent, 16.sp, FontWeight.Bold)
             }
         }
     }
@@ -221,7 +219,7 @@ private fun CardText(
 private fun AppPicture(glyph: ImageVector, accent: Color) {
     Surface(shape = RoundedCornerShape(9.dp), color = accent, modifier = Modifier.size(30.dp)) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(glyph, null, tint = Color.White, modifier = Modifier.size(18.dp))
+            Icon(glyph, null, tint = HyperColors.IslandPrimaryContent, modifier = Modifier.size(18.dp))
         }
     }
 }
@@ -230,7 +228,7 @@ private fun AppPicture(glyph: ImageVector, accent: Color) {
 private fun Thumbnail(glyph: ImageVector) {
     Surface(shape = RoundedCornerShape(10.dp), color = TrackColor, modifier = Modifier.size(44.dp)) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(glyph, null, tint = Color.White, modifier = Modifier.size(24.dp))
+            Icon(glyph, null, tint = HyperColors.IslandPrimaryContent, modifier = Modifier.size(24.dp))
         }
     }
 }
@@ -239,7 +237,7 @@ private fun Thumbnail(glyph: ImageVector) {
 private fun RoundButton(icon: ImageVector, color: Color) {
     Surface(shape = CircleShape, color = color, modifier = Modifier.size(44.dp)) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
+            Icon(icon, null, tint = HyperColors.IslandPrimaryContent, modifier = Modifier.size(22.dp))
         }
     }
 }
@@ -247,7 +245,7 @@ private fun RoundButton(icon: ImageVector, color: Color) {
 @Composable
 private fun HintDivider(onTint: Boolean) {
     HorizontalDivider(
-        color = if (onTint) Color.White.copy(alpha = 0.2f) else TrackColor,
+        color = if (onTint) HyperColors.IslandPrimaryContent.copy(alpha = 0.2f) else TrackColor,
         modifier = Modifier.padding(vertical = 10.dp)
     )
 }
@@ -297,7 +295,7 @@ private fun VehicleBar(progressPercent: Int, accent: Color) {
                 cap = StrokeCap.Round
             )
             drawLine(
-                color = Color(0xFF6E6E6E),
+                color = HyperColors.IslandBorder,
                 start = Offset(split + 8.dp.toPx(), y),
                 end = Offset(size.width - flagSize.toPx(), y),
                 strokeWidth = 2.dp.toPx(),
@@ -305,17 +303,17 @@ private fun VehicleBar(progressPercent: Int, accent: Color) {
             )
         }
         Icon(
-            Icons.Filled.LocalTaxi,
+            HyperIcons.Car,
             null,
-            tint = Color(0xFFFFC928),
+            tint = HyperColors.HyperYellow,
             modifier = Modifier
                 .size(vehicleSize)
                 .offset(x = (maxWidth - vehicleSize) * fraction)
         )
         Icon(
-            Icons.Filled.Flag,
+            HyperIcons.Flag,
             null,
-            tint = Color(0xFF9E9E9E),
+            tint = HyperColors.IslandSecondaryContent,
             modifier = Modifier
                 .size(flagSize)
                 .align(Alignment.TopEnd)
@@ -327,18 +325,20 @@ private fun VehicleBar(progressPercent: Int, accent: Color) {
 @Preview(name = "Template focus cards", showBackground = true, backgroundColor = 0xFF000000, widthDp = 380)
 @Composable
 private fun TemplateFocusCardPreview() {
-    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        IslandTemplateCatalog.gallery.forEach { template ->
-            val card = template.card ?: return@forEach
-            TemplateFocusCard(
-                layout = card,
-                iconName = template.iconName,
-                title = template.id,
-                subtitle = "Content line",
-                highlight = "Hint 12:00",
-                accent = Color(card.accentArgb),
-                progressPercent = 45
-            )
+    HyperUiTheme(darkTheme = true) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            IslandTemplateCatalog.gallery.forEach { template ->
+                val card = template.card ?: return@forEach
+                TemplateFocusCard(
+                    layout = card,
+                    iconName = template.iconName,
+                    title = template.id,
+                    subtitle = "Content line",
+                    highlight = "Hint 12:00",
+                    accent = Color(card.accentArgb),
+                    progressPercent = 45
+                )
+            }
         }
     }
 }

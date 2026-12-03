@@ -29,8 +29,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -67,6 +65,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import androidx.core.graphics.toColorInt
 
 fun safeParseColorFallback(hex: String?, fallback: Color): Color {
@@ -295,7 +294,7 @@ class InlineReplyService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
                                     modifier = Modifier.fillMaxSize()
                                 ) {
                                     Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.Send,
+                                        imageVector = HyperIcons.Send,
                                         contentDescription = "Send",
                                         tint = if (message.isNotBlank()) sendParsedColor else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
                                     )

@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,8 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -31,6 +31,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
 import androidx.graphics.shapes.RoundedPolygon
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 
 // --- SHAPES ---
 
@@ -57,32 +61,40 @@ fun safeParseColor(
         val role = com.aakash.Xiaomihyperisland.models.colorscheme.ColorSchemeRole.fromKey(roleKey)
         val resolvedHex = if (role != null) scheme?.getHex(role) else scheme?.roles?.get(roleKey)
         if (!resolvedHex.isNullOrBlank()) {
-            return try { Color(resolvedHex.toColorInt()) } catch (_: Exception) { Color.White }
+            return try { Color(resolvedHex.toColorInt()) } catch (_: Exception) { HyperColors.IslandPrimaryContent }
         }
     }
-    return try { Color(trimmed.toColorInt()) } catch (_: Exception) { Color.White }
+    return try { Color(trimmed.toColorInt()) } catch (_: Exception) { HyperColors.IslandPrimaryContent }
 }
 
 // --- COMPONENTS ---
 
 @Composable
 fun MenuItem(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
+    val colors = HyperUiTheme.colors
     Card(
         onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)),
         modifier = Modifier.fillMaxWidth().height(88.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(icon, null, modifier = Modifier.size(28.dp), tint = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.width(24.dp))
+            HyperIconBadge(
+                icon = icon,
+                tint = MaterialTheme.colorScheme.primary,
+                size = 44.dp,
+                iconSize = 22.dp
+            )
+            Spacer(Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Icon(Icons.AutoMirrored.Rounded.ArrowForwardIos, null, modifier = Modifier.size(16.dp))
+            Icon(HyperIcons.ChevronRight, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

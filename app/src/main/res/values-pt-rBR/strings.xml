@@ -53,7 +53,7 @@
     <string name="source_code_subtitle">Repositório GitHub</string>
     <string name="licenses">Licenças de Código Aberto</string>
     <string name="licenses_subtitle">Software de terceiros</string>
-    <string name="footer_made_with_love">Feito com ❤️ na Espanha</string>
+    <string name="footer_made_with_love">Feito com ❤️</string>
     <string name="req_permissions">Permissões Necessárias</string>
     <string name="notif_access">Acesso às Notificações</string>
     <string name="notif_access_desc">Necessário para ler eventos de apps</string>

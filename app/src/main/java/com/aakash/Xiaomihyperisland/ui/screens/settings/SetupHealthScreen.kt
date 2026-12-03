@@ -10,6 +10,7 @@ import android.provider.Settings
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,29 +30,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.BatteryAlert
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material.icons.filled.Smartphone
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumFlexibleTopAppBar
@@ -68,7 +53,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -85,9 +69,13 @@ import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.aakash.Xiaomihyperisland.R
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.screens.theme.ShapeStyle
 import com.aakash.Xiaomihyperisland.ui.screens.theme.getExpressiveShape
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import com.aakash.Xiaomihyperisland.util.DeviceUtils
 import com.aakash.Xiaomihyperisland.util.XiaomiNotificationHelper
 import com.aakash.Xiaomihyperisland.util.isNotificationServiceEnabled
@@ -172,26 +160,25 @@ fun SetupHealthScreen(
         if (isXiaomi && isSupported) isFeaturedGranted else null
     ).count { it }
 
+    val hyperColors = HyperUiTheme.colors
+
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = hyperColors.background,
         topBar = {
             MediumFlexibleTopAppBar(
                 title = { Text(stringResource(R.string.system_setup), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    FilledTonalIconButton(
-                        onClick = onBack,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                        )
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                    }
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back),
+                        onClick = onBack
+                    )
                 },
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
+                    containerColor = hyperColors.background,
+                    scrolledContainerColor = hyperColors.surface
                 )
             )
         }
@@ -199,6 +186,7 @@ fun SetupHealthScreen(
         Column(
             modifier = Modifier
                 .padding(padding)
+                .navigationBarsPadding()
                 .fillMaxSize()
                 .verticalScroll(scrollState)
                 .padding(horizontal = 16.dp)
@@ -220,14 +208,14 @@ fun SetupHealthScreen(
                     title = android.os.Build.MANUFACTURER.uppercase(),
                     subtitle = deviceCommercialName,
                     isSuccess = isXiaomi,
-                    icon = Icons.Default.Smartphone,
+                    icon = HyperIcons.Smartphone,
                     shape = getExpressiveShape(2, 0, ShapeStyle.Large)
                 )
                 StatusOptionCard(
                     title = stringResource(R.string.system_version),
                     subtitle = osVersionString,
                     isSuccess = isCompatibleOS,
-                    icon = if (isCompatibleOS) Icons.Default.CheckCircle else Icons.Default.Warning,
+                    icon = if (isCompatibleOS) HyperIcons.CheckCircle else HyperIcons.Warning,
                     shape = getExpressiveShape(2, 1, ShapeStyle.Large)
                 )
             }
@@ -242,7 +230,7 @@ fun SetupHealthScreen(
                 HealthOptionCard(
                     title = stringResource(R.string.notif_access),
                     subtitle = stringResource(R.string.notif_access_desc),
-                    icon = Icons.Default.NotificationsActive,
+                    icon = HyperIcons.Notifications,
                     isGranted = isListenerGranted,
                     shape = getExpressiveShape(permissionCount, 0, ShapeStyle.Large),
                     onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
@@ -252,7 +240,7 @@ fun SetupHealthScreen(
                 HealthOptionCard(
                     title = stringResource(R.string.show_island),
                     subtitle = stringResource(R.string.perm_post_desc),
-                    icon = Icons.Default.Visibility,
+                    icon = HyperIcons.Eye,
                     isGranted = isPostGranted,
                     shape = getExpressiveShape(permissionCount, 1, ShapeStyle.Large),
                     onClick = {
@@ -269,7 +257,7 @@ fun SetupHealthScreen(
                 HealthOptionCard(
                     title = stringResource(R.string.perm_display_title),
                     subtitle = stringResource(R.string.perm_display_onboard_desc),
-                    icon = Icons.Default.Layers,
+                    icon = HyperIcons.Layers,
                     isGranted = isOverlayGranted,
                     shape = getExpressiveShape(permissionCount, 2, ShapeStyle.Large),
                     onClick = {
@@ -288,7 +276,7 @@ fun SetupHealthScreen(
                     HealthOptionCard(
                         title = stringResource(R.string.restricted_permissions_title),
                         subtitle = stringResource(R.string.restricted_permissions_desc),
-                        icon = Icons.Default.Lock,
+                        icon = HyperIcons.Lock,
                         isGranted = isRestrictedAllowed,
                         shape = getExpressiveShape(permissionCount, restrictedIndex, ShapeStyle.Large),
                         onClick = {
@@ -308,7 +296,7 @@ fun SetupHealthScreen(
                     HealthOptionCard(
                         title = stringResource(R.string.xiaomi_featured_notifications),
                         subtitle = stringResource(R.string.featured_notifications_open_settings),
-                        icon = Icons.Default.Smartphone,
+                        icon = HyperIcons.Smartphone,
                         isGranted = isFeaturedGranted,
                         shape = getExpressiveShape(permissionCount, featuredIndex, ShapeStyle.Large),
                         onClick = {
@@ -330,7 +318,7 @@ fun SetupHealthScreen(
                 HealthOptionCard(
                     title = stringResource(R.string.xiaomi_autostart),
                     subtitle = null,
-                    icon = Icons.Default.RestartAlt,
+                    icon = HyperIcons.Restart,
                     isGranted = false,
                     forceAction = true,
                     actionLabel = stringResource(R.string.setup_action_check),
@@ -343,7 +331,7 @@ fun SetupHealthScreen(
                 HealthOptionCard(
                     title = stringResource(R.string.battery_unrestricted),
                     subtitle = stringResource(R.string.battery_desc),
-                    icon = Icons.Default.BatteryAlert,
+                    icon = HyperIcons.BatteryAlert,
                     isGranted = isBatteryOptimized,
                     actionLabel = stringResource(R.string.setup_action_grant),
                     shape = getExpressiveShape(2, 1, ShapeStyle.Large),
@@ -356,42 +344,37 @@ fun SetupHealthScreen(
                 Spacer(Modifier.height(24.dp))
                 Card(
                     colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.92f)
+                        containerColor = hyperColors.alertContainer
                     ),
                     shape = RoundedCornerShape(24.dp),
+                    border = BorderStroke(0.8.dp, hyperColors.alert.copy(alpha = 0.35f)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
                         modifier = Modifier.padding(20.dp),
                         verticalAlignment = Alignment.Top
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.error.copy(alpha = 0.15f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Warning,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
+                        HyperIconBadge(
+                            icon = HyperIcons.Warning,
+                            tint = hyperColors.alert,
+                            size = 44.dp,
+                            iconSize = 22.dp,
+                            cornerRadius = 14.dp
+                        )
                         Spacer(Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.warning_cn_rom_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onErrorContainer
+                                color = hyperColors.onAlertContainer
                             )
                             Spacer(Modifier.height(4.dp))
                             Text(
                                 text = stringResource(R.string.warning_cn_rom_desc),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.9f)
+                                color = hyperColors.onAlertContainer.copy(alpha = 0.9f)
                             )
                         }
                     }
@@ -402,7 +385,11 @@ fun SetupHealthScreen(
             Spacer(modifier = Modifier.height(16.dp))
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f),
+                color = hyperColors.surface,
+                border = BorderStroke(
+                    width = 0.8.dp,
+                    color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
+                ),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -410,16 +397,16 @@ fun SetupHealthScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Lock,
+                        imageVector = HyperIcons.Lock,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = hyperColors.secondaryText,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(Modifier.width(12.dp))
                     Text(
                         text = stringResource(R.string.recents_note),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = hyperColors.secondaryText
                     )
                 }
             }
@@ -429,7 +416,12 @@ fun SetupHealthScreen(
             Card(
                 onClick = onNavigateToBugReport,
                 shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                border = BorderStroke(
+                    width = 0.8.dp,
+                    color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = 72.dp)
@@ -440,38 +432,31 @@ fun SetupHealthScreen(
                         .padding(horizontal = 20.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.BugReport,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
+                    HyperIconBadge(
+                        icon = HyperIcons.Bug,
+                        tint = hyperColors.orange,
+                        size = 42.dp,
+                        iconSize = 20.dp
+                    )
                     Spacer(modifier = Modifier.width(16.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(R.string.bug_report_need_help),
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = hyperColors.primaryText
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = stringResource(R.string.bug_report_entry_subtitle),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = hyperColors.secondaryText
                         )
                     }
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        imageVector = HyperIcons.ChevronRight,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                        tint = hyperColors.secondaryText,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -484,24 +469,27 @@ fun SetupHealthScreen(
     if (showAutostartDialog) {
         AlertDialog(
             onDismissRequest = { showAutostartDialog = false },
+            containerColor = hyperColors.surface,
             icon = {
-                Icon(
-                    imageVector = Icons.Outlined.Info,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
+                HyperIconBadge(
+                    icon = HyperIcons.Info,
+                    tint = hyperColors.blue,
+                    size = 42.dp,
+                    iconSize = 20.dp
                 )
             },
             title = {
                 Text(
                     text = stringResource(R.string.xiaomi_autostart),
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = hyperColors.primaryText
                 )
             },
             text = {
                 Text(
                     text = stringResource(R.string.autostart_manual_check),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = hyperColors.secondaryText
                 )
             },
             confirmButton = {
@@ -521,12 +509,14 @@ fun SystemHealthHeroBanner(
     totalCount: Int,
     modifier: Modifier = Modifier
 ) {
+    val hyperColors = HyperUiTheme.colors
     val isAllPassed = grantedCount >= totalCount && totalCount > 0
+    val accentColor = if (isAllPassed) hyperColors.success else hyperColors.batteryWarning
     val containerColor by animateColorAsState(
         targetValue = if (isAllPassed) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+            hyperColors.successContainer.copy(alpha = if (hyperColors.isDark) 0.45f else 0.7f)
         } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh
+            hyperColors.surface
         },
         label = "heroContainerColor"
     )
@@ -534,6 +524,12 @@ fun SystemHealthHeroBanner(
     Card(
         colors = CardDefaults.cardColors(containerColor = containerColor),
         shape = RoundedCornerShape(28.dp),
+        border = BorderStroke(
+            width = 0.8.dp,
+            color = if (isAllPassed) hyperColors.success.copy(alpha = 0.35f)
+            else hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
@@ -541,23 +537,13 @@ fun SystemHealthHeroBanner(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .background(
-                            color = if (isAllPassed) Color(0xFF34C759).copy(alpha = 0.15f)
-                            else MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-                            shape = CircleShape
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = if (isAllPassed) Icons.Default.CheckCircle else Icons.Default.Warning,
-                        contentDescription = null,
-                        tint = if (isAllPassed) Color(0xFF34C759) else MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(26.dp)
-                    )
-                }
+                HyperIconBadge(
+                    icon = if (isAllPassed) HyperIcons.CheckCircle else HyperIcons.Warning,
+                    tint = accentColor,
+                    size = 48.dp,
+                    iconSize = 24.dp,
+                    cornerRadius = 15.dp
+                )
 
                 Spacer(modifier = Modifier.width(16.dp))
 
@@ -569,7 +555,7 @@ fun SystemHealthHeroBanner(
                         ),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = hyperColors.primaryText
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
@@ -578,7 +564,7 @@ fun SystemHealthHeroBanner(
                             else R.string.setup_status_action_desc
                         ),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = hyperColors.secondaryText
                     )
                 }
             }
@@ -603,23 +589,21 @@ fun SystemHealthHeroBanner(
                         .weight(1f)
                         .height(8.dp)
                         .clip(CircleShape),
-                    color = if (isAllPassed) Color(0xFF34C759) else MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    color = accentColor,
+                    trackColor = hyperColors.inactiveSurface
                 )
 
                 Spacer(modifier = Modifier.width(12.dp))
 
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = if (isAllPassed) Color(0xFF34C759).copy(alpha = 0.12f)
-                    else MaterialTheme.colorScheme.secondaryContainer
+                    color = if (isAllPassed) hyperColors.successContainer else hyperColors.batteryWarningContainer
                 ) {
                     Text(
                         text = stringResource(R.string.setup_status_progress, grantedCount, totalCount),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (isAllPassed) Color(0xFF34C759)
-                        else MaterialTheme.colorScheme.onSecondaryContainer,
+                        color = if (isAllPassed) hyperColors.onSuccessContainer else hyperColors.onBatteryWarningContainer,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
@@ -635,7 +619,7 @@ fun HealthSectionTitle(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
+        color = HyperUiTheme.colors.blue,
         fontWeight = FontWeight.Bold,
         modifier = Modifier
             .fillMaxWidth()
@@ -653,11 +637,17 @@ fun StatusOptionCard(
     shape: Shape,
     modifier: Modifier = Modifier
 ) {
-    val stateColor = if (isSuccess) Color(0xFF34C759) else MaterialTheme.colorScheme.error
+    val hyperColors = HyperUiTheme.colors
+    val stateColor = if (isSuccess) hyperColors.success else hyperColors.alert
 
     Card(
         shape = shape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+        border = BorderStroke(
+            width = 0.8.dp,
+            color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 72.dp)
@@ -668,19 +658,12 @@ fun StatusOptionCard(
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(stateColor.copy(alpha = 0.12f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = stateColor,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
+            HyperIconBadge(
+                icon = icon,
+                tint = stateColor,
+                size = 42.dp,
+                iconSize = 20.dp
+            )
 
             Spacer(modifier = Modifier.width(16.dp))
 
@@ -689,26 +672,26 @@ fun StatusOptionCard(
                     text = title,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = hyperColors.primaryText
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = hyperColors.secondaryText
                 )
             }
 
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = stateColor.copy(alpha = 0.12f)
+                color = stateColor.copy(alpha = 0.14f)
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = if (isSuccess) Icons.Default.Check else Icons.Default.Warning,
+                        imageVector = if (isSuccess) HyperIcons.Check else HyperIcons.Warning,
                         contentDescription = null,
                         tint = stateColor,
                         modifier = Modifier.size(14.dp)
@@ -740,18 +723,25 @@ fun HealthOptionCard(
     modifier: Modifier = Modifier,
     onInfoClick: (() -> Unit)? = null
 ) {
+    val hyperColors = HyperUiTheme.colors
     val isActionable = !isGranted || forceAction
+    val badgeTint = if (isGranted && !forceAction) hyperColors.success else hyperColors.blue
 
     Card(
         onClick = onClick,
         enabled = isActionable,
         shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            disabledContentColor = MaterialTheme.colorScheme.onSurface
+            containerColor = hyperColors.surface,
+            disabledContainerColor = hyperColors.surface,
+            contentColor = hyperColors.primaryText,
+            disabledContentColor = hyperColors.primaryText
         ),
+        border = BorderStroke(
+            width = 0.8.dp,
+            color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 72.dp)
@@ -762,23 +752,12 @@ fun HealthOptionCard(
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(
-                        color = if (isGranted && !forceAction) Color(0xFF34C759).copy(alpha = 0.12f)
-                        else MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                        shape = CircleShape
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = if (isGranted && !forceAction) Color(0xFF34C759) else MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
+            HyperIconBadge(
+                icon = icon,
+                tint = badgeTint,
+                size = 42.dp,
+                iconSize = 20.dp
+            )
 
             Spacer(modifier = Modifier.width(16.dp))
 
@@ -790,7 +769,7 @@ fun HealthOptionCard(
                         text = title,
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = hyperColors.primaryText
                     )
                     if (onInfoClick != null) {
                         Spacer(modifier = Modifier.width(6.dp))
@@ -805,9 +784,9 @@ fun HealthOptionCard(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.Info,
+                                imageVector = HyperIcons.Info,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = hyperColors.secondaryText,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -819,8 +798,7 @@ fun HealthOptionCard(
                     Text(
                         text = desc,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (isGranted && !forceAction) Color(0xFF34C759)
-                        else MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (isGranted && !forceAction) hyperColors.success else hyperColors.secondaryText
                     )
                 }
             }
@@ -830,16 +808,16 @@ fun HealthOptionCard(
             if (isGranted && !forceAction) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFF34C759).copy(alpha = 0.12f)
+                    color = hyperColors.successContainer
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Check,
+                            imageVector = HyperIcons.Check,
                             contentDescription = null,
-                            tint = Color(0xFF34C759),
+                            tint = hyperColors.onSuccessContainer,
                             modifier = Modifier.size(14.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
@@ -847,14 +825,14 @@ fun HealthOptionCard(
                             text = stringResource(R.string.status_active),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF34C759)
+                            color = hyperColors.onSuccessContainer
                         )
                     }
                 }
             } else {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer
+                    color = hyperColors.blue.copy(alpha = 0.14f)
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -864,13 +842,13 @@ fun HealthOptionCard(
                             text = actionLabel,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            color = hyperColors.blue
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            imageVector = HyperIcons.ChevronRight,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            tint = hyperColors.blue,
                             modifier = Modifier.size(14.dp)
                         )
                     }

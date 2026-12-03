@@ -6,6 +6,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -14,21 +15,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Android
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.outlined.Apps
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -51,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -66,6 +60,10 @@ import com.aakash.Xiaomihyperisland.models.IslandConfig
 import com.aakash.Xiaomihyperisland.models.NotificationType
 import com.aakash.Xiaomihyperisland.ui.AppInfo
 import com.aakash.Xiaomihyperisland.ui.AppListViewModel
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperMonoTextStyle
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,18 +73,16 @@ fun AppConfigBottomSheet(
     onDismiss: () -> Unit,
     onNavConfigClick: () -> Unit
 ) {
-    // --- UPDATED DATA LOADING ---
+    val colors = HyperUiTheme.colors
     val effectiveConfig by viewModel.getEffectiveAppConfigFlow(app.packageName).collectAsState(initial = null)
     val activeTypes = effectiveConfig?.activeTypes ?: emptySet()
     val activeCallStages = effectiveConfig?.activeCallStages ?: com.aakash.Xiaomihyperisland.models.CallStage.entries.toSet()
     val isManagedByTheme = effectiveConfig?.isManagedByTheme == true
 
     val appIslandConfig by viewModel.getAppIslandConfig(app.packageName).collectAsState(initial = IslandConfig())
-    val globalConfig by viewModel.globalConfigFlow.collectAsState(initial = IslandConfig(
-        isFloat = true,
-        isShowShade = true,
-        timeout = 5
-    ))
+    val globalConfig by viewModel.globalConfigFlow.collectAsState(
+        initial = IslandConfig(isFloat = true, isShowShade = true, timeout = 5)
+    )
     val blockedTerms by viewModel.getAppBlockedTerms(app.packageName).collectAsState(initial = emptySet())
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -99,62 +95,65 @@ fun AppConfigBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .padding(bottom = 4.dp)
         ) {
-
-            // --- SCROLLABLE CONTENT ---
             Column(
                 modifier = Modifier
                     .weight(1f, fill = false)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp)
             ) {
-                // HEADER
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(bottom = 24.dp)
+                    modifier = Modifier.padding(bottom = 20.dp)
                 ) {
                     if (app.icon != null) {
                         Image(
                             bitmap = app.icon.asImageBitmap(),
                             contentDescription = null,
-                            modifier = Modifier.size(64.dp)
+                            modifier = Modifier
+                                .size(58.dp)
+                                .clip(RoundedCornerShape(16.dp))
                         )
                     } else {
-                        Icon(
-                            imageVector = Icons.Default.Android,
-                            contentDescription = null,
-                            modifier = Modifier.size(64.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        HyperIconBadge(
+                            icon = HyperIcons.AndroidBot,
+                            tint = colors.blue,
+                            size = 58.dp,
+                            iconSize = 28.dp,
+                            cornerRadius = 16.dp
                         )
                     }
-                    Spacer(modifier = Modifier.width(16.dp))
+                    Spacer(modifier = Modifier.width(14.dp))
                     Column {
                         Text(app.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                        Text(app.packageName, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                        Text(app.packageName, style = HyperMonoTextStyle, color = colors.secondaryText)
                     }
                 }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
-                Spacer(modifier = Modifier.height(24.dp))
+                HorizontalDivider(color = colors.divider.copy(alpha = 0.35f))
+                Spacer(modifier = Modifier.height(18.dp))
 
-                // --- NEW: THEME OVERRIDE WARNING ---
                 if (isManagedByTheme) {
                     Surface(
                         color = MaterialTheme.colorScheme.primaryContainer,
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.padding(bottom = 16.dp).fillMaxWidth()
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier
+                            .padding(bottom = 14.dp)
+                            .fillMaxWidth()
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                Icons.Outlined.Info,
+                                HyperIcons.Info,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(20.dp)
@@ -169,14 +168,13 @@ fun AppConfigBottomSheet(
                     }
                 }
 
-                // --- CARD 1: NOTIFICATION TYPES (New Dropdown) ---
-                // Count how many are active from the effective config
                 val activeCount = NotificationType.configurableEntries.count { activeTypes.contains(it.name) }
                 val activeSubtitle = stringResource(R.string.active_notifications_subtitle, activeCount)
 
                 ExpandableSettingCard(
-                    title = stringResource(R.string.active_notifications_title), // "Notification Types"
-                    icon = Icons.Default.Notifications,
+                    title = stringResource(R.string.active_notifications_title),
+                    icon = HyperIcons.Notifications,
+                    iconTint = colors.blue,
                     subtitle = activeSubtitle
                 ) {
                     NotificationTypesContent(
@@ -189,12 +187,12 @@ fun AppConfigBottomSheet(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
-                // --- CARD 2: APPEARANCE ---
                 ExpandableSettingCard(
                     title = stringResource(R.string.island_appearance),
-                    icon = Icons.Default.Palette
+                    icon = HyperIcons.ThemePalette,
+                    iconTint = colors.purple
                 ) {
                     AppearanceSettingsContent(
                         appConfig = appIslandConfig,
@@ -205,15 +203,15 @@ fun AppConfigBottomSheet(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
-                // --- CARD 3: FILTERS ---
                 val blockedCount = blockedTerms.size
                 val blockedBadge = if (blockedCount > 0) stringResource(R.string.blocked_terms_active_count, blockedCount) else null
 
                 ExpandableSettingCard(
                     title = stringResource(R.string.blocked_terms),
-                    icon = Icons.Default.Block,
+                    icon = HyperIcons.BlockOff,
+                    iconTint = colors.alert,
                     subtitle = blockedBadge
                 ) {
                     BlocklistEditor(
@@ -222,24 +220,22 @@ fun AppConfigBottomSheet(
                     )
                 }
 
-                // Bottom Spacer for scrolling
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(20.dp))
             }
 
-            // --- FIXED FOOTER ---
             Surface(
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
-                tonalElevation = 4.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Button(
                     onClick = onDismiss,
+                    shape = RoundedCornerShape(16.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 16.dp)
+                        .padding(horizontal = 20.dp, vertical = 14.dp)
                         .height(50.dp)
                 ) {
-                    Text(stringResource(R.string.done))
+                    Text(stringResource(R.string.done), fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -265,9 +261,8 @@ fun NotificationTypesContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    // viewModel.updateAppConfig perfectly routes to Theme or Database depending on state!
                     .clickable { viewModel.updateAppConfig(app.packageName, type, !isChecked) }
-                    .padding(vertical = 12.dp),
+                    .padding(vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -279,7 +274,7 @@ fun NotificationTypesContent(
                         onClick = onNavConfigClick,
                         modifier = Modifier.semantics { contentDescription = navEditDesc }
                     ) {
-                        Icon(Icons.Default.Edit, null, tint = MaterialTheme.colorScheme.primary)
+                        Icon(HyperIcons.Edit, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     }
                 }
 
@@ -349,23 +344,31 @@ fun ExpandableSettingCard(
     title: String,
     icon: ImageVector,
     subtitle: String? = null,
+    iconTint: Color = MaterialTheme.colorScheme.primary,
     content: @Composable () -> Unit
 ) {
+    val colors = HyperUiTheme.colors
     var expanded by remember { mutableStateOf(false) }
     val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "rotation")
     val actionDesc = if (expanded) "Collapse $title" else "Expand $title"
 
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)),
+        shape = RoundedCornerShape(20.dp),
         modifier = Modifier
             .fillMaxWidth()
             .clickable { expanded = !expanded }
             .semantics { contentDescription = actionDesc }
     ) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
+                HyperIconBadge(
+                    icon = icon,
+                    tint = iconTint,
+                    size = 40.dp,
+                    iconSize = 20.dp
+                )
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -377,15 +380,25 @@ fun ExpandableSettingCard(
                         Text(
                             text = subtitle,
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (subtitle.contains("active", true)) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                            color = if (subtitle.contains("active", true)) iconTint else colors.alert
                         )
                     }
                 }
-                Icon(
-                    Icons.Default.ArrowDropDown,
-                    null,
-                    modifier = Modifier.rotate(rotation)
-                )
+                Surface(
+                    modifier = Modifier.size(30.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            HyperIcons.ExpandMore,
+                            null,
+                            modifier = Modifier
+                                .size(18.dp)
+                                .rotate(rotation)
+                        )
+                    }
+                }
             }
 
             AnimatedVisibility(
@@ -393,8 +406,11 @@ fun ExpandableSettingCard(
                 enter = expandVertically() + fadeIn(),
                 exit = shrinkVertically() + fadeOut()
             ) {
-                Column(modifier = Modifier.padding(top = 16.dp)) {
-                    HorizontalDivider(modifier = Modifier.padding(bottom = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(0.3f))
+                Column(modifier = Modifier.padding(top = 14.dp)) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(bottom = 14.dp),
+                        color = colors.divider.copy(alpha = 0.4f)
+                    )
                     content()
                 }
             }
@@ -438,7 +454,7 @@ fun AppearanceSettingsContent(
         } else {
             Text(
                 text = stringResource(R.string.appearance_use_defaults_desc),
-                color = Color.Gray,
+                color = HyperUiTheme.colors.secondaryText,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(top = 8.dp, start = 8.dp)
             )
@@ -454,15 +470,18 @@ fun AllAppsConfigBottomSheet(
 ) {
     val autoAddNewApps by viewModel.autoAddNewApps.collectAsState()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val colors = HyperUiTheme.colors
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .padding(bottom = 24.dp)
                 .padding(horizontal = 16.dp)
         ) {
@@ -470,21 +489,14 @@ fun AllAppsConfigBottomSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(bottom = 16.dp)
             ) {
-                Surface(
-                    modifier = Modifier.size(48.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Outlined.Apps,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.width(16.dp))
+                HyperIconBadge(
+                    icon = HyperIcons.AppLibraryFilled,
+                    tint = colors.blue,
+                    size = 46.dp,
+                    iconSize = 22.dp,
+                    cornerRadius = 14.dp
+                )
+                Spacer(modifier = Modifier.width(14.dp))
                 Text(
                     stringResource(R.string.bridge_all_apps),
                     style = MaterialTheme.typography.titleLarge,
@@ -492,7 +504,7 @@ fun AllAppsConfigBottomSheet(
                 )
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
+            HorizontalDivider(color = colors.divider.copy(alpha = 0.35f))
 
             Spacer(modifier = Modifier.height(16.dp))
 

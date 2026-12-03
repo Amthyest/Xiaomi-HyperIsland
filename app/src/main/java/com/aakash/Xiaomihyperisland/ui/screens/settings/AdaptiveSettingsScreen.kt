@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +50,7 @@ import com.aakash.Xiaomihyperisland.data.AppPreferences
 import com.aakash.Xiaomihyperisland.data.db.AppDatabase
 import com.aakash.Xiaomihyperisland.data.model.HyperBridgeBackup
 import com.aakash.Xiaomihyperisland.ui.screens.theme.GlobalReplyCustomizationScreen
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import com.aakash.Xiaomihyperisland.util.BackupManager
 import kotlinx.coroutines.launch
 
@@ -93,7 +95,8 @@ private val SETTINGS_SIDE_BY_SIDE_MIN_WIDTH = 720.dp
 @Composable
 fun AdaptiveSettingsScreen(
     showRootBackButton: Boolean = true,
-    onExit: () -> Unit = {}
+    onExit: () -> Unit = {},
+    onDetailVisibilityChange: (Boolean) -> Unit = {}
 ) {
     val context = LocalContext.current
     val backupManager = remember(context) {
@@ -176,6 +179,10 @@ fun AdaptiveSettingsScreen(
 
     val isMovingForward = stack.size >= previousStackSize
     val hasDetailPane = stack.size >= 2
+
+    LaunchedEffect(hasDetailPane) {
+        onDetailVisibilityChange(hasDetailPane)
+    }
 
     val detailProgress by animateFloatAsState(
         targetValue = if (hasDetailPane) 1f else 0f,
@@ -285,6 +292,7 @@ fun AdaptiveSettingsScreen(
                                             destination = SettingsDestination.ROOT,
                                             selectedChild = selectedChildOfLeft,
                                             showRootBackButton = showRootBackButton,
+                                            rootBottomPadding = if (!showRootBackButton && !isExpanded) 104.dp else 32.dp,
                                             backupManager = backupManager,
                                             pendingBackupData = pendingBackupData,
                                             onBackupLoaded = { backup ->
@@ -474,11 +482,14 @@ private fun SettingsDetailPaneSurface(
     content: @Composable () -> Unit
 ) {
     val baseColorScheme = MaterialTheme.colorScheme
-    val detailColorScheme = remember(baseColorScheme) {
+    val isDark = HyperUiTheme.colors.isDark
+    val detailCardSurface = if (!isDark) baseColorScheme.surfaceContainerLowest else baseColorScheme.surfaceContainer
+    val detailColorScheme = remember(baseColorScheme, isDark) {
         baseColorScheme.copy(
             background = baseColorScheme.surfaceContainerLow,
             surface = baseColorScheme.surfaceContainerLow,
-            surfaceContainerLow = baseColorScheme.surfaceContainer
+            surfaceContainer = detailCardSurface,
+            surfaceContainerLow = detailCardSurface
         )
     }
     val shape = if (useRoundedCorners) RoundedCornerShape(28.dp) else RoundedCornerShape(0.dp)
@@ -501,6 +512,7 @@ private fun RenderSettingsDestination(
     destination: SettingsDestination,
     selectedChild: SettingsDestination?,
     showRootBackButton: Boolean,
+    rootBottomPadding: androidx.compose.ui.unit.Dp = 32.dp,
     backupManager: BackupManager,
     pendingBackupData: HyperBridgeBackup?,
     onBackupLoaded: (HyperBridgeBackup) -> Unit,
@@ -517,6 +529,7 @@ private fun RenderSettingsDestination(
                 onBack = onBack,
                 showBackButton = showRootBackButton,
                 selectedItemKey = selectedChild?.name,
+                bottomContentPadding = rootBottomPadding,
                 onGlobalSettingsClick = { onNavigate(SettingsDestination.GLOBAL_SETTINGS) },
                 onFloatingSetupClick = { onNavigate(SettingsDestination.FLOATING_SETUP) },
                 onBehaviorClick = { onNavigate(SettingsDestination.BEHAVIOR) },
@@ -525,8 +538,7 @@ private fun RenderSettingsDestination(
                 onSetupClick = { onNavigate(SettingsDestination.SETUP_HEALTH) },
                 onDiagnosticsClick = { onNavigate(SettingsDestination.DIAGNOSTICS) },
                 onBugReportClick = { onNavigate(SettingsDestination.BUG_REPORT) },
-                onHistoryClick = { onNavigate(SettingsDestination.HISTORY) },
-                onLicensesClick = { onNavigate(SettingsDestination.LICENSES) }
+                onHistoryClick = { onNavigate(SettingsDestination.HISTORY) }
             )
         }
 

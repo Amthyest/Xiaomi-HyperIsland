@@ -17,16 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Reply
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.NearMe
-import androidx.compose.material.icons.filled.OpenInBrowser
-import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.outlined.Album
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -69,6 +59,9 @@ import com.aakash.Xiaomihyperisland.models.translator.PillRightDesign
 import com.aakash.Xiaomihyperisland.models.translator.ProgressSlotConfig
 import com.aakash.Xiaomihyperisland.models.translator.ProgressSlotType
 import com.aakash.Xiaomihyperisland.models.translator.SmartActionType
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 
 // ==========================================
 // 1. HYPEROS 3 EXPANDED ISLAND CONTAINER
@@ -86,10 +79,10 @@ fun HyperOsExpandedIsland(
 ) {
     Card(
         shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Black),
+        colors = CardDefaults.cardColors(containerColor = HyperColors.IslandSurface),
         border = CardDefaults.outlinedCardBorder().copy(
             brush = Brush.verticalGradient(
-                colors = listOf(Color(0xFF2B2B2B), Color(0xFF141414))
+                colors = listOf(HyperColors.IslandCard, HyperColors.IslandSurface)
             ),
             width = 1.dp
         ),
@@ -114,7 +107,7 @@ fun HyperOsExpandedIsland(
                     modifier = Modifier
                         .size(width = 36.dp, height = 4.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF333333))
+                        .background(HyperColors.IslandTrack)
                 )
             }
         }
@@ -149,7 +142,7 @@ fun HyperOsLeftGraphic(
                     modifier = Modifier
                         .size(48.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF333333)),
+                        .background(HyperColors.IslandTrack),
                     contentAlignment = Alignment.Center
                 ) {
                     if (avatarBitmap != null) {
@@ -161,9 +154,9 @@ fun HyperOsLeftGraphic(
                         )
                     } else {
                         Icon(
-                            Icons.Outlined.Person,
+                            HyperIcons.PersonAvatar,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = HyperColors.IslandPrimaryContent,
                             modifier = Modifier.size(30.dp)
                         )
                     }
@@ -174,7 +167,7 @@ fun HyperOsLeftGraphic(
                         .size(18.dp)
                         .align(Alignment.BottomEnd)
                         .clip(CircleShape)
-                        .background(Color.Black)
+                        .background(HyperColors.IslandSurface)
                         .padding(1.5.dp)
                 ) {
                     Box(
@@ -193,9 +186,9 @@ fun HyperOsLeftGraphic(
                             )
                         } else {
                             Icon(
-                                Icons.Outlined.AutoAwesome,
+                                HyperIcons.SmartSpark,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = HyperColors.IslandPrimaryContent,
                                 modifier = Modifier.size(9.dp)
                             )
                         }
@@ -221,9 +214,9 @@ fun HyperOsLeftGraphic(
                     )
                 } else {
                     Icon(
-                        Icons.Outlined.Album,
+                        HyperIcons.AlbumDisc,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = HyperColors.IslandPrimaryContent,
                         modifier = Modifier.size(26.dp)
                     )
                 }
@@ -250,9 +243,9 @@ fun HyperOsLeftGraphic(
                     )
                 } else {
                     Icon(
-                        Icons.Outlined.AutoAwesome,
+                        HyperIcons.SmartSpark,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = HyperColors.IslandPrimaryContent,
                         modifier = Modifier.size(26.dp)
                     )
                 }
@@ -276,8 +269,8 @@ fun HyperOsTextGroup(
     title: String,
     subtitle: String,
     highlightText: String? = null,
-    highlightColor: Color = Color(0xFF3482FF),
-    textColor: Color = Color.White,
+    highlightColor: Color = HyperColors.HyperBlue,
+    textColor: Color = HyperColors.IslandPrimaryContent,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -354,7 +347,7 @@ fun HyperOsTextGroup(
 fun HyperOsProgressBar(
     progressPercent: Int = 65,
     progressSlot: ProgressSlotConfig,
-    highlightColor: Color = Color(0xFF3482FF),
+    highlightColor: Color = HyperColors.HyperBlue,
     modifier: Modifier = Modifier
 ) {
     if (progressSlot.type == ProgressSlotType.NONE) return
@@ -378,7 +371,7 @@ fun HyperOsProgressBar(
                             .weight(1f)
                             .height(6.dp)
                             .clip(RoundedCornerShape(50))
-                            .background(Color(0xFF2A2A2A))
+                            .background(HyperColors.IslandTrack)
                     ) {
                         Box(
                             modifier = Modifier
@@ -396,7 +389,7 @@ fun HyperOsProgressBar(
                     if (progressSlot.showPercentage) {
                         Text(
                             text = "$clampedProgress%",
-                            color = Color.White,
+                            color = HyperColors.IslandPrimaryContent,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -411,7 +404,7 @@ fun HyperOsProgressBar(
                             .fillMaxWidth()
                             .height(6.dp)
                             .clip(RoundedCornerShape(50))
-                            .background(Color(0xFF2A2A2A))
+                            .background(HyperColors.IslandTrack)
                     ) {
                         Box(
                             modifier = Modifier
@@ -429,15 +422,15 @@ fun HyperOsProgressBar(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(highlightColor))
-                            Text("Pickup", color = Color.White.copy(alpha = 0.6f), fontSize = 10.sp)
+                            Text("Pickup", color = HyperColors.IslandPrimaryContent.copy(alpha = 0.6f), fontSize = 10.sp)
                         }
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(if (clampedProgress >= 50) highlightColor else Color(0xFF555555)))
-                            Text("On Way", color = Color.White.copy(alpha = 0.6f), fontSize = 10.sp)
+                            Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(if (clampedProgress >= 50) highlightColor else HyperColors.IslandBorder))
+                            Text("On Way", color = HyperColors.IslandPrimaryContent.copy(alpha = 0.6f), fontSize = 10.sp)
                         }
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Icon(Icons.Default.NearMe, contentDescription = null, tint = if (clampedProgress >= 100) highlightColor else Color(0xFF555555), modifier = Modifier.size(10.dp))
-                            Text("Arrived", color = Color.White.copy(alpha = 0.6f), fontSize = 10.sp)
+                            Icon(HyperIcons.NavigationArrow, contentDescription = null, tint = if (clampedProgress >= 100) highlightColor else HyperColors.IslandBorder, modifier = Modifier.size(10.dp))
+                            Text("Arrived", color = HyperColors.IslandPrimaryContent.copy(alpha = 0.6f), fontSize = 10.sp)
                         }
                     }
                 }
@@ -450,7 +443,7 @@ fun HyperOsProgressBar(
                 ) {
                     Text(
                         text = "Elapsed Time",
-                        color = Color.White.copy(alpha = 0.6f),
+                        color = HyperColors.IslandPrimaryContent.copy(alpha = 0.6f),
                         fontSize = 12.sp
                     )
                     Text(
@@ -478,11 +471,11 @@ fun HyperOsProgressBar(
 @Composable
 fun HyperOsActionButtons(
     actionSlots: List<ActionSlotConfig>,
-    highlightColor: Color = Color(0xFF3482FF),
+    highlightColor: Color = HyperColors.HyperBlue,
     buttonShape: Shape = CircleShape,
     buttonPaddingPercent: Int = 15,
-    buttonBackgroundColor: Color = Color(0xFF262626),
-    buttonTextColor: Color = Color.White,
+    buttonBackgroundColor: Color = HyperColors.IslandElevatedCard,
+    buttonTextColor: Color = HyperColors.IslandPrimaryContent,
     modifier: Modifier = Modifier
 ) {
     val visibleSlots = actionSlots.filter { it.isVisible }.sortedBy { it.slotPosition }
@@ -497,14 +490,14 @@ fun HyperOsActionButtons(
             val isPrimary = index == 0 && visibleSlots.size > 1 && slot.displayMode != ActionDisplayMode.ICON_ONLY
 
             val iconVector: ImageVector = when (slot.source) {
-                ActionSource.INLINE_REPLY -> Icons.AutoMirrored.Filled.Reply
+                ActionSource.INLINE_REPLY -> HyperIcons.ReplyArrow
                 ActionSource.SMART_ACTION -> when (slot.smartActionType) {
-                    SmartActionType.OTP_COPY -> Icons.Default.ContentCopy
-                    SmartActionType.OPEN_URL -> Icons.Default.OpenInBrowser
-                    SmartActionType.DIAL_NUMBER -> Icons.Default.Phone
-                    else -> Icons.Outlined.AutoAwesome
+                    SmartActionType.OTP_COPY -> HyperIcons.CopyText
+                    SmartActionType.OPEN_URL -> HyperIcons.OpenExternal
+                    SmartActionType.DIAL_NUMBER -> HyperIcons.CallPhone
+                    else -> HyperIcons.SmartSpark
                 }
-                else -> Icons.Default.PlayArrow
+                else -> HyperIcons.Play
             }
 
             val label = slot.customLabel ?: when (slot.source) {
@@ -522,7 +515,7 @@ fun HyperOsActionButtons(
                 ActionDisplayMode.ICON_ONLY -> {
                     // Icon Action Button (Applies theme shape, color, and padding)
                     val bg = if (isPrimary) highlightColor else buttonBackgroundColor
-                    val tint = if (isPrimary) Color.White else buttonTextColor
+                    val tint = if (isPrimary) HyperColors.IslandPrimaryContent else buttonTextColor
                     val innerPadding = (38 * (buttonPaddingPercent / 100f)).coerceAtLeast(6f).dp
 
                     Box(
@@ -544,7 +537,7 @@ fun HyperOsActionButtons(
                 ActionDisplayMode.TEXT_ONLY -> {
                     // Text Pill / Styled Button
                     val bg = if (isPrimary) highlightColor else buttonBackgroundColor
-                    val txtColor = if (isPrimary) Color.White else buttonTextColor
+                    val txtColor = if (isPrimary) HyperColors.IslandPrimaryContent else buttonTextColor
 
                     Box(
                         modifier = Modifier
@@ -565,7 +558,7 @@ fun HyperOsActionButtons(
                 ActionDisplayMode.ICON_AND_TEXT -> {
                     // Full Feature Pill / Styled Button
                     val bg = if (isPrimary) highlightColor else buttonBackgroundColor
-                    val txtColor = if (isPrimary) Color.White else buttonTextColor
+                    val txtColor = if (isPrimary) HyperColors.IslandPrimaryContent else buttonTextColor
 
                     Row(
                         modifier = Modifier
@@ -676,7 +669,7 @@ fun HyperOsCompactPill(
     rightText: String = "00:05",
     progressPercent: Int = 65,
     hasProgress: Boolean = false,
-    highlightColor: Color = Color(0xFF3482FF),
+    highlightColor: Color = HyperColors.HyperBlue,
     iconShape: Shape = CircleShape,
     mediaOrder: List<PillMediaItem> = listOf(
         PillMediaItem.ALBUM_COVER,
@@ -710,7 +703,7 @@ fun HyperOsCompactPill(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(50))
-            .background(Color.Black),
+            .background(HyperColors.IslandSurface),
         contentAlignment = Alignment.Center
     ) {
         Layout(
@@ -737,9 +730,9 @@ fun HyperOsCompactPill(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
-                                        Icons.Outlined.AutoAwesome,
+                                        HyperIcons.SmartSpark,
                                         contentDescription = null,
-                                        tint = Color.White,
+                                        tint = HyperColors.IslandPrimaryContent,
                                         modifier = Modifier.size(10.dp)
                                     )
                                 }
@@ -768,9 +761,9 @@ fun HyperOsCompactPill(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
-                                            Icons.Outlined.AutoAwesome,
+                                            HyperIcons.SmartSpark,
                                             contentDescription = null,
-                                            tint = Color.White,
+                                            tint = HyperColors.IslandPrimaryContent,
                                             modifier = Modifier.size(10.dp)
                                         )
                                     }
@@ -778,7 +771,7 @@ fun HyperOsCompactPill(
                                 Spacer(Modifier.width(4.dp))
                                 HyperOsPillFadingText(
                                     text = title,
-                                    color = Color.White,
+                                    color = HyperColors.IslandPrimaryContent,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Medium,
                                     isLeftSide = true,
@@ -789,7 +782,7 @@ fun HyperOsCompactPill(
                         PillLeftDesign.TEXT_ONLY -> {
                             HyperOsPillFadingText(
                                 text = title,
-                                color = Color.White,
+                                color = HyperColors.IslandPrimaryContent,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Medium,
                                 isLeftSide = true,
@@ -819,9 +812,9 @@ fun HyperOsCompactPill(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
-                                            Icons.Outlined.Person,
+                                            HyperIcons.PersonAvatar,
                                             contentDescription = null,
-                                            tint = Color.White,
+                                            tint = HyperColors.IslandPrimaryContent,
                                             modifier = Modifier.size(10.dp)
                                         )
                                     }
@@ -829,7 +822,7 @@ fun HyperOsCompactPill(
                                 Spacer(Modifier.width(4.dp))
                                 HyperOsPillFadingText(
                                     text = senderName.ifBlank { title },
-                                    color = Color.White,
+                                    color = HyperColors.IslandPrimaryContent,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Medium,
                                     isLeftSide = true,
@@ -875,9 +868,9 @@ fun HyperOsCompactPill(
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Icon(
-                                                Icons.Outlined.Album,
+                                                HyperIcons.AlbumDisc,
                                                 contentDescription = null,
-                                                tint = Color.White,
+                                                tint = HyperColors.IslandPrimaryContent,
                                                 modifier = Modifier.size(10.dp)
                                             )
                                         }
@@ -885,7 +878,7 @@ fun HyperOsCompactPill(
                                     Spacer(Modifier.width(4.dp))
                                     HyperOsPillFadingText(
                                         text = mediaPillText,
-                                        color = Color.White,
+                                        color = HyperColors.IslandPrimaryContent,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Medium,
                                         isLeftSide = true,
@@ -911,9 +904,9 @@ fun HyperOsCompactPill(
                                             contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
-                                            Icons.Outlined.Album,
+                                            HyperIcons.AlbumDisc,
                                             contentDescription = null,
-                                            tint = Color.White,
+                                            tint = HyperColors.IslandPrimaryContent,
                                             modifier = Modifier.size(10.dp)
                                         )
                                     }
@@ -921,7 +914,7 @@ fun HyperOsCompactPill(
                             } else if (mediaPillText.isNotBlank()) {
                                 HyperOsPillFadingText(
                                     text = mediaPillText,
-                                    color = Color.White,
+                                    color = HyperColors.IslandPrimaryContent,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Medium,
                                     isLeftSide = true,
@@ -938,14 +931,14 @@ fun HyperOsCompactPill(
                     modifier = Modifier
                         .size(16.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF1B1B1B)),
+                        .background(HyperColors.IslandCard),
                     contentAlignment = Alignment.Center
                 ) {
                     Box(
                         modifier = Modifier
                             .size(7.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF0D0D0D))
+                            .background(HyperColors.IslandSurface)
                     )
                 }
 
@@ -965,7 +958,7 @@ fun HyperOsCompactPill(
                             )
                             Text(
                                 text = "$progressPercent",
-                                color = Color.White,
+                                color = HyperColors.IslandPrimaryContent,
                                 fontSize = 7.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -979,7 +972,7 @@ fun HyperOsCompactPill(
                             PillRightDesign.CHAT_COUNTER -> {
                                 HyperOsPillFadingText(
                                     text = rightText,
-                                    color = Color.White,
+                                    color = HyperColors.IslandPrimaryContent,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Normal,
                                     isLeftSide = false,
@@ -1041,45 +1034,47 @@ fun HyperOsCompactPill(
 @Preview(name = "HyperOS Expanded Island", showBackground = true, backgroundColor = 0xFF121212)
 @Composable
 fun HyperOsExpandedIslandPreview() {
-    Box(modifier = Modifier.padding(16.dp)) {
-        HyperOsExpandedIsland {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                HyperOsLeftGraphic(
-                    source = "DEFAULT",
-                    highlightColor = Color(0xFF3482FF),
-                    iconShape = RoundedCornerShape(12.dp)
+    HyperUiTheme(darkTheme = true) {
+        Box(modifier = Modifier.padding(16.dp)) {
+            HyperOsExpandedIsland {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    HyperOsLeftGraphic(
+                        source = "DEFAULT",
+                        highlightColor = HyperColors.HyperBlue,
+                        iconShape = RoundedCornerShape(12.dp)
+                    )
+                    HyperOsTextGroup(
+                        title = "Order on the way",
+                        subtitle = "Arriving in 15 mins",
+                        highlightText = "In Transit",
+                        highlightColor = HyperColors.HyperBlue
+                    )
+                }
+                HyperOsProgressBar(
+                    progressPercent = 70,
+                    progressSlot = ProgressSlotConfig(type = ProgressSlotType.WAYPOINT),
+                    highlightColor = HyperColors.HyperBlue
                 )
-                HyperOsTextGroup(
-                    title = "Order on the way",
-                    subtitle = "Arriving in 15 mins",
-                    highlightText = "In Transit",
-                    highlightColor = Color(0xFF3482FF)
+                HyperOsActionButtons(
+                    actionSlots = listOf(
+                        ActionSlotConfig(
+                            slotPosition = 0,
+                            isVisible = true,
+                            displayMode = ActionDisplayMode.ICON_AND_TEXT,
+                            customLabel = "Track"
+                        ),
+                        ActionSlotConfig(
+                            slotPosition = 1,
+                            isVisible = true,
+                            displayMode = ActionDisplayMode.ICON_ONLY
+                        )
+                    ),
+                    highlightColor = HyperColors.HyperBlue
                 )
             }
-            HyperOsProgressBar(
-                progressPercent = 70,
-                progressSlot = ProgressSlotConfig(type = ProgressSlotType.WAYPOINT),
-                highlightColor = Color(0xFF3482FF)
-            )
-            HyperOsActionButtons(
-                actionSlots = listOf(
-                    ActionSlotConfig(
-                        slotPosition = 0,
-                        isVisible = true,
-                        displayMode = ActionDisplayMode.ICON_AND_TEXT,
-                        customLabel = "Track"
-                    ),
-                    ActionSlotConfig(
-                        slotPosition = 1,
-                        isVisible = true,
-                        displayMode = ActionDisplayMode.ICON_ONLY
-                    )
-                ),
-                highlightColor = Color(0xFF3482FF)
-            )
         }
     }
 }
@@ -1087,124 +1082,136 @@ fun HyperOsExpandedIslandPreview() {
 @Preview(name = "HyperOS Compact Pill (Timer)", showBackground = true, backgroundColor = 0xFF121212)
 @Composable
 fun HyperOsCompactPillPreview() {
-    Box(
-        modifier = Modifier.padding(16.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        HyperOsCompactPill(
-            leftDesign = PillLeftDesign.ICON_AND_TEXT,
-            rightDesign = PillRightDesign.TIMER,
-            title = "Timer",
-            rightText = "04:30",
-            highlightColor = Color(0xFF3482FF),
-            iconShape = RoundedCornerShape(6.dp)
-        )
+    HyperUiTheme(darkTheme = true) {
+        Box(
+            modifier = Modifier.padding(16.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            HyperOsCompactPill(
+                leftDesign = PillLeftDesign.ICON_AND_TEXT,
+                rightDesign = PillRightDesign.TIMER,
+                title = "Timer",
+                rightText = "04:30",
+                highlightColor = HyperColors.HyperBlue,
+                iconShape = RoundedCornerShape(6.dp)
+            )
+        }
     }
 }
 
 @Preview(name = "HyperOS Compact Pill (Circular Progress)", showBackground = true, backgroundColor = 0xFF121212)
 @Composable
 fun HyperOsCompactPillProgressPreview() {
-    Box(
-        modifier = Modifier.padding(16.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        HyperOsCompactPill(
-            leftDesign = PillLeftDesign.ICON_AND_TEXT,
-            rightDesign = PillRightDesign.PROGRESS_PERCENT,
-            title = "Downloading",
-            progressPercent = 75,
-            highlightColor = Color(0xFF22C55E),
-            iconShape = RoundedCornerShape(6.dp)
-        )
+    HyperUiTheme(darkTheme = true) {
+        Box(
+            modifier = Modifier.padding(16.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            HyperOsCompactPill(
+                leftDesign = PillLeftDesign.ICON_AND_TEXT,
+                rightDesign = PillRightDesign.PROGRESS_PERCENT,
+                title = "Downloading",
+                progressPercent = 75,
+                highlightColor = HyperColors.HyperGreen,
+                iconShape = RoundedCornerShape(6.dp)
+            )
+        }
     }
 }
 
 @Preview(name = "Component: Left Graphic", showBackground = true, backgroundColor = 0xFF121212)
 @Composable
 fun HyperOsLeftGraphicPreview() {
-    Row(
-        modifier = Modifier.padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        HyperOsLeftGraphic(
-            source = "APP_ICON",
-            highlightColor = Color(0xFF3482FF),
-            iconShape = RoundedCornerShape(12.dp)
-        )
-        HyperOsLeftGraphic(
-            source = "AVATAR",
-            highlightColor = Color(0xFF22C55E),
-            iconShape = CircleShape
-        )
+    HyperUiTheme(darkTheme = true) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            HyperOsLeftGraphic(
+                source = "APP_ICON",
+                highlightColor = HyperColors.HyperBlue,
+                iconShape = RoundedCornerShape(12.dp)
+            )
+            HyperOsLeftGraphic(
+                source = "AVATAR",
+                highlightColor = HyperColors.HyperGreen,
+                iconShape = CircleShape
+            )
+        }
     }
 }
 
 @Preview(name = "Component: Text Group", showBackground = true, backgroundColor = 0xFF121212)
 @Composable
 fun HyperOsTextGroupPreview() {
-    Box(modifier = Modifier.padding(16.dp)) {
-        HyperOsTextGroup(
-            title = "Flight LH 401",
-            subtitle = "Boarding at Gate B22 • On time",
-            highlightText = "Gate B22",
-            highlightColor = Color(0xFFFF9800),
-            textColor = Color.White
-        )
+    HyperUiTheme(darkTheme = true) {
+        Box(modifier = Modifier.padding(16.dp)) {
+            HyperOsTextGroup(
+                title = "Flight LH 401",
+                subtitle = "Boarding at Gate B22 • On time",
+                highlightText = "Gate B22",
+                highlightColor = HyperColors.HyperOrange,
+                textColor = HyperColors.IslandPrimaryContent
+            )
+        }
     }
 }
 
 @Preview(name = "Component: Progress Bar & Waypoints", showBackground = true, backgroundColor = 0xFF121212)
 @Composable
 fun HyperOsProgressBarPreview() {
-    Column(
-        modifier = Modifier.padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        HyperOsProgressBar(
-            progressPercent = 65,
-            progressSlot = ProgressSlotConfig(type = ProgressSlotType.PROGRESS_BAR, showPercentage = true),
-            highlightColor = Color(0xFF3482FF)
-        )
-        HyperOsProgressBar(
-            progressPercent = 50,
-            progressSlot = ProgressSlotConfig(type = ProgressSlotType.WAYPOINT),
-            highlightColor = Color(0xFF22C55E)
-        )
-        HyperOsProgressBar(
-            progressPercent = 0,
-            progressSlot = ProgressSlotConfig(type = ProgressSlotType.TIMER),
-            highlightColor = Color(0xFFFF9800)
-        )
+    HyperUiTheme(darkTheme = true) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            HyperOsProgressBar(
+                progressPercent = 65,
+                progressSlot = ProgressSlotConfig(type = ProgressSlotType.PROGRESS_BAR, showPercentage = true),
+                highlightColor = HyperColors.HyperBlue
+            )
+            HyperOsProgressBar(
+                progressPercent = 50,
+                progressSlot = ProgressSlotConfig(type = ProgressSlotType.WAYPOINT),
+                highlightColor = HyperColors.HyperGreen
+            )
+            HyperOsProgressBar(
+                progressPercent = 0,
+                progressSlot = ProgressSlotConfig(type = ProgressSlotType.TIMER),
+                highlightColor = HyperColors.HyperOrange
+            )
+        }
     }
 }
 
 @Preview(name = "Component: Action Buttons", showBackground = true, backgroundColor = 0xFF121212)
 @Composable
 fun HyperOsActionButtonsPreview() {
-    Column(
-        modifier = Modifier.padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        HyperOsActionButtons(
-            actionSlots = listOf(
-                ActionSlotConfig(
-                    slotPosition = 0,
-                    isVisible = true,
-                    displayMode = ActionDisplayMode.ICON_AND_TEXT,
-                    source = ActionSource.INLINE_REPLY
+    HyperUiTheme(darkTheme = true) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            HyperOsActionButtons(
+                actionSlots = listOf(
+                    ActionSlotConfig(
+                        slotPosition = 0,
+                        isVisible = true,
+                        displayMode = ActionDisplayMode.ICON_AND_TEXT,
+                        source = ActionSource.INLINE_REPLY
+                    ),
+                    ActionSlotConfig(
+                        slotPosition = 1,
+                        isVisible = true,
+                        displayMode = ActionDisplayMode.ICON_ONLY,
+                        source = ActionSource.SMART_ACTION,
+                        smartActionType = SmartActionType.OTP_COPY
+                    )
                 ),
-                ActionSlotConfig(
-                    slotPosition = 1,
-                    isVisible = true,
-                    displayMode = ActionDisplayMode.ICON_ONLY,
-                    source = ActionSource.SMART_ACTION,
-                    smartActionType = SmartActionType.OTP_COPY
-                )
-            ),
-            highlightColor = Color(0xFF3482FF)
-        )
+                highlightColor = HyperColors.HyperBlue
+            )
+        }
     }
 }
 

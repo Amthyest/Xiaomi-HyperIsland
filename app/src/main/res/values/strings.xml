@@ -45,7 +45,7 @@
     <string name="no_apps_found">No apps found</string>
 
     <string name="version_template">Version %s</string>
-    <string name="developer_credit" translatable="false">by D4vidDf</string>
+    <string name="developer_credit" translatable="false">by Aakash</string>
 
     <string name="group_configuration">Configuration</string>
     <string name="system_setup">System Setup</string>
@@ -71,7 +71,7 @@
     <string name="source_code_subtitle">GitHub Repository</string>
     <string name="licenses">Open Source Licenses</string>
     <string name="licenses_subtitle">Third-party software</string>
-    <string name="footer_made_with_love">Made with ❤️ in Spain</string>
+    <string name="footer_made_with_love">Made with ❤️</string>
 
     <string name="req_permissions">Required Permissions</string>
     <string name="notif_access">Notification Access</string>

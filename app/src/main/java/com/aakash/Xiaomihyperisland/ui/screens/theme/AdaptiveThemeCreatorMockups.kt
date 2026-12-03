@@ -20,31 +20,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
-import androidx.compose.material.icons.filled.Brush
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.Apps
-import androidx.compose.material.icons.outlined.Call
-import androidx.compose.material.icons.outlined.ColorLens
-import androidx.compose.material.icons.outlined.Colorize
-import androidx.compose.material.icons.outlined.DisplaySettings
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material.icons.outlined.Memory
-import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.TouchApp
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.Widgets
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -79,7 +54,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.aakash.Xiaomihyperisland.ui.components.EngineOptionCard
 import com.aakash.Xiaomihyperisland.ui.components.EnginePreview
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 
 /**
  * Navigation nodes for the cascading Split-Pane Theme Creator mockup.
@@ -118,25 +97,25 @@ private fun CreatorRailShellMockup(
             NavigationRailItem(
                 selected = true,
                 onClick = {},
-                icon = { Icon(Icons.Filled.Brush, null) },
+                icon = { Icon(HyperIcons.DesignStudioFilled, null) },
                 label = { Text("Design") }
             )
             NavigationRailItem(
                 selected = false,
                 onClick = {},
-                icon = { Icon(Icons.Outlined.NotificationsActive, null) },
+                icon = { Icon(HyperIcons.Notifications, null) },
                 label = { Text("Active") }
             )
             NavigationRailItem(
                 selected = false,
                 onClick = {},
-                icon = { Icon(Icons.Outlined.Apps, null) },
+                icon = { Icon(HyperIcons.AppLibrary, null) },
                 label = { Text("Library") }
             )
             NavigationRailItem(
                 selected = false,
                 onClick = {},
-                icon = { Icon(Icons.Outlined.Settings, null) },
+                icon = { Icon(HyperIcons.SettingsGear, null) },
                 label = { Text("Settings") }
             )
             Spacer(modifier = Modifier.weight(1f))
@@ -267,14 +246,11 @@ private fun MockCreatorMainListPane(
                     )
                 },
                 navigationIcon = {
-                    FilledTonalIconButton(
+                    HyperHeaderActionButton(
                         onClick = {},
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                        )
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = "Back"
+                    )
                 },
                 actions = {
                     Button(
@@ -342,7 +318,7 @@ private fun MockCreatorMainListPane(
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                 ) {
-                    Icon(Icons.Outlined.Edit, null, modifier = Modifier.size(18.dp))
+                    Icon(HyperIcons.Edit, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Edit Theme Info", fontWeight = FontWeight.SemiBold)
                 }
@@ -350,14 +326,14 @@ private fun MockCreatorMainListPane(
                 Spacer(Modifier.height(12.dp))
 
                 val items = listOf(
-                    Triple(MockCreatorNode.BEHAVIOR_MENU, "Engine & Behavior", "Timeouts, island style & triggers") to Icons.Outlined.DisplaySettings,
-                    Triple(MockCreatorNode.COLORS, "Colors", "Highlight & background palette") to Icons.Outlined.ColorLens,
-                    Triple(MockCreatorNode.ICONS, "Icons & Shapes", "Corner shapes & icon padding") to Icons.Outlined.Widgets,
-                    Triple(MockCreatorNode.CALLS, "Call Style", "Answer & decline buttons") to Icons.Outlined.Call,
-                    Triple(MockCreatorNode.NAVIGATION, "Navigation Layout", "Turn-by-turn island layout") to Icons.Outlined.Map,
-                    Triple(MockCreatorNode.REPLY, "Inline Reply", "Quick reply bar appearance") to Icons.Outlined.Edit,
-                    Triple(MockCreatorNode.ACTIONS, "Smart Actions", "Keyword-based action buttons") to Icons.Outlined.TouchApp,
-                    Triple(MockCreatorNode.APPS, "App Overrides", "Per-app custom theme rules") to Icons.Outlined.Apps
+                    Triple(MockCreatorNode.BEHAVIOR_MENU, "Engine & Behavior", "Timeouts, island style & triggers") to HyperIcons.Tune,
+                    Triple(MockCreatorNode.COLORS, "Colors", "Highlight & background palette") to HyperIcons.ThemePalette,
+                    Triple(MockCreatorNode.ICONS, "Icons & Shapes", "Corner shapes & icon padding") to HyperIcons.WidgetBlocks,
+                    Triple(MockCreatorNode.CALLS, "Call Style", "Answer & decline buttons") to HyperIcons.CallPhone,
+                    Triple(MockCreatorNode.NAVIGATION, "Navigation Layout", "Turn-by-turn island layout") to HyperIcons.MapGrid,
+                    Triple(MockCreatorNode.REPLY, "Inline Reply", "Quick reply bar appearance") to HyperIcons.ReplyArrow,
+                    Triple(MockCreatorNode.ACTIONS, "Smart Actions", "Keyword-based action buttons") to HyperIcons.TouchTap,
+                    Triple(MockCreatorNode.APPS, "App Overrides", "Per-app custom theme rules") to HyperIcons.AppLibrary
                 )
 
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -377,7 +353,7 @@ private fun MockCreatorMainListPane(
                                         modifier = Modifier
                                             .size(26.dp)
                                             .clip(CircleShape)
-                                            .background(Color(0xFF6750A4))
+                                            .background(HyperUiTheme.colors.purple)
                                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                                     )
                                 }
@@ -385,7 +361,7 @@ private fun MockCreatorMainListPane(
                             MockCreatorNode.ICONS -> {
                                 {
                                     Icon(
-                                        Icons.Outlined.Image,
+                                        HyperIcons.ImageGlyph,
                                         null,
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(22.dp)
@@ -431,10 +407,12 @@ private fun MockSelectableCreatorOptionCard(
         MaterialTheme.colorScheme.onSurface
     }
 
+    val colors = HyperUiTheme.colors
     Card(
         onClick = {},
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+        border = if (selected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+        else BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)),
         shape = shape,
         modifier = Modifier
             .fillMaxWidth()
@@ -474,7 +452,7 @@ private fun MockSelectableCreatorOptionCard(
                 trailingContent()
             } else {
                 Icon(
-                    Icons.AutoMirrored.Rounded.ArrowForwardIos,
+                    HyperIcons.ChevronRight,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
                     tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
@@ -509,7 +487,7 @@ private fun MockCreatorNothingSelectedPane() {
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = Icons.Outlined.Tune,
+                        imageVector = HyperIcons.Tune,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(40.dp)
@@ -580,17 +558,11 @@ private fun MockRenderCreatorNode(
                     }
                 },
                 navigationIcon = {
-                    FilledTonalIconButton(
+                    HyperHeaderActionButton(
                         onClick = {},
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                        )
-                    ) {
-                        Icon(
-                            imageVector = if (isLeftCascadedPane) Icons.AutoMirrored.Filled.ArrowBack else Icons.Default.Close,
-                            contentDescription = "Back"
-                        )
-                    }
+                        icon = if (isLeftCascadedPane) HyperIcons.BackArrow else HyperIcons.Close,
+                        contentDescription = "Back"
+                    )
                 },
                 actions = {
                     if (node == MockCreatorNode.APP_EDITOR_MENU) {
@@ -660,8 +632,8 @@ private fun MockColorsDetailPane() {
         Spacer(Modifier.height(12.dp))
 
         val colors = listOf(
-            Color(0xFF6750A4), Color(0xFF0061A4), Color(0xFF006E1C),
-            Color(0xFFBA1A1A), Color(0xFF984061), Color(0xFF7D5260)
+            HyperUiTheme.colors.blue, HyperUiTheme.colors.green, HyperUiTheme.colors.purple,
+            HyperUiTheme.colors.orange, HyperUiTheme.colors.red, HyperUiTheme.colors.teal
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -681,7 +653,7 @@ private fun MockColorsDetailPane() {
                     contentAlignment = Alignment.Center
                 ) {
                     if (index == 0) {
-                        Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                        Icon(HyperIcons.Check, null, tint = HyperColors.HyperWhite, modifier = Modifier.size(20.dp))
                     }
                 }
             }
@@ -708,7 +680,7 @@ private fun MockColorsDetailPane() {
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Outlined.Palette, null, modifier = Modifier.size(18.dp))
+                            Icon(HyperIcons.ThemePalette, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text("Presets", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                         }
@@ -717,7 +689,7 @@ private fun MockColorsDetailPane() {
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Outlined.Colorize, null, modifier = Modifier.size(18.dp))
+                        Icon(HyperIcons.ColorDropper, null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text("Custom", style = MaterialTheme.typography.labelLarge)
                     }
@@ -736,9 +708,9 @@ private fun MockBehaviorMenuPane(selectedChild: MockCreatorNode?) {
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         val items = listOf(
-            Triple(MockCreatorNode.BEHAVIOR_ENGINE, "Rendering Engine", "Choose Xiaomi HyperOS or Android 16 Live Updates") to Icons.Outlined.Memory,
-            Triple(MockCreatorNode.BEHAVIOR_ISLAND, "Island Behavior", "Floating behavior, shade visibility & timeout") to Icons.Outlined.DisplaySettings,
-            Triple(MockCreatorNode.BEHAVIOR_TYPES, "Active Notification Types", "Select which notification categories trigger islands") to Icons.Outlined.NotificationsActive
+            Triple(MockCreatorNode.BEHAVIOR_ENGINE, "Rendering Engine", "Choose Xiaomi HyperOS or Android 16 Live Updates") to HyperIcons.Bolt,
+            Triple(MockCreatorNode.BEHAVIOR_ISLAND, "Island Behavior", "Floating behavior, shade visibility & timeout") to HyperIcons.Tune,
+            Triple(MockCreatorNode.BEHAVIOR_TYPES, "Active Notification Types", "Select which notification categories trigger islands") to HyperIcons.Notifications
         )
 
         items.forEachIndexed { index, (triple, icon) ->
@@ -794,11 +766,11 @@ private fun MockAppsListPane(selectedChild: MockCreatorNode?) {
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {},
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                shape = RoundedCornerShape(20.dp)
+                containerColor = HyperColors.XiaomiOrange,
+                contentColor = HyperColors.HyperWhite,
+                shape = RoundedCornerShape(16.dp)
             ) {
-                Icon(Icons.Rounded.Add, contentDescription = "Add App Override")
+                Icon(HyperIcons.Add, contentDescription = "Add App Override")
             }
         }
     ) { padding ->
@@ -819,7 +791,7 @@ private fun MockAppsListPane(selectedChild: MockCreatorNode?) {
                     modifier = Modifier.padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(HyperIcons.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.width(12.dp))
                     Text("Search configured apps...", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -836,7 +808,8 @@ private fun MockAppsListPane(selectedChild: MockCreatorNode?) {
                 Card(
                     onClick = {},
                     shape = if (selected) RoundedCornerShape(20.dp) else getExpressiveShape(apps.size, index, ShapeStyle.Large),
-                    border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+                    border = if (selected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+                    else BorderStroke(0.8.dp, HyperUiTheme.colors.divider.copy(alpha = if (HyperUiTheme.colors.isDark) 0.55f else 0.75f)),
                     colors = CardDefaults.cardColors(
                         containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
                         else MaterialTheme.colorScheme.surfaceContainer
@@ -853,7 +826,7 @@ private fun MockAppsListPane(selectedChild: MockCreatorNode?) {
                             color = MaterialTheme.colorScheme.primaryContainer
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Rounded.MusicNote, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                                Icon(HyperIcons.MusicNote, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                             }
                         }
                         Spacer(Modifier.width(14.dp))
@@ -868,7 +841,7 @@ private fun MockAppsListPane(selectedChild: MockCreatorNode?) {
                                 contentColor = MaterialTheme.colorScheme.onErrorContainer
                             )
                         ) {
-                            Icon(Icons.Rounded.Delete, null, modifier = Modifier.size(18.dp))
+                            Icon(HyperIcons.Delete, null, modifier = Modifier.size(18.dp))
                         }
                     }
                 }
@@ -908,12 +881,12 @@ private fun MockAppEditorMenuPane(selectedChild: MockCreatorNode?) {
         }
 
         val items = listOf(
-            Triple(MockCreatorNode.BEHAVIOR_MENU, "Engine & Behavior", "Custom per-app triggers") to Icons.Outlined.DisplaySettings,
-            Triple(MockCreatorNode.APP_COLORS, "Colors", "Custom (#1DB954)") to Icons.Outlined.ColorLens,
-            Triple(MockCreatorNode.ICONS, "Icons & Shapes", "Using theme default") to Icons.Outlined.Widgets,
-            Triple(MockCreatorNode.CALLS, "Call Style", "Using theme default") to Icons.Outlined.Call,
-            Triple(MockCreatorNode.NAVIGATION, "Navigation Layout", "Using theme default") to Icons.Outlined.Map,
-            Triple(MockCreatorNode.ACTIONS, "Smart Actions", "2 custom action rules") to Icons.Outlined.TouchApp
+            Triple(MockCreatorNode.BEHAVIOR_MENU, "Engine & Behavior", "Custom per-app triggers") to HyperIcons.Tune,
+            Triple(MockCreatorNode.APP_COLORS, "Colors", "Custom (#1DB954)") to HyperIcons.ThemePalette,
+            Triple(MockCreatorNode.ICONS, "Icons & Shapes", "Using theme default") to HyperIcons.WidgetBlocks,
+            Triple(MockCreatorNode.CALLS, "Call Style", "Using theme default") to HyperIcons.CallPhone,
+            Triple(MockCreatorNode.NAVIGATION, "Navigation Layout", "Using theme default") to HyperIcons.MapGrid,
+            Triple(MockCreatorNode.ACTIONS, "Smart Actions", "2 custom action rules") to HyperIcons.TouchTap
         )
 
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {

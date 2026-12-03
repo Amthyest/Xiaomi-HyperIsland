@@ -1,6 +1,6 @@
 package com.aakash.Xiaomihyperisland.ui.screens.settings
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,18 +16,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Android
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +30,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,18 +44,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.data.AppPreferences
 import com.aakash.Xiaomihyperisland.service.vpn.VpnDetectionMode
 import com.aakash.Xiaomihyperisland.service.vpn.VpnProviderRegistry
-import com.aakash.Xiaomihyperisland.util.toBitmap
+import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -82,6 +76,8 @@ fun VpnSettingsScreen(
     val scope = rememberCoroutineScope()
     val preferences = remember { AppPreferences(context) }
     val registry = remember { VpnProviderRegistry(context) }
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
 
     val detectionMode by preferences.vpnDetectionModeFlow.collectAsState(
         initial = VpnDetectionMode.AUTO
@@ -123,14 +119,30 @@ fun VpnSettingsScreen(
     }
 
     Scaffold(
+        containerColor = hyperColors.background,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.vpn_customization_title)) },
+                title = {
+                    Text(
+                        text = stringResource(R.string.vpn_customization_title),
+                        fontWeight = FontWeight.Bold,
+                        color = hyperColors.primaryText
+                    )
+                },
                 navigationIcon = {
-                    FilledTonalIconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                    }
-                }
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back),
+                        onClick = onBack,
+                        modifier = Modifier.padding(start = 8.dp),
+                        tint = hyperColors.primaryText,
+                        containerColor = hyperColors.surface
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = hyperColors.background,
+                    scrolledContainerColor = hyperColors.background
+                )
             )
         }
     ) { padding ->
@@ -139,19 +151,18 @@ fun VpnSettingsScreen(
                 .padding(padding)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp)
+                .padding(horizontal = 16.dp)
         ) {
-            Text(
-                stringResource(R.string.group_configuration),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.semantics { heading() }
+            ExpressiveSectionTitle(
+                text = stringResource(R.string.group_configuration),
+                accentColor = hyperColors.green
             )
-            Spacer(modifier = Modifier.height(16.dp))
 
             // Detection Mode Card
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                border = BorderStroke(0.8.dp, dividerColor),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -159,14 +170,23 @@ fun VpnSettingsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { showModeSheet = true }
-                        .padding(horizontal = 20.dp, vertical = 16.dp),
+                        .padding(horizontal = 18.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    HyperIconBadge(
+                        icon = HyperIcons.VpnKey,
+                        tint = hyperColors.green,
+                        size = 42.dp,
+                        iconSize = 20.dp,
+                        cornerRadius = 13.dp
+                    )
+                    Spacer(Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(R.string.vpn_detection_mode_title),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Medium
+                            fontWeight = FontWeight.SemiBold,
+                            color = hyperColors.primaryText
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
@@ -176,7 +196,8 @@ fun VpnSettingsScreen(
                                 VpnDetectionMode.NOTIFICATIONS_ONLY -> stringResource(R.string.vpn_detection_mode_notifications_only)
                             },
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary
+                            fontWeight = FontWeight.Medium,
+                            color = hyperColors.green
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
@@ -186,32 +207,37 @@ fun VpnSettingsScreen(
                                 VpnDetectionMode.NOTIFICATIONS_ONLY -> stringResource(R.string.vpn_detection_mode_notifications_only_desc)
                             },
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = hyperColors.secondaryText
                         )
                     }
-                    Icon(
-                        imageVector = Icons.Default.ChevronRight,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Spacer(Modifier.width(10.dp))
+                    Surface(
+                        modifier = Modifier.size(28.dp),
+                        shape = RoundedCornerShape(9.dp),
+                        color = hyperColors.background
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = HyperIcons.ChevronRight,
+                                contentDescription = null,
+                                tint = hyperColors.secondaryText,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.height(28.dp))
-
-            Text(
-                stringResource(R.string.vpn_providers_section_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.semantics { heading() }
+            ExpressiveSectionTitle(
+                text = stringResource(R.string.vpn_providers_section_title),
+                accentColor = hyperColors.blue
             )
-            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 stringResource(R.string.vpn_providers_section_desc),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = hyperColors.secondaryText
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             if (!isLoaded) {
                 Box(
@@ -220,18 +246,20 @@ fun VpnSettingsScreen(
                         .padding(vertical = 32.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(color = hyperColors.green)
                 }
             } else if (providerItems.isEmpty()) {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                    colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                    border = BorderStroke(0.8.dp, dividerColor),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                     shape = RoundedCornerShape(24.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
                         text = stringResource(R.string.vpn_no_providers_installed),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = hyperColors.secondaryText,
                         modifier = Modifier.padding(20.dp)
                     )
                 }
@@ -280,7 +308,7 @@ fun VpnSettingsScreen(
             onDismissRequest = { showModeSheet = false },
             sheetState = sheetState,
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = hyperColors.surface
         ) {
             Column(
                 modifier = Modifier
@@ -292,7 +320,7 @@ fun VpnSettingsScreen(
                     text = stringResource(R.string.vpn_detection_mode_title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = hyperColors.primaryText
                 )
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -305,10 +333,11 @@ fun VpnSettingsScreen(
                         },
                         shape = RoundedCornerShape(16.dp),
                         color = if (isSelected) {
-                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                            hyperColors.green.copy(alpha = 0.14f)
                         } else {
                             Color.Transparent
                         },
+                        border = if (isSelected) BorderStroke(0.8.dp, hyperColors.green.copy(alpha = 0.45f)) else null,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 4.dp)
@@ -328,7 +357,7 @@ fun VpnSettingsScreen(
                                     },
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                    color = if (isSelected) hyperColors.green else hyperColors.primaryText
                                 )
                                 Spacer(Modifier.height(2.dp))
                                 Text(
@@ -338,7 +367,7 @@ fun VpnSettingsScreen(
                                         VpnDetectionMode.NOTIFICATIONS_ONLY -> stringResource(R.string.vpn_detection_mode_notifications_only_desc)
                                     },
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = hyperColors.secondaryText
                                 )
                             }
                             Spacer(Modifier.width(12.dp))
@@ -367,24 +396,31 @@ private fun VpnProviderPriorityRow(
     val moveUpLabel = stringResource(R.string.cd_move_up)
     val moveDownLabel = stringResource(R.string.cd_move_down)
     val appIconDesc = stringResource(R.string.cd_app_icon, item.name)
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        shape = RoundedCornerShape(16.dp)
+        colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+        border = BorderStroke(
+            width = 0.8.dp,
+            color = if (item.enabled) hyperColors.green.copy(alpha = 0.35f) else dividerColor
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        shape = RoundedCornerShape(18.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = "#$rank",
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
+                color = hyperColors.blue,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.width(32.dp)
+                modifier = Modifier.width(34.dp)
             )
 
             AppIconLoader(packageName = item.packageName, contentDescription = appIconDesc)
@@ -395,39 +431,40 @@ private fun VpnProviderPriorityRow(
                 Text(
                     text = item.name,
                     style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    color = hyperColors.primaryText
                 )
                 Text(
                     text = item.packageName,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = hyperColors.secondaryText
                 )
             }
 
             IconButton(
                 onClick = onMoveUp,
-                modifier = Modifier.size(32.dp),
+                modifier = Modifier.size(34.dp),
                 enabled = !isFirst
             ) {
                 if (!isFirst) {
                     Icon(
-                        Icons.Default.ArrowUpward,
+                        HyperIcons.ArrowUp,
                         contentDescription = moveUpLabel,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = hyperColors.blue,
                         modifier = Modifier.size(20.dp)
                     )
                 }
             }
             IconButton(
                 onClick = onMoveDown,
-                modifier = Modifier.size(32.dp),
+                modifier = Modifier.size(34.dp),
                 enabled = !isLast
             ) {
                 if (!isLast) {
                     Icon(
-                        Icons.Default.ArrowDownward,
+                        HyperIcons.ArrowDown,
                         contentDescription = moveDownLabel,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = hyperColors.blue,
                         modifier = Modifier.size(20.dp)
                     )
                 }

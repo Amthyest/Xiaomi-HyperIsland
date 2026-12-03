@@ -1,12 +1,15 @@
 package com.aakash.Xiaomihyperisland.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -14,66 +17,87 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 
 /**
- * A Material 3 Expressive Card container for settings groups.
- * Features rounded corners (24dp) and Surface Container colors.
+ * HyperOS Spatial Bento Group Card.
+ * Features continuous squircle geometry (24dp), elevated container surface, and subtle hairline border.
  */
 @Composable
 fun ExpressiveGroupCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val colors = HyperUiTheme.colors
     Card(
         modifier = modifier.fillMaxWidth(),
-        // Expressive Design uses larger corner radii (24dp - 28dp)
         shape = RoundedCornerShape(24.dp),
-        // Use 'surfaceContainer' for a distinct but subtle background separation
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp) // Flat design
+        border = BorderStroke(
+            width = 0.8.dp,
+            color = colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
-            modifier = Modifier.padding(vertical = 8.dp), // Vertical padding for list items
+            modifier = Modifier.padding(vertical = 6.dp),
             content = content
         )
     }
 }
 
 /**
- * A standardized Section Title for settings.
+ * HyperOS Section Title with vertical accent capsule marker.
  */
 @Composable
-fun ExpressiveSectionTitle(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
-        fontWeight = FontWeight.Bold,
+fun ExpressiveSectionTitle(
+    text: String,
+    accentColor: Color = MaterialTheme.colorScheme.primary
+) {
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, bottom = 12.dp, top = 24.dp)
-            .semantics { heading() }
-    )
+            .padding(start = 8.dp, bottom = 10.dp, top = 22.dp)
+            .semantics { heading() },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .width(4.dp)
+                .height(14.dp)
+                .clip(CircleShape)
+                .background(accentColor)
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            color = accentColor,
+            fontWeight = FontWeight.Bold
+        )
+    }
 }
 
 /**
- * An Expressive Settings Item with larger touch targets and icons.
+ * HyperOS Settings Row with gradient-tinted squircle icon badge and clean directional chip.
  */
 @Composable
 fun ExpressiveSettingsItem(
@@ -82,54 +106,94 @@ fun ExpressiveSettingsItem(
     subtitle: String? = null,
     onClick: () -> Unit,
     showChevron: Boolean = true,
-    iconTint: Color = MaterialTheme.colorScheme.primary
+    iconTint: Color = MaterialTheme.colorScheme.primary,
+    trailingContent: (@Composable () -> Unit)? = null
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .defaultMinSize(minHeight = 64.dp)
             .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 16.dp), // Increased padding for "Expressive" feel
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Icon Container
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .background(iconTint.copy(alpha = 0.1f), CircleShape), // Subtle colored background behind icon
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = iconTint,
-                modifier = Modifier.size(24.dp)
-            )
-        }
+        HyperIconBadge(
+            icon = icon,
+            tint = iconTint,
+            size = 42.dp,
+            iconSize = 20.dp,
+            cornerRadius = 13.dp
+        )
 
-        Spacer(modifier = Modifier.width(16.dp))
+        Spacer(modifier = Modifier.width(14.dp))
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            if (subtitle != null) {
+            if (!subtitle.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
 
+        if (trailingContent != null) {
+            Spacer(modifier = Modifier.width(10.dp))
+            trailingContent()
+        }
+
         if (showChevron) {
+            Spacer(modifier = Modifier.width(10.dp))
+            Surface(
+                modifier = Modifier.size(28.dp),
+                shape = RoundedCornerShape(9.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = HyperIcons.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Reusable squircle navigation icon button (>= 48dp accessible touch target).
+ */
+@Composable
+fun HyperHeaderActionButton(
+    icon: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = MaterialTheme.colorScheme.onSurface,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh
+) {
+    val colors = HyperUiTheme.colors
+    Surface(
+        onClick = onClick,
+        modifier = modifier.size(44.dp),
+        shape = RoundedCornerShape(14.dp),
+        color = containerColor,
+        border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.5f else 0.7f))
+    ) {
+        Box(contentAlignment = Alignment.Center) {
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = tint,
                 modifier = Modifier.size(20.dp)
             )
         }

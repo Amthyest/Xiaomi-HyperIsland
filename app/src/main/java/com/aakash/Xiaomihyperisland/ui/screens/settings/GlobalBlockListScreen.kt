@@ -1,7 +1,7 @@
 package com.aakash.Xiaomihyperisland.ui.screens.settings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,25 +17,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Android
-import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -63,6 +57,11 @@ import com.aakash.Xiaomihyperisland.ui.components.BlocklistEditor
 import com.aakash.Xiaomihyperisland.ui.components.ExpressiveGroupCard
 import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
 import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSettingsItem
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlinx.coroutines.launch
 
 /**
@@ -78,27 +77,38 @@ fun GlobalBlocklistScreen(
     val scope = rememberCoroutineScope()
     val preferences = remember { AppPreferences(context) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
 
     val globalBlockedTerms by preferences.globalBlockedTermsFlow.collectAsState(initial = emptySet())
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = hyperColors.background,
         topBar = {
             LargeTopAppBar(
-                title = { Text(stringResource(R.string.blocked_terms)) },
+                title = {
+                    Text(
+                        text = stringResource(R.string.blocked_terms),
+                        fontWeight = FontWeight.Bold,
+                        color = hyperColors.primaryText
+                    )
+                },
                 navigationIcon = {
-                    FilledTonalIconButton(
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back),
                         onClick = onBack,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                        )
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                    }
+                        modifier = Modifier.padding(start = 8.dp),
+                        tint = hyperColors.primaryText,
+                        containerColor = hyperColors.surface
+                    )
                 },
                 scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = hyperColors.background,
+                    scrolledContainerColor = hyperColors.background
+                )
             )
         }
     ) { padding ->
@@ -110,12 +120,16 @@ fun GlobalBlocklistScreen(
                 .padding(horizontal = 16.dp)
         ) {
             // 1. GLOBAL RULES
-            ExpressiveSectionTitle(stringResource(R.string.global_rules))
+            ExpressiveSectionTitle(
+                text = stringResource(R.string.global_rules),
+                accentColor = hyperColors.alert
+            )
 
-            // GLOBAL EDITOR CARD (Custom padding inside card for editor)
+            // GLOBAL EDITOR CARD
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                shape = RoundedCornerShape(24.dp), // Expressive
+                colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                border = BorderStroke(0.8.dp, dividerColor),
+                shape = RoundedCornerShape(24.dp),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -127,17 +141,21 @@ fun GlobalBlocklistScreen(
                 }
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(12.dp))
 
             // 2. APP RULES
-            ExpressiveSectionTitle(stringResource(R.string.app_specific_rules))
+            ExpressiveSectionTitle(
+                text = stringResource(R.string.app_specific_rules),
+                accentColor = hyperColors.blue
+            )
 
-            // NAVIGATION ENTRY CARD (Reusing Expressive Component)
+            // NAVIGATION ENTRY CARD
             ExpressiveGroupCard {
                 ExpressiveSettingsItem(
-                    icon = Icons.Default.Apps,
+                    icon = HyperIcons.AppsGrid,
                     title = stringResource(R.string.app_specific_rules),
                     subtitle = stringResource(R.string.manage_app_rules_desc),
+                    iconTint = hyperColors.blue,
                     onClick = onNavigateToAppList
                 )
             }
@@ -159,25 +177,35 @@ fun BlocklistAppListScreen(
     val activeApps by viewModel.activeAppsState.collectAsState()
     var selectedApp by remember { mutableStateOf<AppInfo?>(null) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val hyperColors = HyperUiTheme.colors
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = hyperColors.background,
         topBar = {
             LargeTopAppBar(
-                title = { Text(stringResource(R.string.app_specific_rules)) },
+                title = {
+                    Text(
+                        text = stringResource(R.string.app_specific_rules),
+                        fontWeight = FontWeight.Bold,
+                        color = hyperColors.primaryText
+                    )
+                },
                 navigationIcon = {
-                    FilledTonalIconButton(
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back),
                         onClick = onBack,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                        )
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                    }
+                        modifier = Modifier.padding(start = 8.dp),
+                        tint = hyperColors.primaryText,
+                        containerColor = hyperColors.surface
+                    )
                 },
                 scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = hyperColors.background,
+                    scrolledContainerColor = hyperColors.background
+                )
             )
         }
     ) { padding ->
@@ -186,7 +214,7 @@ fun BlocklistAppListScreen(
                 .padding(padding)
                 .fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp) // Increased spacing for expressive cards
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             items(activeApps, key = { it.packageName }) { app ->
                 AppBlockItem(app = app, viewModel = viewModel) { selectedApp = app }
@@ -212,6 +240,8 @@ fun AppBlockItem(
 ) {
     val terms by viewModel.getAppBlockedTerms(app.packageName).collectAsState(initial = emptySet())
     val count = terms.size
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
 
     val subtitle = if (count > 0) {
         stringResource(R.string.blocked_terms_count, count)
@@ -219,20 +249,20 @@ fun AppBlockItem(
         stringResource(R.string.no_active_rules)
     }
 
-    val subtitleColor = if (count > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+    val subtitleColor = if (count > 0) hyperColors.alert else hyperColors.secondaryText
 
-    // Expressive Card Item
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp), // Expressive
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+        border = BorderStroke(0.8.dp, if (count > 0) hyperColors.alert.copy(alpha = 0.35f) else dividerColor),
         onClick = onClick,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
+                .padding(horizontal = 18.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (app.icon != null) {
@@ -240,41 +270,47 @@ fun AppBlockItem(
                     bitmap = app.icon.asImageBitmap(),
                     contentDescription = null,
                     modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
+                        .size(42.dp)
+                        .clip(RoundedCornerShape(12.dp))
                 )
             } else {
-                Icon(
-                    imageVector = Icons.Default.Android,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape)
-                        .padding(8.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                HyperIconBadge(
+                    icon = HyperIcons.AndroidBot,
+                    tint = hyperColors.secondaryText,
+                    size = 42.dp,
+                    iconSize = 20.dp,
+                    cornerRadius = 12.dp
                 )
             }
-            Spacer(Modifier.width(16.dp))
+            Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = app.name,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = hyperColors.primaryText
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = subtitleColor
                 )
             }
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                modifier = Modifier.size(20.dp)
-            )
+            Surface(
+                modifier = Modifier.size(28.dp),
+                shape = RoundedCornerShape(9.dp),
+                color = hyperColors.background
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = HyperIcons.ChevronRight,
+                        contentDescription = null,
+                        tint = hyperColors.secondaryText,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
         }
     }
 }
@@ -286,10 +322,18 @@ fun AppBlocklistDialog(
     onDismiss: () -> Unit
 ) {
     val blockedTerms by viewModel.getAppBlockedTerms(app.packageName).collectAsState(initial = emptySet())
+    val hyperColors = HyperUiTheme.colors
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(app.name) },
+        containerColor = hyperColors.surface,
+        title = {
+            Text(
+                text = app.name,
+                color = hyperColors.primaryText,
+                fontWeight = FontWeight.Bold
+            )
+        },
         text = {
             // Reusing existing editor component
             BlocklistEditor(
@@ -298,7 +342,14 @@ fun AppBlocklistDialog(
             )
         },
         confirmButton = {
-            Button(onClick = onDismiss) {
+            Button(
+                onClick = onDismiss,
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = hyperColors.brand,
+                    contentColor = HyperColors.HyperWhite
+                )
+            ) {
                 Text(stringResource(R.string.done))
             }
         }

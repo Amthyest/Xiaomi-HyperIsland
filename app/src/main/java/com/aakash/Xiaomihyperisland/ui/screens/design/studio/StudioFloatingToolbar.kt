@@ -1,40 +1,29 @@
 package com.aakash.Xiaomihyperisland.ui.screens.design.studio
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Redo
-import androidx.compose.material.icons.automirrored.rounded.Undo
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.CenterFocusStrong
-import androidx.compose.material.icons.rounded.GridOff
-import androidx.compose.material.icons.rounded.GridOn
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material.icons.rounded.ZoomIn
-import androidx.compose.material.icons.rounded.ZoomOut
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FloatingToolbarDefaults
-import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.aakash.Xiaomihyperisland.R
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 
-/**
- * Official Material 3 Expressive [HorizontalFloatingToolbar] with integrated FAB for the Studio Design Screen.
- *
- * Stays permanently visible alongside the primary Add FAB in the screen's FAB position,
- * providing one-tap access to Undo, Redo, Zoom controls, Grid/Wireframe toggles, and Add Element.
- */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun StudioFloatingToolbar(
     zoom: Float,
@@ -52,155 +41,133 @@ fun StudioFloatingToolbar(
     onRedo: () -> Unit = {},
     onOpenAddElement: (() -> Unit)? = null
 ) {
-    HorizontalFloatingToolbar(
-        expanded = true,
-        modifier = modifier,
-        floatingActionButton = {
-            onOpenAddElement?.let { onAdd ->
-                FloatingToolbarDefaults.VibrantFloatingActionButton(
-                    onClick = onAdd
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = stringResource(R.string.studio_add_element_title)
-                    )
-                }
-            }
-        },
-        content = {
-            // Undo
-            FilledIconButton(
-                onClick = onUndo,
-                enabled = canUndo,
-                modifier = Modifier.size(36.dp),
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.4f),
-                    disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                )
+    Row(
+        modifier = modifier
+            .navigationBarsPadding()
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = HyperColors.IslandSurface.copy(alpha = 0.94f),
+            border = BorderStroke(1.dp, HyperColors.IslandBorder),
+            shadowElevation = 10.dp
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.Undo,
-                    contentDescription = stringResource(R.string.studio_undo),
-                    modifier = Modifier.size(18.dp)
+                ToolbarIconButton(
+                    onClick = onUndo,
+                    enabled = canUndo,
+                    icon = HyperIcons.Undo,
+                    contentDescription = stringResource(R.string.studio_undo)
                 )
-            }
+                ToolbarIconButton(
+                    onClick = onRedo,
+                    enabled = canRedo,
+                    icon = HyperIcons.Redo,
+                    contentDescription = stringResource(R.string.studio_redo)
+                )
 
-            // Redo
-            FilledIconButton(
-                onClick = onRedo,
-                enabled = canRedo,
-                modifier = Modifier.size(36.dp),
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.4f),
-                    disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                )
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.Redo,
-                    contentDescription = stringResource(R.string.studio_redo),
-                    modifier = Modifier.size(18.dp)
-                )
-            }
+                ToolbarDivider()
 
-            // Divider
-            Box(
-                modifier = Modifier
-                    .padding(horizontal = 4.dp)
-                    .size(width = 1.dp, height = 20.dp)
-                    .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-            )
-
-            // Zoom Out
-            FilledIconButton(
-                onClick = onZoomOut,
-                modifier = Modifier.size(36.dp),
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    contentColor = MaterialTheme.colorScheme.onSurface
+                ToolbarIconButton(
+                    onClick = onZoomOut,
+                    icon = HyperIcons.ZoomOut,
+                    contentDescription = stringResource(R.string.studio_toolbar_zoom_out)
                 )
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.ZoomOut,
-                    contentDescription = stringResource(R.string.studio_toolbar_zoom_out),
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-
-            // Zoom Reset
-            FilledIconButton(
-                onClick = onResetZoom,
-                modifier = Modifier.size(36.dp),
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    contentColor = MaterialTheme.colorScheme.onSurface
-                )
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.CenterFocusStrong,
+                ToolbarIconButton(
+                    onClick = onResetZoom,
+                    icon = HyperIcons.ResetZoom,
                     contentDescription = stringResource(R.string.studio_toolbar_zoom_reset),
-                    modifier = Modifier.size(16.dp)
+                    active = zoom != 1f,
+                    activeColor = HyperUiTheme.colors.blue
                 )
-            }
+                ToolbarIconButton(
+                    onClick = onZoomIn,
+                    icon = HyperIcons.ZoomIn,
+                    contentDescription = stringResource(R.string.studio_toolbar_zoom_in)
+                )
 
-            // Zoom In
-            FilledIconButton(
-                onClick = onZoomIn,
-                modifier = Modifier.size(36.dp),
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    contentColor = MaterialTheme.colorScheme.onSurface
-                )
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.ZoomIn,
-                    contentDescription = stringResource(R.string.studio_toolbar_zoom_in),
-                    modifier = Modifier.size(18.dp)
-                )
-            }
+                ToolbarDivider()
 
-            // Divider
-            Box(
-                modifier = Modifier
-                    .padding(horizontal = 4.dp)
-                    .size(width = 1.dp, height = 20.dp)
-                    .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-            )
-
-            // Grid toggle
-            FilledIconButton(
-                onClick = onToggleGrid,
-                modifier = Modifier.size(36.dp),
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = if (isGridVisible) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
-                    contentColor = if (isGridVisible) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-                )
-            ) {
-                Icon(
-                    imageVector = if (isGridVisible) Icons.Rounded.GridOn else Icons.Rounded.GridOff,
+                ToolbarIconButton(
+                    onClick = onToggleGrid,
+                    icon = if (isGridVisible) HyperIcons.GridOn else HyperIcons.GridOff,
                     contentDescription = stringResource(R.string.studio_toolbar_grid),
-                    modifier = Modifier.size(18.dp)
+                    active = isGridVisible,
+                    activeColor = HyperUiTheme.colors.teal
                 )
-            }
-
-            // Wireframe / Preview toggle
-            FilledIconButton(
-                onClick = onToggleWireframe,
-                modifier = Modifier.size(36.dp),
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = if (isWireframeMode) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
-                    contentColor = if (isWireframeMode) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurface
-                )
-            ) {
-                Icon(
-                    imageVector = if (isWireframeMode) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                ToolbarIconButton(
+                    onClick = onToggleWireframe,
+                    icon = if (isWireframeMode) HyperIcons.EyeOff else HyperIcons.Eye,
                     contentDescription = stringResource(R.string.studio_toolbar_wireframe),
-                    modifier = Modifier.size(18.dp)
+                    active = isWireframeMode,
+                    activeColor = HyperUiTheme.colors.purple
                 )
             }
         }
+
+        onOpenAddElement?.let { onAdd ->
+            Surface(
+                onClick = onAdd,
+                shape = RoundedCornerShape(18.dp),
+                color = HyperUiTheme.colors.xiaomiOrange,
+                contentColor = HyperColors.HyperWhite,
+                shadowElevation = 10.dp,
+                modifier = Modifier.size(50.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = HyperIcons.Add,
+                        contentDescription = stringResource(R.string.studio_add_element_title),
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ToolbarDivider() {
+    Box(
+        modifier = Modifier
+            .padding(horizontal = 3.dp)
+            .size(width = 1.dp, height = 20.dp)
+            .background(HyperColors.IslandBorder)
     )
 }
+
+@Composable
+private fun ToolbarIconButton(
+    onClick: () -> Unit,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    contentDescription: String,
+    enabled: Boolean = true,
+    active: Boolean = false,
+    activeColor: androidx.compose.ui.graphics.Color = HyperUiTheme.colors.blue
+) {
+    FilledIconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.size(36.dp),
+        shape = RoundedCornerShape(12.dp),
+        colors = IconButtonDefaults.filledIconButtonColors(
+            containerColor = if (active) activeColor.copy(alpha = 0.22f) else HyperColors.IslandCard,
+            contentColor = if (active) activeColor else HyperColors.HyperWhite,
+            disabledContainerColor = HyperColors.IslandCard.copy(alpha = 0.45f),
+            disabledContentColor = HyperColors.HyperGray.copy(alpha = 0.45f)
+        )
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            modifier = Modifier.size(18.dp)
+        )
+    }
+}
+

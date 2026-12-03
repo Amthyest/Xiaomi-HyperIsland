@@ -40,65 +40,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Reply
-import androidx.compose.material.icons.automirrored.outlined.Subject
-import androidx.compose.material.icons.automirrored.outlined.ViewQuilt
-import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
-import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.LocalShipping
-import androidx.compose.material.icons.filled.OpenInBrowser
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.RssFeed
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.outlined.Album
-import androidx.compose.material.icons.outlined.Apps
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Brush
-import androidx.compose.material.icons.outlined.Call
-import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.outlined.Construction
-import androidx.compose.material.icons.outlined.DashboardCustomize
-import androidx.compose.material.icons.outlined.DisplaySettings
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.FilterList
-import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.Group
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.Lightbulb
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.MusicNote
-import androidx.compose.material.icons.outlined.Navigation
-import androidx.compose.material.icons.outlined.NearMe
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.PhoneInTalk
-import androidx.compose.material.icons.outlined.PlayCircle
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.Subtitles
-import androidx.compose.material.icons.outlined.TextFields
-import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.outlined.Title
-import androidx.compose.material.icons.outlined.TouchApp
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -207,6 +148,7 @@ import com.aakash.Xiaomihyperisland.models.translator.withResolvedTemplate
 import com.aakash.Xiaomihyperisland.models.widget.CustomWidgetDocument
 import com.aakash.Xiaomihyperisland.ui.components.EmptyState
 import com.aakash.Xiaomihyperisland.ui.components.EnginePreview
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.components.island.HyperOsIslandPreview
 import com.aakash.Xiaomihyperisland.ui.components.island.IslandPreviewMode
 import com.aakash.Xiaomihyperisland.ui.components.island.IslandTemplateGallery
@@ -218,6 +160,9 @@ import com.aakash.Xiaomihyperisland.ui.screens.theme.content.AppSelectionSheet
 import com.aakash.Xiaomihyperisland.ui.screens.theme.getExpressiveShape
 import com.aakash.Xiaomihyperisland.ui.screens.theme.getShapeFromId
 import com.aakash.Xiaomihyperisland.ui.screens.theme.safeParseColor
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import com.aakash.Xiaomihyperisland.util.DocumentationUrls
 import java.util.UUID
 import kotlin.math.roundToInt
@@ -648,7 +593,7 @@ fun TranslatorNothingSelectedPane() {
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = Icons.Outlined.Tune,
+                        imageVector = HyperIcons.Tune,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(40.dp)
@@ -753,17 +698,11 @@ private fun TranslatorPaneScaffold(
                     }
                 },
                 navigationIcon = {
-                    FilledTonalIconButton(
+                    HyperHeaderActionButton(
                         onClick = onBackClick,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                        )
-                    ) {
-                        Icon(
-                            imageVector = if (isLeftPane) Icons.AutoMirrored.Filled.ArrowBack else Icons.Default.Close,
-                            contentDescription = stringResource(R.string.back)
-                        )
-                    }
+                        icon = if (isLeftPane) HyperIcons.BackArrow else HyperIcons.Close,
+                        contentDescription = stringResource(R.string.back)
+                    )
                 },
                 actions = {
                     if (route == TranslatorRoute.MAIN_MENU) {
@@ -1262,7 +1201,7 @@ fun TranslatorMainList(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.Construction,
+                                imageVector = HyperIcons.Tune,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onTertiaryContainer,
                                 modifier = Modifier.size(20.dp)
@@ -1322,14 +1261,14 @@ fun TranslatorMainList(
                     }
 
                     val icon = when (route) {
-                        TranslatorRoute.APPS -> Icons.Outlined.Apps
-                        TranslatorRoute.CONDITIONS -> Icons.Outlined.FilterList
-                        TranslatorRoute.PRESENTATION -> Icons.AutoMirrored.Outlined.ViewQuilt
-                        TranslatorRoute.PILL -> Icons.Outlined.DashboardCustomize
-                        TranslatorRoute.PROGRESS -> Icons.Outlined.Speed
-                        TranslatorRoute.ACTIONS -> Icons.Outlined.TouchApp
-                        TranslatorRoute.BEHAVIOR -> Icons.Outlined.DisplaySettings
-                        else -> Icons.Outlined.AutoAwesome
+                        TranslatorRoute.APPS -> HyperIcons.AppsGrid
+                        TranslatorRoute.CONDITIONS -> HyperIcons.Tune
+                        TranslatorRoute.PRESENTATION -> HyperIcons.WidgetBlocks
+                        TranslatorRoute.PILL -> HyperIcons.IslandPill
+                        TranslatorRoute.PROGRESS -> HyperIcons.SpeedGauge
+                        TranslatorRoute.ACTIONS -> HyperIcons.TouchTap
+                        TranslatorRoute.BEHAVIOR -> HyperIcons.PhoneDevice
+                        else -> HyperIcons.SmartSpark
                     }
 
                     val title = when (route) {
@@ -1385,6 +1324,7 @@ fun TranslatorOptionCard(
     trailingContent: (@Composable () -> Unit)? = null,
     selected: Boolean = false
 ) {
+    val colors = HyperUiTheme.colors
     val containerColor = if (selected) {
         MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
     } else {
@@ -1393,7 +1333,8 @@ fun TranslatorOptionCard(
     Card(
         onClick = onClick,
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+        border = if (selected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+        else BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)),
         shape = shape,
         modifier = Modifier
             .fillMaxWidth()
@@ -1429,7 +1370,7 @@ fun TranslatorOptionCard(
                 trailingContent()
             } else {
                 Icon(
-                    Icons.AutoMirrored.Rounded.ArrowForwardIos,
+                    HyperIcons.ChevronRight,
                     null,
                     modifier = Modifier.size(16.dp),
                     tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
@@ -1484,7 +1425,7 @@ fun TranslatorLivePreviewBar(
     val textColor = if (linkedTheme?.global?.textColor != null) {
         safeParseColor(linkedTheme.global.textColor)
     } else {
-        Color.White
+        HyperColors.IslandPrimaryContent
     }
 
     val iconShapeId = linkedTheme?.global?.iconShapeId ?: "circle"
@@ -1493,7 +1434,7 @@ fun TranslatorLivePreviewBar(
     val leftSlotSource = translator.presentation.leftSlot.source.uppercase()
 
     Card(
-        colors = CardDefaults.cardColors(containerColor = Color.Black),
+        colors = CardDefaults.cardColors(containerColor = HyperColors.IslandSurface),
         shape = RoundedCornerShape(28.dp),
         modifier = Modifier
             .fillMaxWidth()
@@ -1516,16 +1457,16 @@ fun TranslatorLivePreviewBar(
                 ) {
                     if (leftSlotSource == "AVATAR") {
                         Icon(
-                            Icons.Outlined.Person,
+                            HyperIcons.PersonAvatar,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = HyperColors.IslandPrimaryContent,
                             modifier = Modifier.size(18.dp)
                         )
                     } else {
                         Icon(
-                            Icons.Outlined.AutoAwesome,
+                            HyperIcons.SmartSpark,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = HyperColors.IslandPrimaryContent,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -1572,7 +1513,7 @@ fun TranslatorLivePreviewBar(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        Icons.Outlined.Speed,
+                        HyperIcons.SpeedGauge,
                         contentDescription = null,
                         tint = highlightColor,
                         modifier = Modifier.size(14.dp)
@@ -1583,7 +1524,7 @@ fun TranslatorLivePreviewBar(
             if (translator.presentation.actionSlots.isNotEmpty()) {
                 Spacer(Modifier.width(8.dp))
                 Icon(
-                    Icons.Default.PlayArrow,
+                    HyperIcons.Play,
                     contentDescription = null,
                     tint = highlightColor,
                     modifier = Modifier.size(20.dp)
@@ -1686,7 +1627,7 @@ fun TranslatorConditionsContent(
                 }
             )
         ) {
-            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(HyperIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.translator_cond_sheet_title), fontWeight = FontWeight.SemiBold)
         }
@@ -1705,7 +1646,7 @@ fun TranslatorConditionsContent(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(
-                        Icons.Outlined.FilterList,
+                        HyperIcons.Tune,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(36.dp)
@@ -1728,7 +1669,7 @@ fun TranslatorConditionsContent(
         if (conditions.titleRegex != null) {
             ConditionPatternCard(
                 title = stringResource(R.string.translator_cond_title_regex),
-                icon = Icons.Outlined.Title,
+                icon = HyperIcons.TextFields,
                 onRemove = { onChange(conditions.copy(titleRegex = null)) }
             ) {
                 OutlinedTextField(
@@ -1744,7 +1685,7 @@ fun TranslatorConditionsContent(
         if (conditions.textRegex != null) {
             ConditionPatternCard(
                 title = stringResource(R.string.translator_cond_text_regex),
-                icon = Icons.AutoMirrored.Outlined.Subject,
+                icon = HyperIcons.ListLines,
                 onRemove = { onChange(conditions.copy(textRegex = null)) }
             ) {
                 OutlinedTextField(
@@ -1760,7 +1701,7 @@ fun TranslatorConditionsContent(
         if (conditions.subtextRegex != null) {
             ConditionPatternCard(
                 title = stringResource(R.string.translator_cond_subtext_regex),
-                icon = Icons.Outlined.Subtitles,
+                icon = HyperIcons.ListLines,
                 onRemove = { onChange(conditions.copy(subtextRegex = null)) }
             ) {
                 OutlinedTextField(
@@ -1776,7 +1717,7 @@ fun TranslatorConditionsContent(
         if (conditions.channelId != null) {
             ConditionPatternCard(
                 title = stringResource(R.string.translator_cond_channel),
-                icon = Icons.Outlined.Tune,
+                icon = HyperIcons.Tune,
                 onRemove = { onChange(conditions.copy(channelId = null)) }
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1789,7 +1730,7 @@ fun TranslatorConditionsContent(
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                         )
                     ) {
-                        Icon(Icons.Outlined.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(HyperIcons.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
                             text = conditions.channelId.ifBlank { stringResource(R.string.translator_cond_channel_select_btn) },
@@ -1817,7 +1758,7 @@ fun TranslatorConditionsContent(
         if (conditions.category != null) {
             ConditionPatternCard(
                 title = stringResource(R.string.translator_cond_category_title),
-                icon = Icons.Outlined.Category,
+                icon = HyperIcons.CategoryGrid,
                 onRemove = { onChange(conditions.copy(category = null)) }
             ) {
                 val knownCategories = listOf(
@@ -1878,7 +1819,7 @@ fun TranslatorConditionsContent(
         if (conditions.hasProgress != null) {
             ConditionPatternCard(
                 title = stringResource(R.string.translator_cond_has_progress),
-                icon = Icons.Outlined.Speed,
+                icon = HyperIcons.SpeedGauge,
                 onRemove = { onChange(conditions.copy(hasProgress = null)) }
             ) {
                 Row(
@@ -1903,7 +1844,7 @@ fun TranslatorConditionsContent(
         if (conditions.hasActions != null) {
             ConditionPatternCard(
                 title = stringResource(R.string.translator_cond_has_actions),
-                icon = Icons.Outlined.TouchApp,
+                icon = HyperIcons.TouchTap,
                 onRemove = { onChange(conditions.copy(hasActions = null)) }
             ) {
                 Row(
@@ -1929,7 +1870,7 @@ fun TranslatorConditionsContent(
         if (messaging?.senderNameRegex != null) {
             ConditionPatternCard(
                 title = stringResource(R.string.translator_cond_sender_name),
-                icon = Icons.Outlined.Person,
+                icon = HyperIcons.PersonAvatar,
                 onRemove = {
                     val updated = messaging.copy(senderNameRegex = null)
                     onChange(conditions.copy(typeSpecificConditions = typeConds.copy(messaging = updated)))
@@ -1951,7 +1892,7 @@ fun TranslatorConditionsContent(
         if (messaging?.conversationTitleRegex != null) {
             ConditionPatternCard(
                 title = stringResource(R.string.translator_cond_conv_title),
-                icon = Icons.Outlined.Forum,
+                icon = HyperIcons.MessageChat,
                 onRemove = {
                     val updated = messaging.copy(conversationTitleRegex = null)
                     onChange(conditions.copy(typeSpecificConditions = typeConds.copy(messaging = updated)))
@@ -1973,7 +1914,7 @@ fun TranslatorConditionsContent(
         if (messaging?.isGroupConversation != null) {
             ConditionPatternCard(
                 title = stringResource(R.string.translator_cond_is_group),
-                icon = Icons.Outlined.Group,
+                icon = HyperIcons.GroupUsers,
                 onRemove = {
                     val updated = messaging.copy(isGroupConversation = null)
                     onChange(conditions.copy(typeSpecificConditions = typeConds.copy(messaging = updated)))
@@ -2005,7 +1946,7 @@ fun TranslatorConditionsContent(
         if (media?.artistRegex != null) {
             ConditionPatternCard(
                 title = stringResource(R.string.translator_cond_artist),
-                icon = Icons.Outlined.MusicNote,
+                icon = HyperIcons.MusicNote,
                 onRemove = {
                     val updated = media.copy(artistRegex = null)
                     onChange(conditions.copy(typeSpecificConditions = typeConds.copy(media = updated)))
@@ -2027,7 +1968,7 @@ fun TranslatorConditionsContent(
         if (media?.albumRegex != null) {
             ConditionPatternCard(
                 title = stringResource(R.string.translator_cond_album),
-                icon = Icons.Outlined.Album,
+                icon = HyperIcons.AlbumDisc,
                 onRemove = {
                     val updated = media.copy(albumRegex = null)
                     onChange(conditions.copy(typeSpecificConditions = typeConds.copy(media = updated)))
@@ -2049,7 +1990,7 @@ fun TranslatorConditionsContent(
         if (media?.isPlaying != null) {
             ConditionPatternCard(
                 title = stringResource(R.string.translator_cond_is_playing),
-                icon = Icons.Outlined.PlayCircle,
+                icon = HyperIcons.Play,
                 onRemove = {
                     val updated = media.copy(isPlaying = null)
                     onChange(conditions.copy(typeSpecificConditions = typeConds.copy(media = updated)))
@@ -2081,7 +2022,7 @@ fun TranslatorConditionsContent(
         if (call?.callerNameRegex != null) {
             ConditionPatternCard(
                 title = stringResource(R.string.translator_cond_caller_name),
-                icon = Icons.Outlined.Call,
+                icon = HyperIcons.CallPhone,
                 onRemove = {
                     val updated = call.copy(callerNameRegex = null)
                     onChange(conditions.copy(typeSpecificConditions = typeConds.copy(call = updated)))
@@ -2103,7 +2044,7 @@ fun TranslatorConditionsContent(
         if (call?.callType != null) {
             ConditionPatternCard(
                 title = stringResource(R.string.translator_cond_call_type),
-                icon = Icons.Outlined.PhoneInTalk,
+                icon = HyperIcons.PhoneInTalk,
                 onRemove = {
                     val updated = call.copy(callType = null)
                     onChange(conditions.copy(typeSpecificConditions = typeConds.copy(call = updated)))
@@ -2140,7 +2081,7 @@ fun TranslatorConditionsContent(
         if (nav?.instructionRegex != null) {
             ConditionPatternCard(
                 title = stringResource(R.string.translator_cond_nav_instruction),
-                icon = Icons.Outlined.Navigation,
+                icon = HyperIcons.NavigationArrow,
                 onRemove = {
                     val updated = nav.copy(instructionRegex = null)
                     onChange(conditions.copy(typeSpecificConditions = typeConds.copy(navigation = updated)))
@@ -2162,7 +2103,7 @@ fun TranslatorConditionsContent(
         if (nav?.distanceRegex != null) {
             ConditionPatternCard(
                 title = stringResource(R.string.translator_cond_nav_distance),
-                icon = Icons.Outlined.NearMe,
+                icon = HyperIcons.NavigationArrow,
                 onRemove = {
                     val updated = nav.copy(distanceRegex = null)
                     onChange(conditions.copy(typeSpecificConditions = typeConds.copy(navigation = updated)))
@@ -2185,7 +2126,7 @@ fun TranslatorConditionsContent(
         if (progress?.minProgressPercent != null) {
             ConditionPatternCard(
                 title = stringResource(R.string.translator_cond_min_progress),
-                icon = Icons.Outlined.Speed,
+                icon = HyperIcons.SpeedGauge,
                 onRemove = {
                     val updated = progress.copy(minProgressPercent = null)
                     onChange(conditions.copy(typeSpecificConditions = typeConds.copy(progress = updated)))
@@ -2207,7 +2148,7 @@ fun TranslatorConditionsContent(
         if (progress?.maxProgressPercent != null) {
             ConditionPatternCard(
                 title = stringResource(R.string.translator_cond_max_progress),
-                icon = Icons.Outlined.Speed,
+                icon = HyperIcons.SpeedGauge,
                 onRemove = {
                     val updated = progress.copy(maxProgressPercent = null)
                     onChange(conditions.copy(typeSpecificConditions = typeConds.copy(progress = updated)))
@@ -2297,7 +2238,7 @@ fun ConditionPatternCard(
                     modifier = Modifier.size(28.dp)
                 ) {
                     Icon(
-                        Icons.Default.Close,
+                        HyperIcons.Close,
                         contentDescription = stringResource(R.string.translators_action_delete),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
@@ -2401,35 +2342,35 @@ fun AddConditionFieldContent(
 
     val allOptions = listOf(
         // Standard
-        ConditionFieldOption(ConditionFieldKey.TITLE_REGEX, R.string.translator_cond_title_regex, Icons.Outlined.Title, R.string.translator_cond_group_standard),
-        ConditionFieldOption(ConditionFieldKey.TEXT_REGEX, R.string.translator_cond_text_regex, Icons.AutoMirrored.Outlined.Subject, R.string.translator_cond_group_standard),
-        ConditionFieldOption(ConditionFieldKey.SUBTEXT_REGEX, R.string.translator_cond_subtext_regex, Icons.Outlined.Subtitles, R.string.translator_cond_group_standard),
-        ConditionFieldOption(ConditionFieldKey.CHANNEL_ID, R.string.translator_cond_channel, Icons.Outlined.Tune, R.string.translator_cond_group_standard),
-        ConditionFieldOption(ConditionFieldKey.CATEGORY, R.string.translator_cond_category, Icons.Outlined.Category, R.string.translator_cond_group_standard),
-        ConditionFieldOption(ConditionFieldKey.HAS_PROGRESS, R.string.translator_cond_has_progress, Icons.Outlined.Speed, R.string.translator_cond_group_standard),
-        ConditionFieldOption(ConditionFieldKey.HAS_ACTIONS, R.string.translator_cond_has_actions, Icons.Outlined.TouchApp, R.string.translator_cond_group_standard),
+        ConditionFieldOption(ConditionFieldKey.TITLE_REGEX, R.string.translator_cond_title_regex, HyperIcons.TextFields, R.string.translator_cond_group_standard),
+        ConditionFieldOption(ConditionFieldKey.TEXT_REGEX, R.string.translator_cond_text_regex, HyperIcons.ListLines, R.string.translator_cond_group_standard),
+        ConditionFieldOption(ConditionFieldKey.SUBTEXT_REGEX, R.string.translator_cond_subtext_regex, HyperIcons.ListLines, R.string.translator_cond_group_standard),
+        ConditionFieldOption(ConditionFieldKey.CHANNEL_ID, R.string.translator_cond_channel, HyperIcons.Tune, R.string.translator_cond_group_standard),
+        ConditionFieldOption(ConditionFieldKey.CATEGORY, R.string.translator_cond_category, HyperIcons.CategoryGrid, R.string.translator_cond_group_standard),
+        ConditionFieldOption(ConditionFieldKey.HAS_PROGRESS, R.string.translator_cond_has_progress, HyperIcons.SpeedGauge, R.string.translator_cond_group_standard),
+        ConditionFieldOption(ConditionFieldKey.HAS_ACTIONS, R.string.translator_cond_has_actions, HyperIcons.TouchTap, R.string.translator_cond_group_standard),
 
         // Messaging
-        ConditionFieldOption(ConditionFieldKey.SENDER_NAME_REGEX, R.string.translator_cond_sender_name, Icons.Outlined.Person, R.string.translator_cond_group_messaging),
-        ConditionFieldOption(ConditionFieldKey.CONVERSATION_TITLE_REGEX, R.string.translator_cond_conv_title, Icons.Outlined.Forum, R.string.translator_cond_group_messaging),
-        ConditionFieldOption(ConditionFieldKey.IS_GROUP_CONVERSATION, R.string.translator_cond_is_group, Icons.Outlined.Group, R.string.translator_cond_group_messaging),
+        ConditionFieldOption(ConditionFieldKey.SENDER_NAME_REGEX, R.string.translator_cond_sender_name, HyperIcons.PersonAvatar, R.string.translator_cond_group_messaging),
+        ConditionFieldOption(ConditionFieldKey.CONVERSATION_TITLE_REGEX, R.string.translator_cond_conv_title, HyperIcons.MessageChat, R.string.translator_cond_group_messaging),
+        ConditionFieldOption(ConditionFieldKey.IS_GROUP_CONVERSATION, R.string.translator_cond_is_group, HyperIcons.GroupUsers, R.string.translator_cond_group_messaging),
 
         // Media
-        ConditionFieldOption(ConditionFieldKey.ARTIST_REGEX, R.string.translator_cond_artist, Icons.Outlined.MusicNote, R.string.translator_cond_group_media),
-        ConditionFieldOption(ConditionFieldKey.ALBUM_REGEX, R.string.translator_cond_album, Icons.Outlined.Album, R.string.translator_cond_group_media),
-        ConditionFieldOption(ConditionFieldKey.IS_PLAYING, R.string.translator_cond_is_playing, Icons.Outlined.PlayCircle, R.string.translator_cond_group_media),
+        ConditionFieldOption(ConditionFieldKey.ARTIST_REGEX, R.string.translator_cond_artist, HyperIcons.MusicNote, R.string.translator_cond_group_media),
+        ConditionFieldOption(ConditionFieldKey.ALBUM_REGEX, R.string.translator_cond_album, HyperIcons.AlbumDisc, R.string.translator_cond_group_media),
+        ConditionFieldOption(ConditionFieldKey.IS_PLAYING, R.string.translator_cond_is_playing, HyperIcons.Play, R.string.translator_cond_group_media),
 
         // Call
-        ConditionFieldOption(ConditionFieldKey.CALLER_NAME_REGEX, R.string.translator_cond_caller_name, Icons.Outlined.Call, R.string.translator_cond_group_call),
-        ConditionFieldOption(ConditionFieldKey.CALL_TYPE, R.string.translator_cond_call_type, Icons.Outlined.PhoneInTalk, R.string.translator_cond_group_call),
+        ConditionFieldOption(ConditionFieldKey.CALLER_NAME_REGEX, R.string.translator_cond_caller_name, HyperIcons.CallPhone, R.string.translator_cond_group_call),
+        ConditionFieldOption(ConditionFieldKey.CALL_TYPE, R.string.translator_cond_call_type, HyperIcons.PhoneInTalk, R.string.translator_cond_group_call),
 
         // Navigation
-        ConditionFieldOption(ConditionFieldKey.NAV_INSTRUCTION_REGEX, R.string.translator_cond_nav_instruction, Icons.Outlined.Navigation, R.string.cat_nav),
-        ConditionFieldOption(ConditionFieldKey.NAV_DISTANCE_REGEX, R.string.translator_cond_nav_distance, Icons.Outlined.NearMe, R.string.cat_nav),
+        ConditionFieldOption(ConditionFieldKey.NAV_INSTRUCTION_REGEX, R.string.translator_cond_nav_instruction, HyperIcons.NavigationArrow, R.string.cat_nav),
+        ConditionFieldOption(ConditionFieldKey.NAV_DISTANCE_REGEX, R.string.translator_cond_nav_distance, HyperIcons.NavigationArrow, R.string.cat_nav),
 
         // Progress
-        ConditionFieldOption(ConditionFieldKey.MIN_PROGRESS_PERCENT, R.string.translator_cond_min_progress, Icons.Outlined.Speed, R.string.translator_cond_group_progress),
-        ConditionFieldOption(ConditionFieldKey.MAX_PROGRESS_PERCENT, R.string.translator_cond_max_progress, Icons.Outlined.Speed, R.string.translator_cond_group_progress)
+        ConditionFieldOption(ConditionFieldKey.MIN_PROGRESS_PERCENT, R.string.translator_cond_min_progress, HyperIcons.SpeedGauge, R.string.translator_cond_group_progress),
+        ConditionFieldOption(ConditionFieldKey.MAX_PROGRESS_PERCENT, R.string.translator_cond_max_progress, HyperIcons.SpeedGauge, R.string.translator_cond_group_progress)
     )
 
     val filteredOptions = allOptions.filter { opt ->
@@ -2580,7 +2521,7 @@ fun AddConditionFieldContent(
                                     )
                                     Spacer(Modifier.weight(1f))
                                     Icon(
-                                        Icons.Default.Add,
+                                        HyperIcons.Add,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(18.dp)
@@ -2632,10 +2573,10 @@ fun TranslatorPresentationContent(
             PresentationMode.RAW_PARAM_V2 -> stringResource(R.string.translator_raw_param_banner_desc)
         }
         val currentModeIcon = when (presentation.mode) {
-            PresentationMode.STANDARD -> Icons.AutoMirrored.Outlined.ViewQuilt
-            PresentationMode.TEMPLATE -> Icons.Outlined.DashboardCustomize
-            PresentationMode.WIDGET -> Icons.Outlined.Widgets
-            PresentationMode.RAW_PARAM_V2 -> Icons.Outlined.Construction
+            PresentationMode.STANDARD -> HyperIcons.WidgetBlocks
+            PresentationMode.TEMPLATE -> HyperIcons.IslandPill
+            PresentationMode.WIDGET -> HyperIcons.WidgetBlocks
+            PresentationMode.RAW_PARAM_V2 -> HyperIcons.Tune
         }
 
         Card(
@@ -2769,7 +2710,7 @@ fun TranslatorPresentationContent(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    Icons.Outlined.DashboardCustomize,
+                                    HyperIcons.IslandPill,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onTertiary,
                                     modifier = Modifier.size(14.dp)
@@ -2804,7 +2745,7 @@ fun TranslatorPresentationContent(
                         ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Outlined.DashboardCustomize, null, modifier = Modifier.size(18.dp))
+                        Icon(HyperIcons.IslandPill, null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         val pickedTemplate = IslandTemplateCatalog.find(presentation.templateId)
                         Text(
@@ -2856,7 +2797,7 @@ fun TranslatorPresentationContent(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    Icons.Outlined.Widgets,
+                                    HyperIcons.WidgetBlocks,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onTertiary,
                                     modifier = Modifier.size(14.dp)
@@ -2891,7 +2832,7 @@ fun TranslatorPresentationContent(
                         ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Outlined.Widgets, null, modifier = Modifier.size(18.dp))
+                        Icon(HyperIcons.WidgetBlocks, null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
                             text = selectedDoc?.canvas?.let { "${it.name} (${it.heightDp}dp)" }
@@ -2937,7 +2878,7 @@ fun TranslatorPresentationContent(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    Icons.Outlined.Palette,
+                                    HyperIcons.ThemePalette,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                     modifier = Modifier.size(20.dp)
@@ -2982,7 +2923,7 @@ fun TranslatorPresentationContent(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                Icons.Outlined.Brush,
+                                HyperIcons.DesignStudio,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
@@ -3022,9 +2963,9 @@ fun TranslatorPresentationContent(
                 else -> stringResource(R.string.translator_pres_icon_source_app)
             }
             val currentIconVector = when (currentIconSourceKey) {
-                "AVATAR" -> Icons.Outlined.Person
-                "HIDDEN" -> Icons.Outlined.Image
-                else -> Icons.Outlined.AutoAwesome
+                "AVATAR" -> HyperIcons.PersonAvatar
+                "HIDDEN" -> HyperIcons.ImageGlyph
+                else -> HyperIcons.SmartSpark
             }
 
             Card(
@@ -3049,7 +2990,7 @@ fun TranslatorPresentationContent(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    Icons.Outlined.Image,
+                                    HyperIcons.ImageGlyph,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                     modifier = Modifier.size(20.dp)
@@ -3143,7 +3084,7 @@ fun TranslatorPresentationContent(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            Icons.Outlined.TextFields,
+                            HyperIcons.TextFields,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(22.dp)
@@ -3317,7 +3258,7 @@ fun TranslatorTemplateFieldWithChips(
                         label = { Text(token, style = MaterialTheme.typography.labelSmall) },
                         trailingIcon = {
                             Icon(
-                                Icons.Default.Close,
+                                HyperIcons.Close,
                                 contentDescription = "Remove $token",
                                 modifier = Modifier.size(14.dp)
                             )
@@ -3397,17 +3338,17 @@ fun PresentationModeSelectionContent(
         Triple(
             PresentationMode.STANDARD,
             Pair(R.string.translator_pres_mode_standard, R.string.translator_pres_mode_standard_desc),
-            Icons.AutoMirrored.Outlined.ViewQuilt
+            HyperIcons.WidgetBlocks
         ),
         Triple(
             PresentationMode.TEMPLATE,
             Pair(R.string.translator_pres_mode_template, R.string.translator_pres_mode_template_desc),
-            Icons.Outlined.DashboardCustomize
+            HyperIcons.IslandPill
         ),
         Triple(
             PresentationMode.WIDGET,
             Pair(R.string.translator_pres_mode_widget, R.string.translator_pres_mode_widget_desc),
-            Icons.Outlined.Widgets
+            HyperIcons.WidgetBlocks
         )
     )
 
@@ -3423,7 +3364,7 @@ fun PresentationModeSelectionContent(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
-                    Icons.AutoMirrored.Outlined.ViewQuilt,
+                    HyperIcons.WidgetBlocks,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)
@@ -3496,7 +3437,7 @@ fun PresentationModeSelectionContent(
                         if (isSelected) {
                             Spacer(Modifier.width(12.dp))
                             Icon(
-                                Icons.Default.Check,
+                                HyperIcons.Check,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -3553,7 +3494,7 @@ fun ThemeSelectionContent(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
-                    Icons.Outlined.Palette,
+                    HyperIcons.ThemePalette,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)
@@ -3597,7 +3538,7 @@ fun ThemeSelectionContent(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    Icons.Outlined.AutoAwesome,
+                                    HyperIcons.SmartSpark,
                                     contentDescription = null,
                                     tint = if (isActiveSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
                                     modifier = Modifier.size(20.dp)
@@ -3620,7 +3561,7 @@ fun ThemeSelectionContent(
                         if (isActiveSelected) {
                             Spacer(Modifier.width(12.dp))
                             Icon(
-                                Icons.Default.Check,
+                                HyperIcons.Check,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -3675,7 +3616,7 @@ fun ThemeSelectionContent(
                         if (isSelected) {
                             Spacer(Modifier.width(12.dp))
                             Icon(
-                                Icons.Default.Check,
+                                HyperIcons.Check,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -3729,7 +3670,7 @@ fun TemplateSelectionContent(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
-                    Icons.Outlined.DashboardCustomize,
+                    HyperIcons.IslandPill,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)
@@ -3810,7 +3751,7 @@ fun WidgetSelectionContent(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
-                    Icons.Outlined.Widgets,
+                    HyperIcons.WidgetBlocks,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)
@@ -3847,7 +3788,7 @@ fun WidgetSelectionContent(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(
-                    Icons.Outlined.Widgets,
+                    HyperIcons.WidgetBlocks,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                     modifier = Modifier.size(40.dp)
@@ -3920,7 +3861,7 @@ fun WidgetSelectionContent(
                             if (isSelected) {
                                 Spacer(Modifier.width(12.dp))
                                 Icon(
-                                    Icons.Default.Check,
+                                    HyperIcons.Check,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary
                                 )
@@ -3964,9 +3905,9 @@ fun LeftIconSelectionContent(
     onSourceSelected: (String) -> Unit
 ) {
     val options = listOf(
-        Triple("APP_ICON", R.string.translator_pres_icon_source_app, Icons.Outlined.AutoAwesome),
-        Triple("AVATAR", R.string.translator_pres_icon_source_avatar, Icons.Outlined.Person),
-        Triple("HIDDEN", R.string.translator_pres_icon_source_hidden, Icons.Outlined.Image)
+        Triple("APP_ICON", R.string.translator_pres_icon_source_app, HyperIcons.SmartSpark),
+        Triple("AVATAR", R.string.translator_pres_icon_source_avatar, HyperIcons.PersonAvatar),
+        Triple("HIDDEN", R.string.translator_pres_icon_source_hidden, HyperIcons.ImageGlyph)
     )
 
     Column(
@@ -3981,7 +3922,7 @@ fun LeftIconSelectionContent(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
-                    Icons.Outlined.Image,
+                    HyperIcons.ImageGlyph,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)
@@ -4053,7 +3994,7 @@ fun LeftIconSelectionContent(
                         if (isSelected) {
                             Spacer(Modifier.width(12.dp))
                             Icon(
-                                Icons.Default.Check,
+                                HyperIcons.Check,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -4111,7 +4052,7 @@ fun TranslatorProgressContent(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Outlined.Tune,
+                                HyperIcons.Tune,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
@@ -4134,7 +4075,7 @@ fun TranslatorProgressContent(
                     }
                 }
                 Icon(
-                    Icons.AutoMirrored.Rounded.ArrowForwardIos,
+                    HyperIcons.ChevronRight,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(16.dp)
@@ -4165,10 +4106,10 @@ fun TranslatorProgressContent(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             val typeIcon = when (progressSlot.type) {
-                                ProgressSlotType.NONE -> Icons.Outlined.VisibilityOff
-                                ProgressSlotType.PROGRESS_BAR -> Icons.Outlined.Speed
-                                ProgressSlotType.WAYPOINT -> Icons.Outlined.Navigation
-                                ProgressSlotType.TIMER -> Icons.Outlined.Timer
+                                ProgressSlotType.NONE -> HyperIcons.EyeOff
+                                ProgressSlotType.PROGRESS_BAR -> HyperIcons.SpeedGauge
+                                ProgressSlotType.WAYPOINT -> HyperIcons.NavigationArrow
+                                ProgressSlotType.TIMER -> HyperIcons.TimerWatch
                             }
                             Icon(
                                 typeIcon,
@@ -4280,7 +4221,7 @@ fun TranslatorProgressContent(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    Icons.Outlined.Timer,
+                                    HyperIcons.TimerWatch,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(20.dp)
@@ -4444,7 +4385,7 @@ fun TranslatorProgressContent(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Outlined.Tune,
+                                HyperIcons.Tune,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.size(20.dp)
@@ -4498,7 +4439,7 @@ fun TranslatorProgressContent(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    Icons.Outlined.TextFields,
+                                    HyperIcons.TextFields,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(20.dp)
@@ -4618,7 +4559,7 @@ fun ProgressGuideSheet(
         title = stringResource(R.string.icons_group_progress),
         description = stringResource(R.string.feature_guides_redirect_desc),
         docsUrl = DocumentationUrls.CUSTOM_TRANSLATORS_DOCS,
-        icon = Icons.Outlined.Speed
+        icon = HyperIcons.SpeedGauge
     )
 }
 
@@ -4657,22 +4598,22 @@ fun ProgressSlotTypeSelectionContent(
         Triple(
             ProgressSlotType.NONE,
             Pair(R.string.translator_prog_type_none, R.string.translator_prog_type_none_desc),
-            Icons.Outlined.VisibilityOff
+            HyperIcons.EyeOff
         ),
         Triple(
             ProgressSlotType.PROGRESS_BAR,
             Pair(R.string.translator_prog_type_bar, R.string.translator_prog_type_bar_desc),
-            Icons.Outlined.Speed
+            HyperIcons.SpeedGauge
         ),
         Triple(
             ProgressSlotType.WAYPOINT,
             Pair(R.string.translator_prog_type_waypoint, R.string.translator_prog_type_waypoint_desc),
-            Icons.Outlined.Navigation
+            HyperIcons.NavigationArrow
         ),
         Triple(
             ProgressSlotType.TIMER,
             Pair(R.string.translator_prog_type_timer, R.string.translator_prog_type_timer_desc),
-            Icons.Outlined.Timer
+            HyperIcons.TimerWatch
         )
     )
 
@@ -4688,7 +4629,7 @@ fun ProgressSlotTypeSelectionContent(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
-                    Icons.Outlined.Speed,
+                    HyperIcons.SpeedGauge,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)
@@ -4761,7 +4702,7 @@ fun ProgressSlotTypeSelectionContent(
                         if (isSelected) {
                             Spacer(Modifier.width(12.dp))
                             Icon(
-                                Icons.Default.Check,
+                                HyperIcons.Check,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -4817,7 +4758,7 @@ fun TranslatorActionsContent(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Outlined.TouchApp,
+                                HyperIcons.TouchTap,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
@@ -4840,7 +4781,7 @@ fun TranslatorActionsContent(
                     }
                 }
                 Icon(
-                    Icons.AutoMirrored.Rounded.ArrowForwardIos,
+                    HyperIcons.ChevronRight,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(16.dp)
@@ -4876,7 +4817,7 @@ fun TranslatorActionsContent(
                 },
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(HyperIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.translator_actions_add_slot))
             }
@@ -4885,7 +4826,7 @@ fun TranslatorActionsContent(
         // --- 3. EMPTY STATE OR SLOTS LIST ---
         if (actionSlots.isEmpty()) {
             EmptyState(
-                icon = Icons.Outlined.TouchApp,
+                icon = HyperIcons.TouchTap,
                 title = stringResource(R.string.translator_actions_empty_title),
                 description = stringResource(R.string.translator_actions_empty_desc),
                 modifier = Modifier.padding(top = 24.dp)
@@ -4964,7 +4905,7 @@ fun TranslatorActionsContent(
                                     modifier = Modifier.size(32.dp)
                                 ) {
                                     Icon(
-                                        Icons.Default.ArrowUpward,
+                                        HyperIcons.ArrowUp,
                                         contentDescription = "Move Up",
                                         tint = if (index > 0) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outlineVariant,
                                         modifier = Modifier.size(16.dp)
@@ -4986,7 +4927,7 @@ fun TranslatorActionsContent(
                                     modifier = Modifier.size(32.dp)
                                 ) {
                                     Icon(
-                                        Icons.Default.ArrowDownward,
+                                        HyperIcons.ArrowDown,
                                         contentDescription = "Move Down",
                                         tint = if (index < actionSlots.size - 1) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outlineVariant,
                                         modifier = Modifier.size(16.dp)
@@ -5003,7 +4944,7 @@ fun TranslatorActionsContent(
                                     modifier = Modifier.size(32.dp)
                                 ) {
                                     Icon(
-                                        imageVector = if (slot.isVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                                        imageVector = if (slot.isVisible) HyperIcons.Eye else HyperIcons.EyeOff,
                                         contentDescription = if (slot.isVisible) "Hide Action" else "Show Action",
                                         tint = if (slot.isVisible) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                                         modifier = Modifier.size(18.dp)
@@ -5020,7 +4961,7 @@ fun TranslatorActionsContent(
                                     modifier = Modifier.size(32.dp)
                                 ) {
                                     Icon(
-                                        Icons.Default.Delete,
+                                        HyperIcons.Delete,
                                         contentDescription = stringResource(R.string.translator_actions_remove_slot),
                                         tint = MaterialTheme.colorScheme.error,
                                         modifier = Modifier.size(18.dp)
@@ -5046,12 +4987,12 @@ fun TranslatorActionsContent(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 val (sourceTitleRes, sourceIcon) = when (slot.source) {
-                                    ActionSource.NOTIFICATION_ACTION -> Pair(R.string.translator_actions_source_notif_title, Icons.Outlined.TouchApp)
-                                    ActionSource.SMART_ACTION -> Pair(R.string.translator_actions_source_smart_title, Icons.Outlined.AutoAwesome)
+                                    ActionSource.NOTIFICATION_ACTION -> Pair(R.string.translator_actions_source_notif_title, HyperIcons.TouchTap)
+                                    ActionSource.SMART_ACTION -> Pair(R.string.translator_actions_source_smart_title, HyperIcons.SmartSpark)
                                     ActionSource.INLINE_REPLY -> Pair(R.string.translator_actions_source_reply_title,
-                                        Icons.AutoMirrored.Filled.Reply
+                                        HyperIcons.ReplyArrow
                                     )
-                                    ActionSource.CUSTOM_BROADCAST -> Pair(R.string.translator_actions_source_broadcast_title, Icons.Default.RssFeed)
+                                    ActionSource.CUSTOM_BROADCAST -> Pair(R.string.translator_actions_source_broadcast_title, HyperIcons.RssFeed)
                                 }
 
                                 Row(
@@ -5121,11 +5062,11 @@ fun TranslatorActionsContent(
                                             null -> R.string.translator_actions_smart_otp
                                         }
                                         val smartIcon = when (slot.smartActionType) {
-                                            SmartActionType.OTP_COPY -> Icons.Default.ContentCopy
-                                            SmartActionType.OPEN_URL -> Icons.Default.OpenInBrowser
-                                            SmartActionType.DIAL_NUMBER -> Icons.Default.Call
-                                            SmartActionType.TRACK_PACKAGE -> Icons.Default.LocalShipping
-                                            null -> Icons.Default.ContentCopy
+                                            SmartActionType.OTP_COPY -> HyperIcons.CopyText
+                                            SmartActionType.OPEN_URL -> HyperIcons.OpenExternal
+                                            SmartActionType.DIAL_NUMBER -> HyperIcons.CallPhone
+                                            SmartActionType.TRACK_PACKAGE -> HyperIcons.DeliveryBox
+                                            null -> HyperIcons.CopyText
                                         }
 
                                         Row(
@@ -5162,7 +5103,7 @@ fun TranslatorActionsContent(
                                         }
 
                                         Icon(
-                                            Icons.AutoMirrored.Rounded.ArrowForwardIos,
+                                            HyperIcons.ChevronRight,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(14.dp)
@@ -5289,7 +5230,7 @@ fun TranslatorActionsContent(
                                 }
 
                                 Icon(
-                                    Icons.AutoMirrored.Rounded.ArrowForwardIos,
+                                    HyperIcons.ChevronRight,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(14.dp)
@@ -5389,7 +5330,7 @@ fun ActionGuideSheet(
         title = stringResource(R.string.translator_actions_title),
         description = stringResource(R.string.feature_guides_redirect_desc),
         docsUrl = DocumentationUrls.SMART_ACTIONS_DOCS,
-        icon = Icons.Outlined.TouchApp
+        icon = HyperIcons.TouchTap
     )
 }
 
@@ -5427,22 +5368,22 @@ fun ActionSourceSelectionContent(
         Triple(
             ActionSource.NOTIFICATION_ACTION,
             Pair(R.string.translator_actions_source_notif_title, R.string.translator_actions_source_notif_desc),
-            Icons.Outlined.TouchApp
+            HyperIcons.TouchTap
         ),
         Triple(
             ActionSource.SMART_ACTION,
             Pair(R.string.translator_actions_source_smart_title, R.string.translator_actions_source_smart_desc),
-            Icons.Outlined.AutoAwesome
+            HyperIcons.SmartSpark
         ),
         Triple(
             ActionSource.INLINE_REPLY,
             Pair(R.string.translator_actions_source_reply_title, R.string.translator_actions_source_reply_desc),
-            Icons.AutoMirrored.Filled.Reply
+            HyperIcons.ReplyArrow
         ),
         Triple(
             ActionSource.CUSTOM_BROADCAST,
             Pair(R.string.translator_actions_source_broadcast_title, R.string.translator_actions_source_broadcast_desc),
-            Icons.Default.RssFeed
+            HyperIcons.RssFeed
         )
     )
 
@@ -5458,7 +5399,7 @@ fun ActionSourceSelectionContent(
             modifier = Modifier.fillMaxWidth()
         ) {
             Icon(
-                Icons.Outlined.TouchApp,
+                HyperIcons.TouchTap,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(24.dp)
@@ -5524,7 +5465,7 @@ fun ActionSourceSelectionContent(
                         if (isSelected) {
                             Spacer(Modifier.width(12.dp))
                             Icon(
-                                Icons.Default.Check,
+                                HyperIcons.Check,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -5569,22 +5510,22 @@ fun SmartActionTypeSelectionContent(
         Triple(
             SmartActionType.OTP_COPY,
             Pair(R.string.translator_actions_smart_otp, R.string.translator_actions_smart_otp_desc),
-            Icons.Default.ContentCopy
+            HyperIcons.CopyText
         ),
         Triple(
             SmartActionType.OPEN_URL,
             Pair(R.string.translator_actions_smart_url, R.string.translator_actions_smart_url_desc),
-            Icons.Default.OpenInBrowser
+            HyperIcons.OpenExternal
         ),
         Triple(
             SmartActionType.DIAL_NUMBER,
             Pair(R.string.translator_actions_smart_dial, R.string.translator_actions_smart_dial_desc),
-            Icons.Default.Call
+            HyperIcons.CallPhone
         ),
         Triple(
             SmartActionType.TRACK_PACKAGE,
             Pair(R.string.translator_actions_smart_track, R.string.translator_actions_smart_track_desc),
-            Icons.Default.LocalShipping
+            HyperIcons.DeliveryBox
         )
     )
 
@@ -5600,7 +5541,7 @@ fun SmartActionTypeSelectionContent(
             modifier = Modifier.fillMaxWidth()
         ) {
             Icon(
-                Icons.Outlined.AutoAwesome,
+                HyperIcons.SmartSpark,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(24.dp)
@@ -5666,7 +5607,7 @@ fun SmartActionTypeSelectionContent(
                         if (isSelected) {
                             Spacer(Modifier.width(12.dp))
                             Icon(
-                                Icons.Default.Check,
+                                HyperIcons.Check,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -5711,17 +5652,17 @@ fun ActionDisplayModeSelectionContent(
         Triple(
             ActionDisplayMode.ICON_ONLY,
             R.string.translator_actions_display_mode_icon,
-            Icons.Outlined.AutoAwesome
+            HyperIcons.SmartSpark
         ),
         Triple(
             ActionDisplayMode.TEXT_ONLY,
             R.string.translator_actions_display_mode_text,
-            Icons.Outlined.TextFields
+            HyperIcons.TextFields
         ),
         Triple(
             ActionDisplayMode.ICON_AND_TEXT,
             R.string.translator_actions_display_mode_both,
-            Icons.AutoMirrored.Outlined.ViewQuilt
+            HyperIcons.WidgetBlocks
         )
     )
 
@@ -5737,7 +5678,7 @@ fun ActionDisplayModeSelectionContent(
             modifier = Modifier.fillMaxWidth()
         ) {
             Icon(
-                Icons.Outlined.DisplaySettings,
+                HyperIcons.PhoneDevice,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(24.dp)
@@ -5797,7 +5738,7 @@ fun ActionDisplayModeSelectionContent(
                         if (isSelected) {
                             Spacer(Modifier.width(12.dp))
                             Icon(
-                                Icons.Default.Check,
+                                HyperIcons.Check,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -5867,7 +5808,7 @@ fun TranslatorBehaviorContent(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Outlined.Tune,
+                                HyperIcons.Tune,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(22.dp)
@@ -5897,7 +5838,7 @@ fun TranslatorBehaviorContent(
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                 ) {
-                    Icon(Icons.Outlined.TouchApp, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(HyperIcons.TouchTap, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.documentation_title),
@@ -5947,7 +5888,7 @@ fun TranslatorBehaviorContent(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    Icons.Outlined.Tune,
+                                    HyperIcons.Tune,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                     modifier = Modifier.size(20.dp)
@@ -6013,7 +5954,7 @@ fun TranslatorBehaviorContent(
                     // Header with Switch
                     Row(verticalAlignment = Alignment.Top) {
                         Icon(
-                            Icons.Default.AccessTime,
+                            HyperIcons.Clock,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -6107,7 +6048,7 @@ fun TranslatorBehaviorContent(
                 Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
                     Row(verticalAlignment = Alignment.Top) {
                         Icon(
-                            Icons.Default.Visibility,
+                            HyperIcons.Eye,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -6215,7 +6156,7 @@ fun TranslatorBehaviorContent(
                     verticalAlignment = Alignment.Top
                 ) {
                     Icon(
-                        Icons.Default.Layers,
+                        HyperIcons.Layers,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -6252,7 +6193,7 @@ fun TranslatorBehaviorContent(
                     verticalAlignment = Alignment.Top
                 ) {
                     Icon(
-                        Icons.Outlined.Lock,
+                        HyperIcons.Lock,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -6299,7 +6240,7 @@ fun TranslatorBehaviorContent(
                     verticalAlignment = Alignment.Top
                 ) {
                     Icon(
-                        Icons.Default.DeleteSweep,
+                        HyperIcons.DeleteSweep,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -6337,7 +6278,7 @@ fun TranslatorBehaviorContent(
                     verticalAlignment = Alignment.Top
                 ) {
                     Icon(
-                        Icons.Default.DeleteSweep,
+                        HyperIcons.DeleteSweep,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -6376,7 +6317,7 @@ fun TranslatorBehaviorContent(
                     verticalAlignment = Alignment.Top
                 ) {
                     Icon(
-                        Icons.AutoMirrored.Filled.Reply,
+                        HyperIcons.ReplyArrow,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -6498,7 +6439,7 @@ fun TranslatorEngineSelectionContent(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
-                    Icons.Outlined.Tune,
+                    HyperIcons.Tune,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)
@@ -6542,9 +6483,9 @@ fun TranslatorEngineSelectionContent(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     when (mode) {
-                                        EngineMode.INHERIT -> Icons.Outlined.Tune
-                                        EngineMode.CUSTOM_ISLAND -> Icons.Outlined.DashboardCustomize
-                                        EngineMode.NATIVE_LIVE_UPDATE -> Icons.Outlined.Notifications
+                                        EngineMode.INHERIT -> HyperIcons.Tune
+                                        EngineMode.CUSTOM_ISLAND -> HyperIcons.IslandPill
+                                        EngineMode.NATIVE_LIVE_UPDATE -> HyperIcons.Notifications
                                     },
                                     contentDescription = null,
                                     tint = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
@@ -6568,7 +6509,7 @@ fun TranslatorEngineSelectionContent(
                         if (isSelected) {
                             Spacer(Modifier.width(12.dp))
                             Icon(
-                                Icons.Default.Check,
+                                HyperIcons.Check,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -6590,7 +6531,7 @@ fun TranslatorBehaviorGuideSheet(
         title = stringResource(R.string.island_behavior_title),
         description = stringResource(R.string.feature_guides_redirect_desc),
         docsUrl = DocumentationUrls.CUSTOM_TRANSLATORS_DOCS,
-        icon = Icons.Outlined.TouchApp
+        icon = HyperIcons.TouchTap
     )
 }
 
@@ -6635,7 +6576,7 @@ fun TranslatorAppsContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        Icons.Outlined.Apps,
+                        HyperIcons.AppsGrid,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(24.dp)
@@ -6705,7 +6646,7 @@ fun TranslatorAppsContent(
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(HyperIcons.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
                             Text(stringResource(R.string.translator_select_apps_action))
                         }
@@ -6715,7 +6656,7 @@ fun TranslatorAppsContent(
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(HyperIcons.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
                             Text(stringResource(R.string.translator_select_system_apps_action))
                         }
@@ -6756,7 +6697,7 @@ fun TranslatorAppsContent(
                                         },
                                         modifier = Modifier.size(32.dp)
                                     ) {
-                                        Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+                                        Icon(HyperIcons.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
                                     }
                                 }
                             }
@@ -6788,7 +6729,7 @@ fun TranslatorAppsContent(
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(
-                            Icons.Outlined.Notifications,
+                            HyperIcons.Notifications,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(24.dp)
@@ -6830,7 +6771,7 @@ fun TranslatorAppsContent(
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                         )
                     ) {
-                        Icon(Icons.Outlined.Category, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(HyperIcons.CategoryGrid, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
                             text = if (translator.targetNotificationTypes.isEmpty()) {
@@ -6858,7 +6799,7 @@ fun TranslatorAppsContent(
                                     },
                                     label = { Text(label) },
                                     trailingIcon = {
-                                        Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(14.dp))
+                                        Icon(HyperIcons.Close, contentDescription = null, modifier = Modifier.size(14.dp))
                                     },
                                     colors = FilterChipDefaults.filterChipColors(
                                         selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -7266,11 +7207,11 @@ fun NotificationChannelSelectionContent(
             value = searchQuery,
             onValueChange = { searchQuery = it },
             placeholder = { Text(stringResource(R.string.translator_cond_channel_search_hint)) },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            leadingIcon = { Icon(HyperIcons.Search, contentDescription = null) },
             trailingIcon = {
                 if (searchQuery.isNotEmpty()) {
                     IconButton(onClick = { searchQuery = "" }) {
-                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cancel))
+                        Icon(HyperIcons.Close, contentDescription = stringResource(R.string.cancel))
                     }
                 }
             },
@@ -7327,7 +7268,7 @@ fun NotificationChannelSelectionContent(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.Tune,
+                                imageVector = HyperIcons.Tune,
                                 contentDescription = null,
                                 tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(24.dp)
@@ -7354,7 +7295,7 @@ fun NotificationChannelSelectionContent(
                             }
                             if (isSelected) {
                                 Icon(
-                                    imageVector = Icons.Filled.Check,
+                                    imageVector = HyperIcons.Check,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(20.dp)
@@ -7450,7 +7391,7 @@ fun TranslatorMetadataSheet(
                         modifier = Modifier.size(36.dp)
                     ) {
                         Icon(
-                            Icons.Outlined.Edit,
+                            HyperIcons.Edit,
                             contentDescription = stringResource(R.string.translator_btn_edit_meta),
                             modifier = Modifier.size(18.dp)
                         )
@@ -7497,7 +7438,7 @@ fun TranslatorMetadataSheet(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = Icons.Outlined.Speed,
+                                imageVector = HyperIcons.SpeedGauge,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.size(24.dp)
@@ -7542,7 +7483,7 @@ fun TranslatorMetadataSheet(
                         modifier = Modifier.size(36.dp)
                     ) {
                         Icon(
-                            Icons.Outlined.Edit,
+                            HyperIcons.Edit,
                             contentDescription = stringResource(R.string.translator_btn_edit_meta),
                             modifier = Modifier.size(18.dp)
                         )
@@ -7755,7 +7696,7 @@ fun TranslatorPrioritySheet(
                             },
                             modifier = Modifier.size(48.dp)
                         ) {
-                            Icon(Icons.Default.Remove, contentDescription = "Decrease Priority")
+                            Icon(HyperIcons.Minus, contentDescription = "Decrease Priority")
                         }
 
                         OutlinedTextField(
@@ -7783,7 +7724,7 @@ fun TranslatorPrioritySheet(
                             },
                             modifier = Modifier.size(48.dp)
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = "Increase Priority")
+                            Icon(HyperIcons.Add, contentDescription = "Increase Priority")
                         }
                     }
 
@@ -7836,7 +7777,7 @@ fun TranslatorPrioritySheet(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Outlined.Lightbulb,
+                                HyperIcons.Lightbulb,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(20.dp)
@@ -7857,7 +7798,7 @@ fun TranslatorPrioritySheet(
                         )
                     }
                     Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowForwardIos,
+                        imageVector = HyperIcons.ChevronRight,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(14.dp)
@@ -8390,7 +8331,7 @@ fun TranslatorPillContent(
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer
             )
         ) {
-            Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(HyperIcons.SmartSpark, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(
                 stringResource(R.string.documentation_title),
@@ -8442,11 +8383,11 @@ fun TranslatorPillContent(
                             Icon(
                                 when (leftDesign) {
                                     PillLeftDesign.ICON_ONLY,
-                                    PillLeftDesign.ICON_AND_TEXT -> Icons.Outlined.AutoAwesome
-                                    PillLeftDesign.AVATAR -> Icons.Outlined.Person
-                                    PillLeftDesign.TEXT_ONLY -> Icons.Outlined.TextFields
-                                    PillLeftDesign.MEDIA -> Icons.Outlined.MusicNote
-                                    PillLeftDesign.HIDDEN -> Icons.Outlined.VisibilityOff
+                                    PillLeftDesign.ICON_AND_TEXT -> HyperIcons.SmartSpark
+                                    PillLeftDesign.AVATAR -> HyperIcons.PersonAvatar
+                                    PillLeftDesign.TEXT_ONLY -> HyperIcons.TextFields
+                                    PillLeftDesign.MEDIA -> HyperIcons.MusicNote
+                                    PillLeftDesign.HIDDEN -> HyperIcons.EyeOff
                                 },
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -8476,7 +8417,7 @@ fun TranslatorPillContent(
                         )
                     }
                     Icon(
-                        imageVector = Icons.Default.ChevronRight,
+                        imageVector = HyperIcons.ChevronRight,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -8515,20 +8456,20 @@ fun TranslatorPillContent(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 when (rightDesign) {
-                                    PillRightDesign.AUTO -> Icons.Outlined.Tune
-                                    PillRightDesign.OTP_CODE -> Icons.Outlined.Lock
-                                    PillRightDesign.BOARDING_PASS -> Icons.Outlined.Navigation
-                                    PillRightDesign.PROGRESS_PERCENT -> Icons.Outlined.Speed
-                                    PillRightDesign.TIMER -> Icons.Outlined.Timer
-                                    PillRightDesign.NOTIF_TITLE -> Icons.Outlined.Title
-                                    PillRightDesign.MESSAGE -> Icons.Outlined.TextFields
-                                    PillRightDesign.SENDER_NAME -> Icons.Outlined.Person
-                                    PillRightDesign.MEDIA_TRACK -> Icons.Outlined.MusicNote
-                                    PillRightDesign.MEDIA_ARTIST -> Icons.Outlined.Person
-                                    PillRightDesign.MEDIA_COUNTER -> Icons.Outlined.PlayCircle
-                                    PillRightDesign.CHAT_COUNTER -> Icons.Outlined.Forum
-                                    PillRightDesign.HIGHLIGHT_TEXT -> Icons.Outlined.Subtitles
-                                    PillRightDesign.NONE -> Icons.Outlined.VisibilityOff
+                                    PillRightDesign.AUTO -> HyperIcons.Tune
+                                    PillRightDesign.OTP_CODE -> HyperIcons.Lock
+                                    PillRightDesign.BOARDING_PASS -> HyperIcons.NavigationArrow
+                                    PillRightDesign.PROGRESS_PERCENT -> HyperIcons.SpeedGauge
+                                    PillRightDesign.TIMER -> HyperIcons.TimerWatch
+                                    PillRightDesign.NOTIF_TITLE -> HyperIcons.TextFields
+                                    PillRightDesign.MESSAGE -> HyperIcons.TextFields
+                                    PillRightDesign.SENDER_NAME -> HyperIcons.PersonAvatar
+                                    PillRightDesign.MEDIA_TRACK -> HyperIcons.MusicNote
+                                    PillRightDesign.MEDIA_ARTIST -> HyperIcons.PersonAvatar
+                                    PillRightDesign.MEDIA_COUNTER -> HyperIcons.Play
+                                    PillRightDesign.CHAT_COUNTER -> HyperIcons.MessageChat
+                                    PillRightDesign.HIGHLIGHT_TEXT -> HyperIcons.ListLines
+                                    PillRightDesign.NONE -> HyperIcons.EyeOff
                                 },
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -8566,7 +8507,7 @@ fun TranslatorPillContent(
                         )
                     }
                     Icon(
-                        imageVector = Icons.Default.ChevronRight,
+                        imageVector = HyperIcons.ChevronRight,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -8609,7 +8550,7 @@ fun TranslatorPillContent(
                             },
                             label = { Text(stringResource(R.string.translator_pill_media_counter_elapsed)) },
                             leadingIcon = if (pillConfig.mediaCounterMode == MediaCounterMode.ELAPSED) {
-                                { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                                { Icon(HyperIcons.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                             } else null
                         )
                         FilterChip(
@@ -8619,7 +8560,7 @@ fun TranslatorPillContent(
                             },
                             label = { Text(stringResource(R.string.translator_pill_media_counter_remaining)) },
                             leadingIcon = if (pillConfig.mediaCounterMode == MediaCounterMode.REMAINING) {
-                                { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                                { Icon(HyperIcons.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                             } else null
                         )
                     }
@@ -8819,13 +8760,13 @@ fun TranslatorPillContent(
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         when (pillConfig.leftIconSource) {
-                                            PillIconSource.DEFAULT -> Icons.Outlined.AutoAwesome
-                                            PillIconSource.APP_ICON -> Icons.Outlined.Apps
-                                            PillIconSource.NOTIFICATION_ICON -> Icons.Outlined.Notifications
-                                            PillIconSource.AVATAR -> Icons.Outlined.Person
-                                            PillIconSource.MEDIA_ALBUM_ART -> Icons.Outlined.MusicNote
-                                            PillIconSource.CUSTOM_ICON -> Icons.Outlined.Palette
-                                            PillIconSource.HIDDEN -> Icons.Outlined.VisibilityOff
+                                            PillIconSource.DEFAULT -> HyperIcons.SmartSpark
+                                            PillIconSource.APP_ICON -> HyperIcons.AppsGrid
+                                            PillIconSource.NOTIFICATION_ICON -> HyperIcons.Notifications
+                                            PillIconSource.AVATAR -> HyperIcons.PersonAvatar
+                                            PillIconSource.MEDIA_ALBUM_ART -> HyperIcons.MusicNote
+                                            PillIconSource.CUSTOM_ICON -> HyperIcons.ThemePalette
+                                            PillIconSource.HIDDEN -> HyperIcons.EyeOff
                                         },
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -8856,7 +8797,7 @@ fun TranslatorPillContent(
                                 )
                             }
                             Icon(
-                                imageVector = Icons.Default.ChevronRight,
+                                imageVector = HyperIcons.ChevronRight,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -8901,15 +8842,15 @@ fun TranslatorPillContent(
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         when (pillConfig.leftTextSource) {
-                                            PillTextSource.DEFAULT -> Icons.Outlined.AutoAwesome
-                                            PillTextSource.TITLE -> Icons.Outlined.Title
-                                            PillTextSource.MESSAGE -> Icons.Outlined.TextFields
-                                            PillTextSource.SENDER_NAME -> Icons.Outlined.Person
-                                            PillTextSource.APP_NAME -> Icons.Outlined.Apps
-                                            PillTextSource.MEDIA_TRACK -> Icons.Outlined.MusicNote
-                                            PillTextSource.MEDIA_ARTIST -> Icons.Outlined.Person
-                                            PillTextSource.CUSTOM_TEMPLATE -> Icons.Outlined.Tune
-                                            PillTextSource.NONE -> Icons.Outlined.VisibilityOff
+                                            PillTextSource.DEFAULT -> HyperIcons.SmartSpark
+                                            PillTextSource.TITLE -> HyperIcons.TextFields
+                                            PillTextSource.MESSAGE -> HyperIcons.TextFields
+                                            PillTextSource.SENDER_NAME -> HyperIcons.PersonAvatar
+                                            PillTextSource.APP_NAME -> HyperIcons.AppsGrid
+                                            PillTextSource.MEDIA_TRACK -> HyperIcons.MusicNote
+                                            PillTextSource.MEDIA_ARTIST -> HyperIcons.PersonAvatar
+                                            PillTextSource.CUSTOM_TEMPLATE -> HyperIcons.Tune
+                                            PillTextSource.NONE -> HyperIcons.EyeOff
                                         },
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -8942,7 +8883,7 @@ fun TranslatorPillContent(
                                 )
                             }
                             Icon(
-                                imageVector = Icons.Default.ChevronRight,
+                                imageVector = HyperIcons.ChevronRight,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -8994,7 +8935,7 @@ fun TranslatorPillContent(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Outlined.MusicNote,
+                                HyperIcons.MusicNote,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.size(20.dp)
@@ -9030,7 +8971,7 @@ fun TranslatorPillContent(
                         )
                     }
                     Icon(
-                        imageVector = Icons.Default.ChevronRight,
+                        imageVector = HyperIcons.ChevronRight,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -9211,12 +9152,12 @@ fun TranslatorPillLeftSelectionContent(
     onSelect: (PillLeftDesign) -> Unit
 ) {
     val options = listOf(
-        Triple(PillLeftDesign.ICON_AND_TEXT, Pair(R.string.screen_recording_left_option_icon_and_text, R.string.translator_pill_left_icon_and_text_desc), Icons.Outlined.AutoAwesome),
-        Triple(PillLeftDesign.ICON_ONLY, Pair(R.string.screen_recording_left_option_icon_only, R.string.translator_pill_left_icon_only_desc), Icons.Outlined.AutoAwesome),
-        Triple(PillLeftDesign.TEXT_ONLY, Pair(R.string.screen_recording_left_option_text_only, R.string.translator_pill_left_text_only_desc), Icons.Outlined.TextFields),
-        Triple(PillLeftDesign.AVATAR, Pair(R.string.translator_pill_left_avatar, R.string.translator_pill_left_avatar_desc), Icons.Outlined.Person),
-        Triple(PillLeftDesign.MEDIA, Pair(R.string.translator_pill_left_media, R.string.translator_pill_left_media_desc), Icons.Outlined.MusicNote),
-        Triple(PillLeftDesign.HIDDEN, Pair(R.string.translator_pill_left_hidden, R.string.translator_pill_left_hidden_desc), Icons.Outlined.VisibilityOff)
+        Triple(PillLeftDesign.ICON_AND_TEXT, Pair(R.string.screen_recording_left_option_icon_and_text, R.string.translator_pill_left_icon_and_text_desc), HyperIcons.SmartSpark),
+        Triple(PillLeftDesign.ICON_ONLY, Pair(R.string.screen_recording_left_option_icon_only, R.string.translator_pill_left_icon_only_desc), HyperIcons.SmartSpark),
+        Triple(PillLeftDesign.TEXT_ONLY, Pair(R.string.screen_recording_left_option_text_only, R.string.translator_pill_left_text_only_desc), HyperIcons.TextFields),
+        Triple(PillLeftDesign.AVATAR, Pair(R.string.translator_pill_left_avatar, R.string.translator_pill_left_avatar_desc), HyperIcons.PersonAvatar),
+        Triple(PillLeftDesign.MEDIA, Pair(R.string.translator_pill_left_media, R.string.translator_pill_left_media_desc), HyperIcons.MusicNote),
+        Triple(PillLeftDesign.HIDDEN, Pair(R.string.translator_pill_left_hidden, R.string.translator_pill_left_hidden_desc), HyperIcons.EyeOff)
     )
 
     Column(
@@ -9231,7 +9172,7 @@ fun TranslatorPillLeftSelectionContent(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
-                    Icons.Outlined.DashboardCustomize,
+                    HyperIcons.IslandPill,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)
@@ -9298,7 +9239,7 @@ fun TranslatorPillLeftSelectionContent(
                         if (isSelected) {
                             Spacer(Modifier.width(12.dp))
                             Icon(
-                                Icons.Default.Check,
+                                HyperIcons.Check,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -9341,13 +9282,13 @@ fun TranslatorPillLeftIconSelectionContent(
     onSelect: (PillIconSource) -> Unit
 ) {
     val options = listOf(
-        Triple(PillIconSource.DEFAULT, Pair(R.string.translator_pill_icon_default, R.string.translator_pill_icon_default_desc), Icons.Outlined.AutoAwesome),
-        Triple(PillIconSource.APP_ICON, Pair(R.string.translator_pill_icon_app, R.string.translator_pill_icon_app_desc), Icons.Outlined.Apps),
-        Triple(PillIconSource.NOTIFICATION_ICON, Pair(R.string.translator_pill_icon_notification, R.string.translator_pill_icon_notification_desc), Icons.Outlined.Notifications),
-        Triple(PillIconSource.AVATAR, Pair(R.string.translator_pill_icon_avatar, R.string.translator_pill_icon_avatar_desc), Icons.Outlined.Person),
-        Triple(PillIconSource.MEDIA_ALBUM_ART, Pair(R.string.translator_pill_icon_media, R.string.translator_pill_icon_media_desc), Icons.Outlined.MusicNote),
-        Triple(PillIconSource.CUSTOM_ICON, Pair(R.string.translator_pill_icon_custom, R.string.translator_pill_icon_custom_desc), Icons.Outlined.Palette),
-        Triple(PillIconSource.HIDDEN, Pair(R.string.translator_pill_icon_hidden, R.string.translator_pill_icon_hidden_desc), Icons.Outlined.VisibilityOff)
+        Triple(PillIconSource.DEFAULT, Pair(R.string.translator_pill_icon_default, R.string.translator_pill_icon_default_desc), HyperIcons.SmartSpark),
+        Triple(PillIconSource.APP_ICON, Pair(R.string.translator_pill_icon_app, R.string.translator_pill_icon_app_desc), HyperIcons.AppsGrid),
+        Triple(PillIconSource.NOTIFICATION_ICON, Pair(R.string.translator_pill_icon_notification, R.string.translator_pill_icon_notification_desc), HyperIcons.Notifications),
+        Triple(PillIconSource.AVATAR, Pair(R.string.translator_pill_icon_avatar, R.string.translator_pill_icon_avatar_desc), HyperIcons.PersonAvatar),
+        Triple(PillIconSource.MEDIA_ALBUM_ART, Pair(R.string.translator_pill_icon_media, R.string.translator_pill_icon_media_desc), HyperIcons.MusicNote),
+        Triple(PillIconSource.CUSTOM_ICON, Pair(R.string.translator_pill_icon_custom, R.string.translator_pill_icon_custom_desc), HyperIcons.ThemePalette),
+        Triple(PillIconSource.HIDDEN, Pair(R.string.translator_pill_icon_hidden, R.string.translator_pill_icon_hidden_desc), HyperIcons.EyeOff)
     )
 
     Column(
@@ -9362,7 +9303,7 @@ fun TranslatorPillLeftIconSelectionContent(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
-                    Icons.Outlined.AutoAwesome,
+                    HyperIcons.SmartSpark,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)
@@ -9429,7 +9370,7 @@ fun TranslatorPillLeftIconSelectionContent(
                         if (isSelected) {
                             Spacer(Modifier.width(12.dp))
                             Icon(
-                                Icons.Default.Check,
+                                HyperIcons.Check,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -9472,14 +9413,14 @@ fun TranslatorPillLeftTextSelectionContent(
     onSelect: (PillTextSource) -> Unit
 ) {
     val options = listOf(
-        Triple(PillTextSource.DEFAULT, Pair(R.string.translator_pill_text_default, R.string.translator_pill_text_default_desc), Icons.Outlined.AutoAwesome),
-        Triple(PillTextSource.TITLE, Pair(R.string.translator_pill_text_title, R.string.translator_pill_text_title_desc), Icons.Outlined.Title),
-        Triple(PillTextSource.MESSAGE, Pair(R.string.translator_pill_text_message, R.string.translator_pill_text_message_desc), Icons.Outlined.TextFields),
-        Triple(PillTextSource.SENDER_NAME, Pair(R.string.translator_pill_text_sender, R.string.translator_pill_text_sender_desc), Icons.Outlined.Person),
-        Triple(PillTextSource.APP_NAME, Pair(R.string.translator_pill_text_app_name, R.string.translator_pill_text_app_name_desc), Icons.Outlined.Apps),
-        Triple(PillTextSource.MEDIA_TRACK, Pair(R.string.translator_pill_text_media_track, R.string.translator_pill_text_media_track_desc), Icons.Outlined.MusicNote),
-        Triple(PillTextSource.MEDIA_ARTIST, Pair(R.string.translator_pill_text_media_artist, R.string.translator_pill_text_media_artist_desc), Icons.Outlined.Person),
-        Triple(PillTextSource.NONE, Pair(R.string.translator_pill_text_none, R.string.translator_pill_text_none_desc), Icons.Outlined.VisibilityOff)
+        Triple(PillTextSource.DEFAULT, Pair(R.string.translator_pill_text_default, R.string.translator_pill_text_default_desc), HyperIcons.SmartSpark),
+        Triple(PillTextSource.TITLE, Pair(R.string.translator_pill_text_title, R.string.translator_pill_text_title_desc), HyperIcons.TextFields),
+        Triple(PillTextSource.MESSAGE, Pair(R.string.translator_pill_text_message, R.string.translator_pill_text_message_desc), HyperIcons.TextFields),
+        Triple(PillTextSource.SENDER_NAME, Pair(R.string.translator_pill_text_sender, R.string.translator_pill_text_sender_desc), HyperIcons.PersonAvatar),
+        Triple(PillTextSource.APP_NAME, Pair(R.string.translator_pill_text_app_name, R.string.translator_pill_text_app_name_desc), HyperIcons.AppsGrid),
+        Triple(PillTextSource.MEDIA_TRACK, Pair(R.string.translator_pill_text_media_track, R.string.translator_pill_text_media_track_desc), HyperIcons.MusicNote),
+        Triple(PillTextSource.MEDIA_ARTIST, Pair(R.string.translator_pill_text_media_artist, R.string.translator_pill_text_media_artist_desc), HyperIcons.PersonAvatar),
+        Triple(PillTextSource.NONE, Pair(R.string.translator_pill_text_none, R.string.translator_pill_text_none_desc), HyperIcons.EyeOff)
     )
 
     Column(
@@ -9494,7 +9435,7 @@ fun TranslatorPillLeftTextSelectionContent(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
-                    Icons.Outlined.TextFields,
+                    HyperIcons.TextFields,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)
@@ -9561,7 +9502,7 @@ fun TranslatorPillLeftTextSelectionContent(
                         if (isSelected) {
                             Spacer(Modifier.width(12.dp))
                             Icon(
-                                Icons.Default.Check,
+                                HyperIcons.Check,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -9612,35 +9553,35 @@ fun TranslatorPillRightSelectionContent(
         PillRightCategoryItem(
             titleRes = R.string.translator_pill_category_smart,
             items = listOf(
-                Triple(PillRightDesign.AUTO, Pair(R.string.translator_pill_right_auto, R.string.translator_pill_right_auto_desc), Icons.Outlined.Tune),
-                Triple(PillRightDesign.OTP_CODE, Pair(R.string.translator_pill_right_otp, R.string.translator_pill_right_otp_desc), Icons.Outlined.Lock),
-                Triple(PillRightDesign.BOARDING_PASS, Pair(R.string.translator_pill_right_boarding, R.string.translator_pill_right_boarding_desc), Icons.Outlined.Navigation),
-                Triple(PillRightDesign.PROGRESS_PERCENT, Pair(R.string.translator_pill_right_progress, R.string.translator_pill_right_progress_desc), Icons.Outlined.Speed),
-                Triple(PillRightDesign.TIMER, Pair(R.string.fallback_timer, R.string.translator_pill_right_timer_desc), Icons.Outlined.Timer)
+                Triple(PillRightDesign.AUTO, Pair(R.string.translator_pill_right_auto, R.string.translator_pill_right_auto_desc), HyperIcons.Tune),
+                Triple(PillRightDesign.OTP_CODE, Pair(R.string.translator_pill_right_otp, R.string.translator_pill_right_otp_desc), HyperIcons.Lock),
+                Triple(PillRightDesign.BOARDING_PASS, Pair(R.string.translator_pill_right_boarding, R.string.translator_pill_right_boarding_desc), HyperIcons.NavigationArrow),
+                Triple(PillRightDesign.PROGRESS_PERCENT, Pair(R.string.translator_pill_right_progress, R.string.translator_pill_right_progress_desc), HyperIcons.SpeedGauge),
+                Triple(PillRightDesign.TIMER, Pair(R.string.fallback_timer, R.string.translator_pill_right_timer_desc), HyperIcons.TimerWatch)
             )
         ),
         PillRightCategoryItem(
             titleRes = R.string.translator_pill_category_notification,
             items = listOf(
-                Triple(PillRightDesign.NOTIF_TITLE, Pair(R.string.translator_pill_right_title, R.string.translator_pill_right_title_desc), Icons.Outlined.Title),
-                Triple(PillRightDesign.MESSAGE, Pair(R.string.translator_pill_right_message, R.string.translator_pill_right_message_desc), Icons.Outlined.TextFields),
-                Triple(PillRightDesign.SENDER_NAME, Pair(R.string.translator_pill_right_sender, R.string.translator_pill_right_sender_desc), Icons.Outlined.Person),
-                Triple(PillRightDesign.CHAT_COUNTER, Pair(R.string.translator_pill_right_chat_counter, R.string.translator_pill_right_chat_counter_desc), Icons.Outlined.Forum)
+                Triple(PillRightDesign.NOTIF_TITLE, Pair(R.string.translator_pill_right_title, R.string.translator_pill_right_title_desc), HyperIcons.TextFields),
+                Triple(PillRightDesign.MESSAGE, Pair(R.string.translator_pill_right_message, R.string.translator_pill_right_message_desc), HyperIcons.TextFields),
+                Triple(PillRightDesign.SENDER_NAME, Pair(R.string.translator_pill_right_sender, R.string.translator_pill_right_sender_desc), HyperIcons.PersonAvatar),
+                Triple(PillRightDesign.CHAT_COUNTER, Pair(R.string.translator_pill_right_chat_counter, R.string.translator_pill_right_chat_counter_desc), HyperIcons.MessageChat)
             )
         ),
         PillRightCategoryItem(
             titleRes = R.string.translator_pill_category_media,
             items = listOf(
-                Triple(PillRightDesign.MEDIA_TRACK, Pair(R.string.translator_pill_right_media_track, R.string.translator_pill_right_media_track_desc), Icons.Outlined.MusicNote),
-                Triple(PillRightDesign.MEDIA_ARTIST, Pair(R.string.translator_pill_right_media_artist, R.string.translator_pill_right_media_artist_desc), Icons.Outlined.Person),
-                Triple(PillRightDesign.MEDIA_COUNTER, Pair(R.string.translator_pill_right_media_counter, R.string.translator_pill_right_media_counter_desc), Icons.Outlined.PlayCircle)
+                Triple(PillRightDesign.MEDIA_TRACK, Pair(R.string.translator_pill_right_media_track, R.string.translator_pill_right_media_track_desc), HyperIcons.MusicNote),
+                Triple(PillRightDesign.MEDIA_ARTIST, Pair(R.string.translator_pill_right_media_artist, R.string.translator_pill_right_media_artist_desc), HyperIcons.PersonAvatar),
+                Triple(PillRightDesign.MEDIA_COUNTER, Pair(R.string.translator_pill_right_media_counter, R.string.translator_pill_right_media_counter_desc), HyperIcons.Play)
             )
         ),
         PillRightCategoryItem(
             titleRes = R.string.translator_pill_category_custom,
             items = listOf(
-                Triple(PillRightDesign.HIGHLIGHT_TEXT, Pair(R.string.translator_pill_right_highlight, R.string.translator_pill_right_highlight_desc), Icons.Outlined.Subtitles),
-                Triple(PillRightDesign.NONE, Pair(R.string.nav_content_none, R.string.translator_pill_right_none_desc), Icons.Outlined.VisibilityOff)
+                Triple(PillRightDesign.HIGHLIGHT_TEXT, Pair(R.string.translator_pill_right_highlight, R.string.translator_pill_right_highlight_desc), HyperIcons.ListLines),
+                Triple(PillRightDesign.NONE, Pair(R.string.nav_content_none, R.string.translator_pill_right_none_desc), HyperIcons.EyeOff)
             )
         )
     )
@@ -9657,7 +9598,7 @@ fun TranslatorPillRightSelectionContent(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
-                    Icons.Outlined.Tune,
+                    HyperIcons.Tune,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)
@@ -9734,7 +9675,7 @@ fun TranslatorPillRightSelectionContent(
                             if (isSelected) {
                                 Spacer(Modifier.width(12.dp))
                                 Icon(
-                                    Icons.Default.Check,
+                                    HyperIcons.Check,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary
                                 )
@@ -9758,7 +9699,7 @@ fun TranslatorPillGuideSheet(
         title = stringResource(R.string.translator_menu_pill),
         description = stringResource(R.string.feature_guides_redirect_desc),
         docsUrl = DocumentationUrls.CUSTOM_TRANSLATORS_DOCS,
-        icon = Icons.Outlined.AutoAwesome
+        icon = HyperIcons.SmartSpark
     )
 }
 
@@ -9809,7 +9750,7 @@ fun TranslatorPillMediaOrderContent(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
-                    Icons.Outlined.MusicNote,
+                    HyperIcons.MusicNote,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)
@@ -9848,17 +9789,17 @@ fun TranslatorPillMediaOrderContent(
                     PillMediaItem.ALBUM_COVER -> Triple(
                         R.string.translator_pill_media_item_album_cover,
                         R.string.translator_pill_media_item_album_cover_desc,
-                        Icons.Outlined.Album
+                        HyperIcons.AlbumDisc
                     )
                     PillMediaItem.TRACK -> Triple(
                         R.string.translator_pill_media_item_track,
                         R.string.translator_pill_media_item_track_desc,
-                        Icons.Outlined.MusicNote
+                        HyperIcons.MusicNote
                     )
                     PillMediaItem.ARTIST -> Triple(
                         R.string.translator_pill_media_item_artist,
                         R.string.translator_pill_media_item_artist_desc,
-                        Icons.Outlined.Person
+                        HyperIcons.PersonAvatar
                     )
                 }
 
@@ -9920,7 +9861,7 @@ fun TranslatorPillMediaOrderContent(
                             modifier = Modifier.size(32.dp)
                         ) {
                             Icon(
-                                Icons.Default.ArrowUpward,
+                                HyperIcons.ArrowUp,
                                 contentDescription = "Move Up",
                                 tint = if (index > 0) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outlineVariant,
                                 modifier = Modifier.size(16.dp)
@@ -9942,7 +9883,7 @@ fun TranslatorPillMediaOrderContent(
                             modifier = Modifier.size(32.dp)
                         ) {
                             Icon(
-                                Icons.Default.ArrowDownward,
+                                HyperIcons.ArrowDown,
                                 contentDescription = "Move Down",
                                 tint = if (index < itemOrder.lastIndex) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outlineVariant,
                                 modifier = Modifier.size(16.dp)

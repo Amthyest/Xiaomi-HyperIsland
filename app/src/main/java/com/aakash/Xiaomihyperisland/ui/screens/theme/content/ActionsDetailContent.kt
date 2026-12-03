@@ -18,13 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.TouchApp
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
@@ -57,6 +51,9 @@ import com.aakash.Xiaomihyperisland.models.theme.ActionConfig
 import com.aakash.Xiaomihyperisland.ui.components.EmptyState
 import com.aakash.Xiaomihyperisland.ui.screens.theme.ShapeStyle
 import com.aakash.Xiaomihyperisland.ui.screens.theme.getExpressiveShape
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 
 @Composable
 fun ActionsDetailContent(
@@ -85,10 +82,11 @@ fun ActionsDetailContent(
                     selectedKeyword = null
                     showSheet = true
                 },
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                containerColor = HyperColors.XiaomiOrange,
+                contentColor = HyperColors.HyperWhite,
+                shape = RoundedCornerShape(16.dp)
             ) {
-                Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.theme_manager_cd_add))
+                Icon(HyperIcons.Add, contentDescription = stringResource(R.string.theme_manager_cd_add))
             }
         }
     ) { padding ->
@@ -103,9 +101,9 @@ fun ActionsDetailContent(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     placeholder = { Text(stringResource(R.string.actions_search_hint)) },
-                    leadingIcon = { Icon(Icons.Default.Search, null) },
+                    leadingIcon = { Icon(HyperIcons.Search, null) },
                     trailingIcon = if (searchQuery.isNotEmpty()) {
-                        { IconButton(onClick = { searchQuery = "" }) { Icon(Icons.Default.Close, null) } }
+                        { IconButton(onClick = { searchQuery = "" }) { Icon(HyperIcons.Close, null) } }
                     } else null,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(28.dp),
@@ -129,7 +127,7 @@ fun ActionsDetailContent(
                         EmptyState(
                             title = stringResource(R.string.actions_empty_title),
                             description = stringResource(R.string.actions_empty_desc),
-                            icon = Icons.Outlined.TouchApp
+                            icon = HyperIcons.TouchTap
                         )
                     }
                 } else if (filteredActions.isEmpty()) {
@@ -190,11 +188,13 @@ fun ActionItemCard(
     onDelete: () -> Unit
 ) {
     val bgColor = try { Color((config.backgroundColor ?: "#00000000").toColorInt()) } catch(_:Exception) { Color.Transparent }
-    val tintColor = try { Color((config.tintColor ?: "#FFFFFF").toColorInt()) } catch(_:Exception) { Color.White }
+    val tintColor = try { Color((config.tintColor ?: "#FFFFFF").toColorInt()) } catch(_:Exception) { HyperColors.HyperWhite }
 
+    val colors = HyperUiTheme.colors
     Card(
         onClick = onClick,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)),
         shape = shape,
         modifier = Modifier.fillMaxWidth().height(88.dp)
     ) {
@@ -241,13 +241,13 @@ fun ActionItemCard(
                     contentColor = MaterialTheme.colorScheme.error.copy(alpha = 0.8f)
                 )
             ) {
-                Icon(Icons.Rounded.Delete, null)
+                Icon(HyperIcons.Delete, null)
             }
 
             Spacer(Modifier.width(4.dp))
 
             Icon(
-                Icons.AutoMirrored.Rounded.ArrowForwardIos,
+                HyperIcons.ChevronRight,
                 null,
                 modifier = Modifier.size(16.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)

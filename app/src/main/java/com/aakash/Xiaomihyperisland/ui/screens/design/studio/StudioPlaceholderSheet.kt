@@ -41,27 +41,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Album
-import androidx.compose.material.icons.rounded.Apps
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Clear
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.PhoneAndroid
-import androidx.compose.material.icons.rounded.PhotoLibrary
-import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material.icons.rounded.SmartButton
-import androidx.compose.material.icons.rounded.TextFields
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -115,14 +94,18 @@ import com.aakash.Xiaomihyperisland.data.widget.ResolvedPlaceholderBitmaps
 import com.aakash.Xiaomihyperisland.models.widget.CustomWidgetDocument
 import com.aakash.Xiaomihyperisland.models.widget.PreviewPlaceholderConfig
 import com.aakash.Xiaomihyperisland.ui.screens.theme.safeParseColor
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlin.math.roundToInt
 
 internal enum class PlaceholderEditorTab(val labelRes: Int, val icon: ImageVector) {
-    TEXTS(R.string.studio_placeholder_tab_texts, Icons.Rounded.TextFields),
-    IMAGES(R.string.studio_placeholder_tab_images, Icons.Rounded.Image),
-    MEDIA(R.string.studio_placeholder_tab_media, Icons.Rounded.MusicNote),
-    STATE(R.string.studio_placeholder_tab_state, Icons.Rounded.SmartButton),
-    DEVICE(R.string.studio_placeholder_tab_device, Icons.Rounded.PhoneAndroid)
+    TEXTS(R.string.studio_placeholder_tab_texts, HyperIcons.TextFields),
+    IMAGES(R.string.studio_placeholder_tab_images, HyperIcons.ImageGlyph),
+    MEDIA(R.string.studio_placeholder_tab_media, HyperIcons.MusicNote),
+    STATE(R.string.studio_placeholder_tab_state, HyperIcons.ButtonGlyph),
+    DEVICE(R.string.studio_placeholder_tab_device, HyperIcons.Smartphone)
 }
 
 enum class PlaceholderImageSlot(val fileName: String) {
@@ -172,7 +155,7 @@ fun StudioPlaceholderSidePanel(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = Icons.Rounded.Tune,
+                            imageVector = HyperIcons.Tune,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                             tint = MaterialTheme.colorScheme.onPrimaryContainer
@@ -218,7 +201,7 @@ fun StudioPlaceholderSidePanel(
 
             IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
                 Icon(
-                    imageVector = Icons.Rounded.Close,
+                    imageVector = HyperIcons.Close,
                     contentDescription = stringResource(R.string.back),
                     modifier = Modifier.size(18.dp)
                 )
@@ -297,7 +280,7 @@ fun StudioPlaceholderSidePanel(
                 shape = RoundedCornerShape(12.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
             ) {
-                Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(HyperIcons.Restart, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
                 Text(stringResource(R.string.studio_placeholder_reset_preset), maxLines = 1)
             }
@@ -307,7 +290,7 @@ fun StudioPlaceholderSidePanel(
                 shape = RoundedCornerShape(12.dp),
                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
             ) {
-                Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(HyperIcons.Check, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.studio_placeholder_done))
             }
@@ -363,9 +346,11 @@ fun StudioPlaceholderFullScreen(
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    FilledTonalIconButton(onClick = onDismiss) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back),
+                        onClick = onDismiss
+                    )
                 },
                 title = {
                     Row(
@@ -397,16 +382,11 @@ fun StudioPlaceholderFullScreen(
                 },
                 actions = {
                     if (livePreviewContent != null) {
-                        IconButton(onClick = { isPreviewManuallyExpanded = !isPreviewManuallyExpanded }) {
-                            Icon(
-                                imageVector = if (isPreviewManuallyExpanded) {
-                                    Icons.Rounded.Visibility
-                                } else {
-                                    Icons.Rounded.VisibilityOff
-                                },
-                                contentDescription = stringResource(R.string.studio_placeholder_toggle_preview_cd)
-                            )
-                        }
+                        HyperHeaderActionButton(
+                            icon = if (isPreviewManuallyExpanded) HyperIcons.Eye else HyperIcons.EyeOff,
+                            contentDescription = stringResource(R.string.studio_placeholder_toggle_preview_cd),
+                            onClick = { isPreviewManuallyExpanded = !isPreviewManuallyExpanded }
+                        )
                     }
                 }
             )
@@ -430,7 +410,7 @@ fun StudioPlaceholderFullScreen(
                         modifier = Modifier.weight(0.42f),
                         shape = RoundedCornerShape(14.dp)
                     ) {
-                        Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(HyperIcons.Restart, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.studio_placeholder_reset_preset), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
@@ -439,7 +419,7 @@ fun StudioPlaceholderFullScreen(
                         modifier = Modifier.weight(0.58f),
                         shape = RoundedCornerShape(14.dp)
                     ) {
-                        Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(HyperIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.studio_placeholder_done))
                     }
@@ -463,7 +443,7 @@ fun StudioPlaceholderFullScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 6.dp),
                     shape = RoundedCornerShape(20.dp),
-                    color = Color(0xFF141414),
+                    color = HyperColors.HyperDarkBackground,
                     tonalElevation = 2.dp
                 ) {
                     Box(
@@ -578,7 +558,7 @@ fun StudioPlaceholderAdaptiveDialog(
                                 .weight(1f)
                                 .fillMaxHeight(),
                             shape = RoundedCornerShape(24.dp),
-                            color = Color(0xFF141414),
+                            color = HyperColors.HyperDarkBackground,
                             tonalElevation = 2.dp
                         ) {
                             Box(
@@ -707,7 +687,7 @@ fun ScenarioPresetSelectorCard(
             }
 
             Icon(
-                imageVector = Icons.Rounded.KeyboardArrowDown,
+                imageVector = HyperIcons.ExpandMore,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -936,7 +916,7 @@ private fun PlaceholderEditorFormBody(
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Rounded.Apps, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(HyperIcons.AppsGrid, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.studio_placeholder_pick_app))
                     }
@@ -962,7 +942,7 @@ private fun PlaceholderEditorFormBody(
                     description = stringResource(R.string.studio_placeholder_img_picture_desc),
                     currentBitmap = resolvedBitmaps.pictureBitmap,
                     currentRef = config.pictureRef,
-                    fallbackIcon = Icons.Rounded.Album,
+                    fallbackIcon = HyperIcons.AlbumDisc,
                     isCirclePreview = false,
                     presetIds = PreviewPlaceholderConfig.BUILT_IN_ART_PRESETS,
                     onPickGallery = {
@@ -988,7 +968,7 @@ private fun PlaceholderEditorFormBody(
                     description = stringResource(R.string.studio_placeholder_img_avatar_desc),
                     currentBitmap = resolvedBitmaps.avatarBitmap,
                     currentRef = config.avatarRef,
-                    fallbackIcon = Icons.Rounded.Person,
+                    fallbackIcon = HyperIcons.PersonAvatar,
                     isCirclePreview = true,
                     presetIds = PreviewPlaceholderConfig.BUILT_IN_AVATAR_PRESETS,
                     onPickGallery = {
@@ -1014,7 +994,7 @@ private fun PlaceholderEditorFormBody(
                     description = stringResource(R.string.studio_placeholder_img_icon_desc),
                     currentBitmap = resolvedBitmaps.smallIconBitmap,
                     currentRef = config.smallIconRef,
-                    fallbackIcon = Icons.Rounded.Apps,
+                    fallbackIcon = HyperIcons.AppsGrid,
                     isCirclePreview = true,
                     presetIds = emptyList(),
                     onPickGallery = {
@@ -1279,7 +1259,7 @@ private fun PlaceholderEditorFormBody(
                                     },
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
                                 ) {
-                                    Icon(Icons.Rounded.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Icon(HyperIcons.ImageGlyph, contentDescription = null, modifier = Modifier.size(16.dp))
                                 }
                             }
                             if (key !in detectedKeys) {
@@ -1289,7 +1269,7 @@ private fun PlaceholderEditorFormBody(
                                         onConfigChange(config.copy(sourceValues = updated, isCustomized = true))
                                     }
                                 ) {
-                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = null)
+                                    Icon(HyperIcons.Delete, contentDescription = null)
                                 }
                             }
                         }
@@ -1321,7 +1301,7 @@ private fun PlaceholderEditorFormBody(
                                 }
                             }
                         ) {
-                            Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(HyperIcons.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
                             Text(stringResource(R.string.studio_placeholder_sources_add_btn))
                         }
@@ -1370,9 +1350,11 @@ internal fun PlaceholderGroupCard(
     title: String,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val colors = HyperUiTheme.colors
     Card(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -1415,7 +1397,7 @@ private fun PlaceholderTextField(
         trailingIcon = {
             if (value.isNotEmpty() && singleLine) {
                 IconButton(onClick = { onValueChange("") }) {
-                    Icon(Icons.Rounded.Clear, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(HyperIcons.ClearCircle, contentDescription = null, modifier = Modifier.size(16.dp))
                 }
             }
         },
@@ -1578,7 +1560,7 @@ private fun PlaceholderImageSlotCard(
                     onClick = onPickGallery,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                 ) {
-                    Icon(Icons.Rounded.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(HyperIcons.ImageGlyph, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.studio_placeholder_img_pick_gallery))
                 }
@@ -1588,7 +1570,7 @@ private fun PlaceholderImageSlotCard(
                         onClick = onUseAppIcon,
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                     ) {
-                        Icon(Icons.Rounded.Apps, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(HyperIcons.AppsGrid, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.studio_placeholder_img_use_app_icon))
                     }
@@ -1599,7 +1581,7 @@ private fun PlaceholderImageSlotCard(
                         onClick = onClear,
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
                     ) {
-                        Icon(Icons.Rounded.Clear, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(HyperIcons.ClearCircle, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text(stringResource(R.string.studio_placeholder_img_clear))
                     }
@@ -1641,13 +1623,13 @@ private fun PlaceholderImageSlotCard(
                                     Box(
                                         modifier = Modifier
                                             .fillMaxSize()
-                                            .background(Color.Black.copy(alpha = 0.25f)),
+                                            .background(HyperColors.IslandSurface.copy(alpha = 0.25f)),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Rounded.Check,
+                                            imageVector = HyperIcons.Check,
                                             contentDescription = null,
-                                            tint = Color.White,
+                                            tint = HyperColors.IslandPrimaryContent,
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }

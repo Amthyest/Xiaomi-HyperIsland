@@ -53,7 +53,7 @@
     <string name="source_code_subtitle">GitHub Repository</string>
     <string name="licenses">Open Source Licenses</string>
     <string name="licenses_subtitle">Third-party software</string>
-    <string name="footer_made_with_love">Made with ❤️ in Spain</string>
+    <string name="footer_made_with_love">Made with ❤️</string>
     <string name="req_permissions">Required Permissions</string>
     <string name="notif_access">Notification Access</string>
     <string name="notif_access_desc">Required to read app events</string>

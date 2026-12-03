@@ -9,6 +9,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
@@ -32,21 +34,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.lerp
-import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.filled.Extension
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.DashboardCustomize
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Android
-import androidx.compose.material.icons.rounded.ColorLens
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -73,12 +64,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -93,6 +87,11 @@ import com.aakash.Xiaomihyperisland.models.theme.GlobalConfig
 import com.aakash.Xiaomihyperisland.models.theme.HyperTheme
 import com.aakash.Xiaomihyperisland.models.theme.ResourceType
 import com.aakash.Xiaomihyperisland.models.theme.ThemeMetadata
+import com.aakash.Xiaomihyperisland.ui.components.HyperCoverImage
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import com.aakash.Xiaomihyperisland.util.DocumentationUrls
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -119,8 +118,8 @@ fun DesignScreen(
     onCreateTranslator: () -> Unit = {},
     onCreateCustomDesign: () -> Unit = {},
     onLaunchPicker: () -> Unit,
-    onSettingsClick: () -> Unit,
-    showSettingsButton: Boolean = true,
+    onSettingsClick: () -> Unit = {},
+    showSettingsButton: Boolean = false,
     selectedSection: DesignSection? = null,
     detailContent: (@Composable () -> Unit)? = null
 ) {
@@ -228,6 +227,7 @@ fun DesignScreen(
     }
 
     if (showBottomSheet) {
+        val colors = HyperUiTheme.colors
         ModalBottomSheet(
             onDismissRequest = { showBottomSheet = false },
             sheetState = sheetState,
@@ -246,20 +246,13 @@ fun DesignScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        modifier = Modifier.size(44.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Outlined.AutoAwesome,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
-                    }
+                    HyperIconBadge(
+                        icon = HyperIcons.SmartSpark,
+                        tint = colors.xiaomiOrange,
+                        size = 46.dp,
+                        iconSize = 24.dp,
+                        cornerRadius = 15.dp
+                    )
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -275,7 +268,7 @@ fun DesignScreen(
                     }
                 }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                HorizontalDivider(color = colors.divider.copy(alpha = 0.6f))
 
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -284,9 +277,8 @@ fun DesignScreen(
                     AddIslandOptionCard(
                         title = stringResource(R.string.custom_design_title),
                         description = stringResource(R.string.design_add_opt_design_desc),
-                        icon = Icons.Outlined.DashboardCustomize,
-                        iconContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                        iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
+                        icon = HyperIcons.DesignStudio,
+                        accentColor = colors.xiaomiOrange,
                         onClick = {
                             showBottomSheet = false
                             showAddDesign = true
@@ -296,9 +288,8 @@ fun DesignScreen(
                     AddIslandOptionCard(
                         title = stringResource(R.string.design_add_opt_widget_title),
                         description = stringResource(R.string.design_add_opt_widget_desc),
-                        icon = Icons.Rounded.Widgets,
-                        iconContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        icon = HyperIcons.WidgetBlocks,
+                        accentColor = colors.blue,
                         onClick = {
                             showBottomSheet = false
                             onLaunchPicker()
@@ -308,9 +299,8 @@ fun DesignScreen(
                     AddIslandOptionCard(
                         title = stringResource(R.string.design_add_opt_theme_title),
                         description = stringResource(R.string.design_add_opt_theme_desc),
-                        icon = Icons.Rounded.Palette,
-                        iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        icon = HyperIcons.ThemePalette,
+                        accentColor = colors.purple,
                         onClick = {
                             showBottomSheet = false
                             onNavigateToThemes()
@@ -320,9 +310,8 @@ fun DesignScreen(
                     AddIslandOptionCard(
                         title = stringResource(R.string.design_add_opt_translator_title),
                         description = stringResource(R.string.design_add_opt_translator_desc),
-                        icon = Icons.Default.Extension,
-                        iconContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        iconTint = MaterialTheme.colorScheme.onSurface,
+                        icon = HyperIcons.TranslatorRules,
+                        accentColor = colors.teal,
                         onClick = {
                             showBottomSheet = false
                             onCreateTranslator()
@@ -339,14 +328,15 @@ private fun AddIslandOptionCard(
     title: String,
     description: String,
     icon: ImageVector,
-    iconContainerColor: Color,
-    iconTint: Color,
+    accentColor: Color,
     onClick: () -> Unit
 ) {
+    val colors = HyperUiTheme.colors
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -355,22 +345,15 @@ private fun AddIslandOptionCard(
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = iconContainerColor,
-                modifier = Modifier.size(46.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = iconTint,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
+            HyperIconBadge(
+                icon = icon,
+                tint = accentColor,
+                size = 46.dp,
+                iconSize = 22.dp,
+                cornerRadius = 14.dp
+            )
 
-            Spacer(Modifier.width(16.dp))
+            Spacer(Modifier.width(14.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -390,9 +373,9 @@ private fun AddIslandOptionCard(
             Spacer(Modifier.width(8.dp))
 
             Icon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowForwardIos,
+                imageVector = HyperIcons.ChevronRight,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
                 modifier = Modifier.size(16.dp)
             )
         }
@@ -415,8 +398,8 @@ fun DesignScreenContent(
     onNavigateToTranslators: () -> Unit = {},
     onCreateTranslator: () -> Unit = {},
     onFabClick: () -> Unit,
-    onSettingsClick: () -> Unit,
-    showSettingsButton: Boolean = true,
+    onSettingsClick: () -> Unit = {},
+    showSettingsButton: Boolean = false,
     selectedSection: DesignSection? = null,
     detailContent: (@Composable () -> Unit)? = null
 ) {
@@ -477,9 +460,11 @@ fun DesignScreenContent(
                     ) {
                         FloatingActionButton(
                             onClick = onFabClick,
-                            containerColor = MaterialTheme.colorScheme.primaryContainer
+                            shape = RoundedCornerShape(18.dp),
+                            containerColor = HyperUiTheme.colors.xiaomiOrange,
+                            contentColor = Color.White
                         ) {
-                            Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.design_add_design))
+                            Icon(HyperIcons.Add, contentDescription = stringResource(R.string.design_add_design))
                         }
                     }
                 }
@@ -516,22 +501,27 @@ fun DesignScreenContent(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(
-                                        text = stringResource(R.string.app_name),
-                                        style = MaterialTheme.typography.headlineMedium,
-                                        fontWeight = FontWeight.Bold
-                                    )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Image(
+                                            painter = painterResource(id = R.drawable.ic_logo_foreground),
+                                            contentDescription = null,
+                                            modifier = Modifier.size(34.dp)
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.app_name),
+                                            style = MaterialTheme.typography.headlineMedium,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
                                     if (showSettingsButton) {
-                                        Surface(
-                                            modifier = Modifier.size(40.dp),
-                                            shape = CircleShape,
-                                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        HyperHeaderActionButton(
+                                            icon = HyperIcons.SettingsGear,
+                                            contentDescription = stringResource(R.string.settings),
                                             onClick = onSettingsClick
-                                        ) {
-                                            Box(contentAlignment = Alignment.Center) {
-                                                Icon(Icons.Rounded.Settings, null, modifier = Modifier.size(20.dp))
-                                            }
-                                        }
+                                        )
                                     }
                                 }
 
@@ -607,32 +597,37 @@ fun DesignScreenContent(
             }
         } else {
             // PHONE COMPACT LAYOUT
+            val colors = HyperUiTheme.colors
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.background,
                 contentWindowInsets = WindowInsets.statusBars,
                 topBar = {
                     TopAppBar(
                         title = {
-                            Text(
-                                stringResource(R.string.app_name),
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.Bold
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.ic_logo_foreground),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(34.dp)
+                                )
+                                Text(
+                                    text = stringResource(R.string.app_name),
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         },
                         actions = {
                             if (showSettingsButton) {
-                                Surface(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .padding(end = 8.dp),
-                                    shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    onClick = onSettingsClick
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(Icons.Rounded.Settings, null, modifier = Modifier.size(20.dp))
-                                    }
-                                }
+                                HyperHeaderActionButton(
+                                    icon = HyperIcons.SettingsGear,
+                                    contentDescription = stringResource(R.string.settings),
+                                    onClick = onSettingsClick,
+                                    modifier = Modifier.padding(end = 12.dp)
+                                )
                             }
                         },
                         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
@@ -641,9 +636,14 @@ fun DesignScreenContent(
                 floatingActionButton = {
                     FloatingActionButton(
                         onClick = onFabClick,
-                        containerColor = MaterialTheme.colorScheme.primaryContainer
+                        shape = RoundedCornerShape(18.dp),
+                        containerColor = colors.xiaomiOrange,
+                        contentColor = Color.White,
+                        modifier = Modifier
+                            .navigationBarsPadding()
+                            .padding(bottom = 78.dp)
                     ) {
-                        Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.design_add_design))
+                        Icon(HyperIcons.Add, contentDescription = stringResource(R.string.design_add_design))
                     }
                 }
             ) { padding ->
@@ -666,6 +666,7 @@ fun DesignScreenContent(
                         translators = translators,
                         useSingleRowBento = false,
                         useSplitBottomSection = false,
+                        bottomContentPadding = 112.dp,
                         selectedSection = selectedSection,
                         onNavigateToThemes = onNavigateToThemes,
                         onCreateTheme = { onEditTheme("") },
@@ -687,25 +688,32 @@ fun DesignScreenContent(
 @Composable
 fun HeroSection(useMultiColumnRow: Boolean = false) {
     val uriHandler = LocalUriHandler.current
+    val colors = HyperUiTheme.colors
     val items = listOf(
         HeroItem(
-            stringResource(R.string.design_hero_customization_title),
-            stringResource(R.string.design_hero_customization_subtitle),
-            Color(0xFF4CAF50)
+            title = stringResource(R.string.design_hero_customization_title),
+            subtitle = stringResource(R.string.design_hero_customization_subtitle),
+            color = colors.green,
+            icon = HyperIcons.Tune,
+            useBannerArt = true
         ) {
             uriHandler.openUri(DocumentationUrls.CUSTOMIZATION_DOCS)
         },
         HeroItem(
-            stringResource(R.string.design_hero_pro_title),
-            stringResource(R.string.design_hero_pro_subtitle),
-            Color(0xFF2196F3)
+            title = stringResource(R.string.design_hero_pro_title),
+            subtitle = stringResource(R.string.design_hero_pro_subtitle),
+            color = colors.blue,
+            icon = HyperIcons.ThemePalette,
+            useBannerArt = false
         ) {
             uriHandler.openUri(DocumentationUrls.THEME_CREATOR_DOCS)
         },
         HeroItem(
-            stringResource(R.string.design_hero_community_title),
-            stringResource(R.string.design_hero_community_subtitle),
-            Color(0xFF9C27B0)
+            title = stringResource(R.string.design_hero_community_title),
+            subtitle = stringResource(R.string.design_hero_community_subtitle),
+            color = colors.purple,
+            icon = HyperIcons.SmartSpark,
+            useBannerArt = false
         ) {
             uriHandler.openUri("https://github.com/D4vidDf/HyperBridge/discussions")
         }
@@ -723,7 +731,7 @@ fun HeroSection(useMultiColumnRow: Boolean = false) {
                     item = item,
                     modifier = Modifier
                         .weight(1f)
-                        .clip(MaterialTheme.shapes.extraLarge)
+                        .clip(RoundedCornerShape(26.dp))
                 )
             }
         }
@@ -734,13 +742,13 @@ fun HeroSection(useMultiColumnRow: Boolean = false) {
         HorizontalCenteredHeroCarousel(
             modifier = Modifier.fillMaxWidth(),
             state = state,
-            itemSpacing = 8.dp,
-            contentPadding = PaddingValues(horizontal = 8.dp)
+            itemSpacing = 10.dp,
+            contentPadding = PaddingValues(horizontal = 16.dp)
         ) { i ->
             val item = items[i]
             HeroCard(
                 item,
-                Modifier.maskClip(MaterialTheme.shapes.extraLarge)
+                Modifier.maskClip(RoundedCornerShape(26.dp))
             )
         }
     }
@@ -759,6 +767,7 @@ fun DesignVariantBento(
     translators: List<com.aakash.Xiaomihyperisland.models.translator.CustomTranslator>,
     useSingleRowBento: Boolean = false,
     useSplitBottomSection: Boolean = false,
+    bottomContentPadding: androidx.compose.ui.unit.Dp = 48.dp,
     selectedSection: DesignSection? = null,
     onNavigateToThemes: () -> Unit,
     onCreateTheme: () -> Unit,
@@ -769,6 +778,7 @@ fun DesignVariantBento(
     onNavigateToTranslators: () -> Unit,
     onCreateTranslator: () -> Unit
 ) {
+    val colors = HyperUiTheme.colors
     val activeThemeName = availableThemes.find { it.id == activeThemeId }?.meta?.name
     val activeDesignsCount = designs.count { it.isEnabled }
     val activeTranslatorsCount = translators.count { it.isEnabled }
@@ -787,22 +797,20 @@ fun DesignVariantBento(
                         stiffness = Spring.StiffnessMedium
                     )
                 )
-                .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 48.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = bottomContentPadding),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             if (useSingleRowBento) {
-                // 1x4 Horizontal Bento Strip for Wide Unselected Overview (Mockup 2)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     BentoCell(
                         modifier = Modifier.weight(1f),
                         title = stringResource(R.string.design_section_themes),
                         status = activeThemeName ?: stringResource(R.string.design_card_themes_active_default),
-                        icon = Icons.Rounded.Palette,
-                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
-                        iconColor = MaterialTheme.colorScheme.primary,
+                        icon = HyperIcons.ThemePalette,
+                        accentColor = colors.purple,
                         isSelected = selectedSection == DesignSection.THEMES,
                         onCardClick = onNavigateToThemes,
                         onActionClick = onCreateTheme
@@ -812,9 +820,8 @@ fun DesignVariantBento(
                         modifier = Modifier.weight(1f),
                         title = stringResource(R.string.design_section_widgets),
                         status = if (savedWidgetCount > 0) stringResource(R.string.design_card_widgets_saved, savedWidgetCount) else stringResource(R.string.design_card_widgets_empty),
-                        icon = Icons.Rounded.Widgets,
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
-                        iconColor = MaterialTheme.colorScheme.secondary,
+                        icon = HyperIcons.WidgetBlocks,
+                        accentColor = colors.blue,
                         isSelected = selectedSection == DesignSection.WIDGETS,
                         onCardClick = onNavigateToWidgets,
                         onActionClick = onAddWidget
@@ -824,9 +831,8 @@ fun DesignVariantBento(
                         modifier = Modifier.weight(1f),
                         title = stringResource(R.string.design_section_designs),
                         status = stringResource(R.string.design_status_active, activeDesignsCount),
-                        icon = Icons.Outlined.DashboardCustomize,
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f),
-                        iconColor = MaterialTheme.colorScheme.tertiary,
+                        icon = HyperIcons.DesignStudio,
+                        accentColor = colors.xiaomiOrange,
                         isSelected = selectedSection == DesignSection.DESIGNS,
                         onCardClick = onNavigateToDesigns,
                         onActionClick = onAddDesign
@@ -836,27 +842,24 @@ fun DesignVariantBento(
                         modifier = Modifier.weight(1f),
                         title = stringResource(R.string.design_section_translators),
                         status = stringResource(R.string.design_status_active, activeTranslatorsCount),
-                        icon = Icons.Default.Extension,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        iconColor = MaterialTheme.colorScheme.onSurface,
+                        icon = HyperIcons.TranslatorRules,
+                        accentColor = colors.teal,
                         isSelected = selectedSection == DesignSection.TRANSLATORS,
                         onCardClick = onNavigateToTranslators,
                         onActionClick = onCreateTranslator
                     )
                 }
             } else {
-                // 2x2 Bento Grid (Phone or Left Selector Pane when Detail Panel is open)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     BentoCell(
                         modifier = Modifier.weight(1f),
                         title = stringResource(R.string.design_section_themes),
                         status = activeThemeName ?: stringResource(R.string.design_card_themes_active_default),
-                        icon = Icons.Rounded.Palette,
-                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
-                        iconColor = MaterialTheme.colorScheme.primary,
+                        icon = HyperIcons.ThemePalette,
+                        accentColor = colors.purple,
                         isSelected = selectedSection == DesignSection.THEMES,
                         onCardClick = onNavigateToThemes,
                         onActionClick = onCreateTheme
@@ -866,9 +869,8 @@ fun DesignVariantBento(
                         modifier = Modifier.weight(1f),
                         title = stringResource(R.string.design_section_widgets),
                         status = if (savedWidgetCount > 0) stringResource(R.string.design_card_widgets_saved, savedWidgetCount) else stringResource(R.string.design_card_widgets_empty),
-                        icon = Icons.Rounded.Widgets,
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
-                        iconColor = MaterialTheme.colorScheme.secondary,
+                        icon = HyperIcons.WidgetBlocks,
+                        accentColor = colors.blue,
                         isSelected = selectedSection == DesignSection.WIDGETS,
                         onCardClick = onNavigateToWidgets,
                         onActionClick = onAddWidget
@@ -877,15 +879,14 @@ fun DesignVariantBento(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     BentoCell(
                         modifier = Modifier.weight(1f),
                         title = stringResource(R.string.design_section_designs),
                         status = stringResource(R.string.design_status_active, activeDesignsCount),
-                        icon = Icons.Outlined.DashboardCustomize,
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f),
-                        iconColor = MaterialTheme.colorScheme.tertiary,
+                        icon = HyperIcons.DesignStudio,
+                        accentColor = colors.xiaomiOrange,
                         isSelected = selectedSection == DesignSection.DESIGNS,
                         onCardClick = onNavigateToDesigns,
                         onActionClick = onAddDesign
@@ -895,9 +896,8 @@ fun DesignVariantBento(
                         modifier = Modifier.weight(1f),
                         title = stringResource(R.string.design_section_translators),
                         status = stringResource(R.string.design_status_active, activeTranslatorsCount),
-                        icon = Icons.Default.Extension,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        iconColor = MaterialTheme.colorScheme.onSurface,
+                        icon = HyperIcons.TranslatorRules,
+                        accentColor = colors.teal,
                         isSelected = selectedSection == DesignSection.TRANSLATORS,
                         onCardClick = onNavigateToTranslators,
                         onActionClick = onCreateTranslator
@@ -905,19 +905,7 @@ fun DesignVariantBento(
                 }
             }
 
-            if (useSplitBottomSection) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(20.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    FeaturedSection(modifier = Modifier.weight(1f))
-                    GuidesSection(modifier = Modifier.weight(1f))
-                }
-            } else {
-                FeaturedSection()
-                GuidesSection()
-            }
+            FeaturedSection()
         }
     }
 }
@@ -926,8 +914,7 @@ data class FeaturedCarouselItem(
     val title: String,
     val subtitle: String,
     val icon: ImageVector,
-    val containerColor: Color,
-    val contentColor: Color,
+    val accentColor: Color,
     val onClick: () -> Unit
 )
 
@@ -936,45 +923,41 @@ private fun FeaturedSection(
     modifier: Modifier = Modifier
 ) {
     val uriHandler = LocalUriHandler.current
+    val colors = HyperUiTheme.colors
     val featuredItems = listOf(
         FeaturedCarouselItem(
             title = stringResource(R.string.design_featured_showcase_title),
             subtitle = stringResource(R.string.design_featured_showcase_subtitle),
-            icon = Icons.Outlined.AutoAwesome,
-            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            icon = HyperIcons.SmartSpark,
+            accentColor = colors.xiaomiOrange,
             onClick = { uriHandler.openUri(DocumentationUrls.SHOWCASE) }
         ),
         FeaturedCarouselItem(
             title = stringResource(R.string.design_featured_themes_title),
             subtitle = stringResource(R.string.design_featured_themes_subtitle),
-            icon = Icons.Rounded.Palette,
-            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            icon = HyperIcons.ThemePalette,
+            accentColor = colors.purple,
             onClick = { uriHandler.openUri(DocumentationUrls.SHOWCASE_THEMES) }
         ),
         FeaturedCarouselItem(
             title = stringResource(R.string.design_featured_designs_title),
             subtitle = stringResource(R.string.design_featured_designs_subtitle),
-            icon = Icons.Outlined.DashboardCustomize,
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f),
-            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+            icon = HyperIcons.DesignStudio,
+            accentColor = colors.blue,
             onClick = { uriHandler.openUri(DocumentationUrls.SHOWCASE_DESIGNS) }
         ),
         FeaturedCarouselItem(
             title = stringResource(R.string.design_featured_translators_title),
             subtitle = stringResource(R.string.design_featured_translators_subtitle),
-            icon = Icons.Default.Extension,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            contentColor = MaterialTheme.colorScheme.onSurface,
+            icon = HyperIcons.TranslatorRules,
+            accentColor = colors.teal,
             onClick = { uriHandler.openUri(DocumentationUrls.SHOWCASE_TRANSLATORS) }
         ),
         FeaturedCarouselItem(
             title = stringResource(R.string.design_featured_schemes_title),
             subtitle = stringResource(R.string.design_featured_schemes_subtitle),
-            icon = Icons.Rounded.ColorLens,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            contentColor = MaterialTheme.colorScheme.primary,
+            icon = HyperIcons.IslandPillFilled,
+            accentColor = colors.green,
             onClick = { uriHandler.openUri(DocumentationUrls.SHOWCASE_SCHEMES) }
         )
     )
@@ -996,14 +979,15 @@ private fun FeaturedSection(
         HorizontalCenteredHeroCarousel(
             modifier = Modifier.fillMaxWidth(),
             state = carouselState,
-            itemSpacing = 8.dp,
+            itemSpacing = 10.dp,
             contentPadding = PaddingValues(horizontal = 0.dp)
         ) { page ->
             val item = featuredItems[page]
             Card(
                 onClick = item.onClick,
                 shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = item.containerColor),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                border = BorderStroke(0.8.dp, item.accentColor.copy(alpha = 0.3f)),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(145.dp)
@@ -1012,16 +996,24 @@ private fun FeaturedSection(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(
+                                    item.accentColor.copy(alpha = 0.14f),
+                                    Color.Transparent
+                                )
+                            )
+                        )
                         .padding(16.dp)
                 ) {
                     Icon(
                         imageVector = item.icon,
                         contentDescription = null,
-                        tint = item.contentColor.copy(alpha = 0.12f),
+                        tint = item.accentColor.copy(alpha = 0.14f),
                         modifier = Modifier
-                            .size(80.dp)
+                            .size(82.dp)
                             .align(Alignment.BottomEnd)
-                            .offset(x = 10.dp, y = 10.dp)
+                            .offset(x = 12.dp, y = 12.dp)
                     )
 
                     Column(
@@ -1033,25 +1025,18 @@ private fun FeaturedSection(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Surface(
-                                modifier = Modifier.size(36.dp),
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = item.icon,
-                                        contentDescription = null,
-                                        tint = item.contentColor,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                            }
+                            HyperIconBadge(
+                                icon = item.icon,
+                                tint = item.accentColor,
+                                size = 38.dp,
+                                iconSize = 19.dp,
+                                cornerRadius = 12.dp
+                            )
 
                             Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                                imageVector = HyperIcons.OpenExternal,
                                 contentDescription = null,
-                                tint = item.contentColor.copy(alpha = 0.6f),
+                                tint = item.accentColor.copy(alpha = 0.75f),
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -1061,7 +1046,7 @@ private fun FeaturedSection(
                                 text = item.title,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = item.contentColor,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -1069,7 +1054,7 @@ private fun FeaturedSection(
                             Text(
                                 text = item.subtitle,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = item.contentColor.copy(alpha = 0.85f),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -1081,203 +1066,100 @@ private fun FeaturedSection(
     }
 }
 
-data class GuideItem(
-    val title: String,
-    val description: String,
-    val icon: ImageVector,
-    val url: String
-)
-
-@Composable
-private fun GuidesSection(
-    modifier: Modifier = Modifier
-) {
-    val uriHandler = LocalUriHandler.current
-    val guides = listOf(
-        GuideItem(
-            title = stringResource(R.string.design_hero_customization_title),
-            description = stringResource(R.string.design_guide_customization_desc),
-            icon = Icons.Rounded.Tune,
-            url = DocumentationUrls.CUSTOMIZATION_DOCS
-        ),
-        GuideItem(
-            title = stringResource(R.string.design_guide_features_title),
-            description = stringResource(R.string.design_guide_features_desc),
-            icon = Icons.Rounded.Android,
-            url = DocumentationUrls.FEATURES_DOCS
-        ),
-        GuideItem(
-            title = stringResource(R.string.design_guide_advanced_title),
-            description = stringResource(R.string.design_guide_advanced_desc),
-            icon = Icons.Rounded.Settings,
-            url = DocumentationUrls.ADVANCED_DOCS
-        )
-    )
-
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.documentation_title),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            guides.forEach { guide ->
-                GuideCard(
-                    guide = guide,
-                    onClick = { uriHandler.openUri(guide.url) }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun GuideCard(
-    guide: GuideItem,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        onClick = onClick,
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        modifier = modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Surface(
-                modifier = Modifier.size(40.dp),
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surface
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = guide.icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(
-                    text = guide.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = guide.description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
 @Composable
 private fun BentoCell(
     modifier: Modifier = Modifier,
     title: String,
     status: String,
     icon: ImageVector,
-    containerColor: Color,
-    iconColor: Color,
+    accentColor: Color,
     isSelected: Boolean = false,
     onCardClick: () -> Unit,
     onActionClick: () -> Unit
 ) {
+    val colors = HyperUiTheme.colors
     Card(
         onClick = onCardClick,
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (isSelected) {
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+                accentColor.copy(alpha = if (colors.isDark) 0.2f else 0.12f)
             } else {
-                containerColor
+                MaterialTheme.colorScheme.surfaceContainer
             }
         ),
-        border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
-        modifier = modifier.height(170.dp)
+        border = BorderStroke(
+            width = if (isSelected) 1.5.dp else 0.8.dp,
+            color = if (isSelected) accentColor else colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)
+        ),
+        modifier = modifier.height(166.dp)
     ) {
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.SpaceBetween
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            accentColor.copy(alpha = 0.08f),
+                            Color.Transparent
+                        )
+                    )
+                )
+                .padding(16.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.SpaceBetween
             ) {
-                Surface(
-                    modifier = Modifier.size(38.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = iconColor)
+                    HyperIconBadge(
+                        icon = icon,
+                        tint = accentColor,
+                        size = 40.dp,
+                        iconSize = 20.dp,
+                        cornerRadius = 13.dp
+                    )
+
+                    Surface(
+                        modifier = Modifier.size(34.dp),
+                        shape = RoundedCornerShape(11.dp),
+                        color = accentColor.copy(alpha = 0.14f),
+                        border = BorderStroke(0.8.dp, accentColor.copy(alpha = 0.25f)),
+                        onClick = onActionClick
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = HyperIcons.Add,
+                                contentDescription = title,
+                                modifier = Modifier.size(16.dp),
+                                tint = accentColor
+                            )
+                        }
                     }
                 }
 
-                Surface(
-                    modifier = Modifier.size(32.dp),
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
-                    onClick = onActionClick
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp), tint = iconColor)
-                    }
+                Column {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = status,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
-            }
-
-            Column {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = status,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
             }
         }
     }
@@ -1285,39 +1167,131 @@ private fun BentoCell(
 
 // --- CARDS & COMPONENTS ---
 
-data class HeroItem(val title: String, val subtitle: String, val color: Color, val onClick: () -> Unit)
+data class HeroItem(
+    val title: String,
+    val subtitle: String,
+    val color: Color,
+    val icon: ImageVector = HyperIcons.SmartSpark,
+    val useBannerArt: Boolean = false,
+    val onClick: () -> Unit
+)
 
 @Composable
 fun HeroCard(item: HeroItem, modifier: Modifier = Modifier) {
+    val colors = HyperUiTheme.colors
     Card(
         modifier = modifier
-            .height(200.dp)
+            .height(190.dp)
             .fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        shape = RoundedCornerShape(26.dp),
+        colors = CardDefaults.cardColors(containerColor = if (item.useBannerArt) colors.islandCard else MaterialTheme.colorScheme.surfaceContainer),
+        border = BorderStroke(0.8.dp, item.color.copy(alpha = 0.35f)),
         onClick = item.onClick
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(item.color.copy(alpha = 0.1f))
-            )
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .offset(x = 20.dp, y = 20.dp)
-                    .size(120.dp)
-                    .clip(CircleShape)
-                    .background(item.color.copy(alpha = 0.2f))
-            )
+            if (item.useBannerArt) {
+                HyperCoverImage(
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(
+                                    item.color.copy(alpha = 0.16f),
+                                    Color.Transparent
+                                )
+                            )
+                        )
+                )
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = 24.dp, y = (-20).dp)
+                        .size(130.dp)
+                        .clip(CircleShape)
+                        .background(item.color.copy(alpha = 0.15f))
+                )
+                Icon(
+                    imageVector = item.icon,
+                    contentDescription = null,
+                    tint = item.color.copy(alpha = 0.22f),
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(18.dp)
+                        .size(44.dp)
+                )
+            }
 
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(24.dp)
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(item.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text(item.subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (item.useBannerArt) Color.Black.copy(alpha = 0.45f) else item.color.copy(alpha = 0.16f)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Icon(
+                            imageVector = item.icon,
+                            contentDescription = null,
+                            tint = if (item.useBannerArt) Color.White else item.color,
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Text(
+                            text = "HYPERSTUDIO",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = if (item.useBannerArt) Color.White else item.color
+                        )
+                    }
+                }
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.titleLarge.let { base ->
+                        if (item.useBannerArt) {
+                            base.copy(
+                                shadow = Shadow(
+                                    color = Color.Black.copy(alpha = 0.55f),
+                                    offset = Offset(0f, 2f),
+                                    blurRadius = 6f
+                                )
+                            )
+                        } else {
+                            base
+                        }
+                    },
+                    fontWeight = FontWeight.Bold,
+                    color = if (item.useBannerArt) Color.White else MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = item.subtitle,
+                    style = MaterialTheme.typography.bodySmall.let { base ->
+                        if (item.useBannerArt) {
+                            base.copy(
+                                shadow = Shadow(
+                                    color = Color.Black.copy(alpha = 0.55f),
+                                    offset = Offset(0f, 1f),
+                                    blurRadius = 4f
+                                )
+                            )
+                        } else {
+                            base
+                        }
+                    },
+                    color = if (item.useBannerArt) Color.White.copy(alpha = 0.9f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
@@ -1358,7 +1332,7 @@ private fun DesignScreenPreview() {
         )
     )
 
-    MaterialTheme {
+    HyperUiTheme {
         DesignScreenContent(
             activeThemeId = "1",
             availableThemes = mockThemes,
@@ -1375,7 +1349,7 @@ private fun DesignScreenPreview() {
 @Preview(showBackground = true)
 @Composable
 private fun DesignScreenEmptyPreview() {
-    MaterialTheme {
+    HyperUiTheme {
         DesignScreenContent(
             activeThemeId = null,
             availableThemes = emptyList(),
@@ -1400,7 +1374,7 @@ private fun DesignVariantBentoPreview() {
             callConfig = CallModule(null, null, "#FF5722", "#D32F2F")
         )
     )
-    MaterialTheme {
+    HyperUiTheme {
         DesignVariantBento(
             availableThemes = mockThemes,
             activeThemeId = "1",

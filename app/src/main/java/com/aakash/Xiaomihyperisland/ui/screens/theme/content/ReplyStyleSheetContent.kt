@@ -24,13 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.outlined.DisplaySettings
-import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -59,6 +53,9 @@ import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.models.theme.ColorMode
 import com.aakash.Xiaomihyperisland.ui.components.CustomColorBottomSheet
 import com.aakash.Xiaomihyperisland.ui.screens.theme.ThemeViewModel
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.haze
@@ -94,14 +91,14 @@ fun ReplyStyleSheetContent(viewModel: ThemeViewModel) {
                     ) {
                         com.aakash.Xiaomihyperisland.ui.screens.design.ToolbarOption(
                             selected = tabIndex == 0,
-                            icon = Icons.Outlined.Palette,
+                            icon = HyperIcons.ThemePalette,
                             text = stringResource(R.string.creator_nav_colors),
                             onClick = { tabIndex = 0 }
                         )
 
                         com.aakash.Xiaomihyperisland.ui.screens.design.ToolbarOption(
                             selected = tabIndex == 1,
-                            icon = Icons.Outlined.DisplaySettings,
+                            icon = HyperIcons.Tune,
                             text = stringResource(R.string.reply_appearance),
                             onClick = { tabIndex = 1 }
                         )
@@ -132,6 +129,7 @@ fun ReplyStyleSheetContent(viewModel: ThemeViewModel) {
                 )
             }
 
+            val colors = HyperUiTheme.colors
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -139,7 +137,8 @@ fun ReplyStyleSheetContent(viewModel: ThemeViewModel) {
                     .padding(bottom = 100.dp)
                     .animateContentSize(alignment = Alignment.BottomCenter),
                 shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f))
             ) {
                 androidx.compose.animation.AnimatedContent(
                     targetState = tabIndex,
@@ -206,7 +205,7 @@ fun ReplyStyleSheetContent(viewModel: ThemeViewModel) {
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                                 trailingContent = {
                                     Icon(
-                                        imageVector = Icons.Default.ArrowDropDown,
+                                        imageVector = HyperIcons.ExpandMore,
                                         contentDescription = stringResource(R.string.color_mode_change_cd)
                                     )
                                 }
@@ -242,7 +241,7 @@ fun ReplyStyleSheetContent(viewModel: ThemeViewModel) {
                                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                                                 trailingContent = {
                                                     if (colorMode == mode) {
-                                                        Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                                        Icon(HyperIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                                     }
                                                 }
                                             )
@@ -289,7 +288,7 @@ fun ColorPickerSetting(title: String, subtitle: String, colorHex: String?, defau
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (onReset != null && colorHex != null) {
                     IconButton(onClick = onReset, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Filled.Close, contentDescription = "Reset", modifier = Modifier.size(20.dp))
+                        Icon(HyperIcons.Close, contentDescription = "Reset", modifier = Modifier.size(20.dp))
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                 }
@@ -386,7 +385,7 @@ fun InlineReplyPreview(
                         style = HazeStyle(
                             blurRadius = 25.dp,
                             backgroundColor = Color.Transparent,
-                            tint = HazeTint(Color.Black.copy(alpha = 0.2f))
+                            tint = HazeTint(HyperColors.IslandSurface.copy(alpha = 0.2f))
                         )
                     )
                 } else Modifier
@@ -397,7 +396,7 @@ fun InlineReplyPreview(
                         style = HazeStyle(
                             blurRadius = 25.dp,
                             backgroundColor = Color.Transparent,
-                            tint = HazeTint(Color.Black.copy(alpha = 0.2f))
+                            tint = HazeTint(HyperColors.IslandSurface.copy(alpha = 0.2f))
                         )
                     )
                 } else Modifier
@@ -456,7 +455,7 @@ fun InlineReplyPreview(
                         modifier = Modifier.fillMaxSize()
                     ) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Send,
+                            imageVector = HyperIcons.Send,
                             contentDescription = "Send",
                             tint = sendColor
                         )

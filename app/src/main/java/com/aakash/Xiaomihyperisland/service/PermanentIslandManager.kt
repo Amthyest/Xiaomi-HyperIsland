@@ -196,7 +196,7 @@ class PermanentIslandManager(
             val data = HyperIslandData(resourceBundle, builder.buildJsonParam())
 
             val notifBuilder = NotificationCompat.Builder(context, "hyper_bridge_notification_channel")
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setSmallIcon(R.drawable.ic_notification_logo)
                 .setContentTitle("Permanent Island")
                 .setContentText("Empty Island")
                 .setPriority(NotificationCompat.PRIORITY_MIN)

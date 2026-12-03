@@ -11,15 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.Category
-import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.LinearScale
-import androidx.compose.material.icons.rounded.SmartButton
-import androidx.compose.material.icons.rounded.Title
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -45,6 +37,7 @@ import com.aakash.Xiaomihyperisland.models.widget.ShapeNode
 import com.aakash.Xiaomihyperisland.models.widget.TextNode
 import com.aakash.Xiaomihyperisland.models.widget.findNode
 import com.aakash.Xiaomihyperisland.models.widget.parentOf
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 
 data class BreadcrumbItem(
     val id: String,
@@ -84,8 +77,9 @@ fun StudioBreadcrumb(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(12.dp)
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+        shape = RoundedCornerShape(14.dp)
     ) {
         Row(
             modifier = Modifier
@@ -110,9 +104,9 @@ fun StudioBreadcrumb(
 
                 if (!isLast) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                        imageVector = HyperIcons.ChevronRight,
                         contentDescription = null,
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(14.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                     )
                 }
@@ -181,7 +175,7 @@ private fun buildCrumbs(
     val rootCrumb = BreadcrumbItem(
         id = document.root.id,
         label = document.root.name ?: rootLabel,
-        icon = Icons.Rounded.Home,
+        icon = HyperIcons.Home,
         isCurrent = selectedNodeId == null || selectedNodeId == document.root.id
     )
 
@@ -231,10 +225,10 @@ private fun fallbackNodeLabel(
 }
 
 private fun nodeIcon(node: CustomWidgetNode): ImageVector = when (node) {
-    is TextNode -> Icons.Rounded.Title
-    is ImageNode -> Icons.Rounded.Image
-    is ShapeNode -> Icons.Rounded.Category
-    is ProgressNode -> Icons.Rounded.LinearScale
-    is ButtonNode -> Icons.Rounded.SmartButton
-    is LayoutContainer -> Icons.Rounded.Folder
+    is TextNode -> HyperIcons.TextGlyph
+    is ImageNode -> HyperIcons.ImageGlyph
+    is ShapeNode -> HyperIcons.ShapeGlyph
+    is ProgressNode -> HyperIcons.ProgressGlyph
+    is ButtonNode -> HyperIcons.ButtonGlyph
+    is LayoutContainer -> HyperIcons.Folder
 }

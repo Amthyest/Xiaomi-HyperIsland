@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,19 +24,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.FileUpload
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Brush
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Link
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.PhoneAndroid
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -88,6 +76,10 @@ import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.data.theme.ThemeRepository
 import com.aakash.Xiaomihyperisland.models.theme.HyperTheme
 import com.aakash.Xiaomihyperisland.models.theme.ResourceType
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -182,44 +174,26 @@ fun ThemeManagerScreen(
                     )
                 },
                 navigationIcon = {
-                    FilledTonalIconButton(
+                    HyperHeaderActionButton(
                         onClick = onBack,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                        )
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back)
-                        )
-                    }
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back)
+                    )
                 },
                 actions = {
-                    FilledTonalIconButton(
+                    HyperHeaderActionButton(
                         onClick = onFindThemes,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                        )
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Search,
-                            contentDescription = stringResource(R.string.search)
-                        )
-                    }
+                        icon = HyperIcons.Search,
+                        contentDescription = stringResource(R.string.search)
+                    )
                     Spacer(modifier = Modifier.width(6.dp))
-                    FilledTonalIconButton(
+                    HyperHeaderActionButton(
                         onClick = {
                             importLauncher.launch(arrayOf("application/zip", "application/octet-stream"))
                         },
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                        )
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.FileUpload,
-                            contentDescription = stringResource(R.string.translators_import_button)
-                        )
-                    }
+                        icon = HyperIcons.Upload,
+                        contentDescription = stringResource(R.string.translators_import_button)
+                    )
                     Spacer(modifier = Modifier.width(8.dp))
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -231,12 +205,12 @@ fun ThemeManagerScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { showAddOptions = true },
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                shape = RoundedCornerShape(20.dp)
+                containerColor = HyperColors.XiaomiOrange,
+                contentColor = HyperColors.HyperWhite,
+                shape = RoundedCornerShape(16.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Add,
+                    imageVector = HyperIcons.Add,
                     contentDescription = stringResource(R.string.theme_sheet_title)
                 )
             }
@@ -328,7 +302,7 @@ fun ThemeManagerScreen(
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Brush,
+                                        imageVector = HyperIcons.DesignStudio,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(28.dp)
@@ -378,7 +352,8 @@ fun ThemeManagerScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 24.dp, end = 24.dp, bottom = 48.dp),
+                    .navigationBarsPadding()
+                    .padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Text(
@@ -398,7 +373,7 @@ fun ThemeManagerScreen(
                         .height(56.dp),
                     shape = RoundedCornerShape(16.dp)
                 ) {
-                    Icon(Icons.Rounded.Brush, contentDescription = null)
+                    Icon(HyperIcons.DesignStudio, contentDescription = null)
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         stringResource(R.string.theme_sheet_action_create),
@@ -420,7 +395,7 @@ fun ThemeManagerScreen(
                             .height(56.dp),
                         shape = RoundedCornerShape(16.dp)
                     ) {
-                        Icon(Icons.Rounded.Search, contentDescription = null)
+                        Icon(HyperIcons.Search, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.search),
@@ -439,7 +414,7 @@ fun ThemeManagerScreen(
                             .height(56.dp),
                         shape = RoundedCornerShape(16.dp)
                     ) {
-                        Icon(Icons.Default.FileUpload, contentDescription = null)
+                        Icon(HyperIcons.Upload, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.translators_import_button),
@@ -458,7 +433,7 @@ fun ThemeManagerScreen(
             onDismissRequest = { themeToDelete = null },
             icon = {
                 Icon(
-                    imageVector = Icons.Rounded.Delete,
+                    imageVector = HyperIcons.Delete,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.error
                 )
@@ -514,10 +489,11 @@ fun ThemeListItem(
     onEdit: () -> Unit
 ) {
     val context = LocalContext.current
+    val colors = HyperUiTheme.colors
     val borderColor = if (isActive) {
         MaterialTheme.colorScheme.primary
     } else {
-        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+        colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)
     }
     val containerColor = if (isActive) {
         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
@@ -529,7 +505,7 @@ fun ThemeListItem(
         onClick = onClick,
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        border = BorderStroke(if (isActive) 2.dp else 1.dp, borderColor),
+        border = BorderStroke(if (isActive) 1.5.dp else 0.8.dp, borderColor),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -560,9 +536,9 @@ fun ThemeListItem(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = Icons.Rounded.Brush,
+                                imageVector = HyperIcons.DesignStudio,
                                 contentDescription = null,
-                                tint = Color.White.copy(alpha = 0.9f),
+                                tint = HyperColors.HyperWhite.copy(alpha = 0.9f),
                                 modifier = Modifier.size(24.dp)
                             )
                         }
@@ -600,7 +576,7 @@ fun ThemeListItem(
                                     horizontalArrangement = Arrangement.spacedBy(3.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Lock,
+                                        imageVector = HyperIcons.Lock,
                                         contentDescription = null,
                                         modifier = Modifier.size(10.dp),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -659,9 +635,9 @@ fun ThemeListItem(
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.CheckCircle,
+                                imageVector = HyperIcons.CheckCircle,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = colors.green,
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
@@ -703,7 +679,7 @@ fun ThemeListItem(
                             )
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Edit,
+                                imageVector = HyperIcons.Edit,
                                 contentDescription = stringResource(R.string.translators_action_edit),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(18.dp)
@@ -731,7 +707,7 @@ fun ThemeListItem(
                         )
                     ) {
                         Icon(
-                            imageVector = if (hasCustomLink) Icons.Rounded.Link else Icons.Rounded.Share,
+                            imageVector = if (hasCustomLink) HyperIcons.LinkChain else HyperIcons.Share,
                             contentDescription = stringResource(R.string.translators_export_button),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
@@ -746,7 +722,7 @@ fun ThemeListItem(
                         )
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Delete,
+                            imageVector = HyperIcons.Delete,
                             contentDescription = stringResource(R.string.theme_card_cd_delete),
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(18.dp)
@@ -764,10 +740,11 @@ fun SystemDefaultListItem(
     isActive: Boolean,
     onClick: () -> Unit
 ) {
+    val colors = HyperUiTheme.colors
     val borderColor = if (isActive) {
         MaterialTheme.colorScheme.primary
     } else {
-        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+        colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)
     }
     val containerColor = if (isActive) {
         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
@@ -779,7 +756,7 @@ fun SystemDefaultListItem(
         onClick = onClick,
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        border = BorderStroke(if (isActive) 2.dp else 1.dp, borderColor),
+        border = BorderStroke(if (isActive) 1.5.dp else 0.8.dp, borderColor),
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
@@ -795,7 +772,7 @@ fun SystemDefaultListItem(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = Icons.Rounded.PhoneAndroid,
+                        imageVector = HyperIcons.Smartphone,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(24.dp)
@@ -834,8 +811,8 @@ fun SystemDefaultListItem(
 
 fun parseColor(hex: String?): Color {
     return try {
-        if (hex.isNullOrEmpty()) Color.Black else Color(hex.toColorInt())
+        if (hex.isNullOrEmpty()) HyperColors.HyperBlack else Color(hex.toColorInt())
     } catch (_: Exception) {
-        Color.Black
+        HyperColors.HyperBlack
     }
 }

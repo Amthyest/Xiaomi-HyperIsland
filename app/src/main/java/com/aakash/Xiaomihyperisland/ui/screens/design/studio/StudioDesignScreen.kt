@@ -26,15 +26,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.rounded.AspectRatio
-import androidx.compose.material.icons.rounded.CenterFocusStrong
-import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material.icons.rounded.Save
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FabPosition
@@ -95,7 +86,9 @@ import com.aakash.Xiaomihyperisland.models.widget.findNode
 import com.aakash.Xiaomihyperisland.models.widget.parentOf
 import com.aakash.Xiaomihyperisland.models.widget.replaceNode
 import com.aakash.Xiaomihyperisland.models.widget.withBounds
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.screens.translators.getTranslatorOutlinedIcon
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.min
@@ -617,7 +610,7 @@ fun StudioDesignContent(
                                     )
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Layers,
+                                        imageVector = HyperIcons.Layers,
                                         contentDescription = stringResource(R.string.studio_element_tree_toggle_cd),
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -650,16 +643,19 @@ fun StudioDesignContent(
                         }
                     },
                     navigationIcon = {
-                        FilledTonalIconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                        }
+                        HyperHeaderActionButton(
+                            icon = HyperIcons.BackArrow,
+                            contentDescription = stringResource(R.string.back),
+                            onClick = onBack,
+                            modifier = Modifier.padding(start = 8.dp)
+                        )
                     },
                     actions = {
                         IconButton(
                             onClick = onRestore,
                             enabled = isDirty
                         ) {
-                            Icon(Icons.Rounded.Restore, stringResource(R.string.studio_restore))
+                            Icon(HyperIcons.History, stringResource(R.string.studio_restore))
                         }
 
                         IconButton(
@@ -673,7 +669,7 @@ fun StudioDesignContent(
                                     color = MaterialTheme.colorScheme.primary
                                 )
                             } else {
-                                Icon(Icons.Rounded.Save, stringResource(R.string.studio_save))
+                                Icon(HyperIcons.Save, stringResource(R.string.studio_save))
                             }
                         }
                     }
@@ -943,7 +939,7 @@ fun StudioDesignContent(
                                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                                 ) {
                                                     Icon(
-                                                        imageVector = Icons.Rounded.Layers,
+                                                        imageVector = HyperIcons.Layers,
                                                         contentDescription = null,
                                                         modifier = Modifier.size(14.dp),
                                                         tint = MaterialTheme.colorScheme.onPrimaryContainer
@@ -972,7 +968,7 @@ fun StudioDesignContent(
                                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                                             ) {
                                                 Icon(
-                                                    imageVector = Icons.Rounded.AspectRatio,
+                                                    imageVector = HyperIcons.ResetZoom,
                                                     contentDescription = null,
                                                     modifier = Modifier.size(14.dp),
                                                     tint = MaterialTheme.colorScheme.primary
@@ -1001,7 +997,7 @@ fun StudioDesignContent(
                                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                                 ) {
                                                     Icon(
-                                                        imageVector = Icons.Rounded.CenterFocusStrong,
+                                                        imageVector = HyperIcons.ResetZoom,
                                                         contentDescription = stringResource(R.string.studio_toolbar_zoom_reset),
                                                         modifier = Modifier.size(14.dp),
                                                         tint = MaterialTheme.colorScheme.onSecondaryContainer
@@ -1136,7 +1132,7 @@ fun StudioDesignContent(
                                         ) {
                                             Box(contentAlignment = Alignment.Center) {
                                                 Icon(
-                                                    imageVector = if (isRoot) Icons.Rounded.Widgets else Icons.Rounded.Tune,
+                                                    imageVector = if (isRoot) HyperIcons.WidgetBlocks else HyperIcons.Tune,
                                                     contentDescription = null,
                                                     modifier = Modifier.size(18.dp),
                                                     tint = if (isRoot) {
@@ -1515,7 +1511,7 @@ private fun StudioPreviewDataPill(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Icon(
-                imageVector = Icons.Rounded.Tune,
+                imageVector = HyperIcons.Tune,
                 contentDescription = stringResource(R.string.studio_placeholder_btn_label),
                 modifier = Modifier.size(14.dp),
                 tint = when {

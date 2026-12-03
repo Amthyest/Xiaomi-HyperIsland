@@ -23,52 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Alarm
-import androidx.compose.material.icons.rounded.Android
-import androidx.compose.material.icons.rounded.BatteryFull
-import androidx.compose.material.icons.rounded.Bluetooth
-import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.CameraAlt
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Clear
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Email
-import androidx.compose.material.icons.rounded.FastForward
-import androidx.compose.material.icons.rounded.FastRewind
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FlashlightOn
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.PowerSettingsNew
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.SkipPrevious
-import androidx.compose.material.icons.rounded.SmartButton
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material.icons.rounded.ThumbUp
-import androidx.compose.material.icons.rounded.Upload
-import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material.icons.rounded.Widgets
-import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -142,6 +96,8 @@ import com.aakash.Xiaomihyperisland.models.widget.adaptedContentHeight
 import com.aakash.Xiaomihyperisland.models.widget.adaptedContentWidth
 import com.aakash.Xiaomihyperisland.models.widget.findNode
 import com.aakash.Xiaomihyperisland.ui.screens.theme.safeParseColor
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import kotlin.math.roundToInt
 
 /**
@@ -152,7 +108,7 @@ import kotlin.math.roundToInt
  * The canvas is always dark. A HyperOS island is dark whatever the phone's theme is, so tying the
  * backdrop to `colorScheme` made the preview light-on-light in dark mode (#328).
  */
-val StudioCanvasBackground = Color(0xFF141414)
+val StudioCanvasBackground = HyperColors.HyperDarkBackground
 
 private val previewEngine = WidgetVariableEngine()
 
@@ -304,7 +260,7 @@ fun StudioCanvas(
             .drawBehind {
                 if (isGridVisible) {
                     val stepPx = 16.dp.toPx()
-                    val gridColor = Color.White.copy(alpha = 0.08f)
+                    val gridColor = HyperColors.HyperWhite.copy(alpha = 0.08f)
                     var x = 0f
                     while (x < size.width) {
                         drawLine(gridColor, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1f)
@@ -337,19 +293,19 @@ fun StudioCanvas(
                     modifier = Modifier
                         .fillMaxSize()
                         .clip(RoundedCornerShape(24.dp))
-                        .background(Color(0xFF1E293B)),
+                        .background(HyperColors.IslandCard),
                     contentAlignment = Alignment.Center
                 ) {
                     val notifMedia = root.backgroundImageSource as? ImageSource.NotifMedia
                     val icon = when (notifMedia?.mediaType) {
-                        "album_art" -> Icons.Rounded.MusicNote
-                        "picture" -> Icons.Rounded.Image
-                        else -> Icons.Rounded.Notifications
+                        "album_art" -> HyperIcons.MusicNote
+                        "picture" -> HyperIcons.ImageGlyph
+                        else -> HyperIcons.Notifications
                     }
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.25f),
+                        tint = HyperColors.HyperWhite.copy(alpha = 0.25f),
                         modifier = Modifier.size(56.dp)
                     )
                 }
@@ -810,12 +766,12 @@ private fun CanvasNode(
                         if (resolvedImageBitmap == null) {
                             Modifier
                                 .background(
-                                    tintColor?.copy(alpha = 0.25f) ?: Color.White.copy(alpha = 0.08f),
+                                    tintColor?.copy(alpha = 0.25f) ?: HyperColors.IslandPrimaryContent.copy(alpha = 0.08f),
                                     shape
                                 )
                                 .border(
                                     1.dp,
-                                    tintColor?.copy(alpha = 0.5f) ?: Color.White.copy(alpha = 0.2f),
+                                    tintColor?.copy(alpha = 0.5f) ?: HyperColors.IslandPrimaryContent.copy(alpha = 0.2f),
                                     shape
                                 )
                         } else Modifier
@@ -853,16 +809,16 @@ private fun CanvasNode(
                     } else {
                         val iconVector = when (val src = node.source) {
                             is ImageSource.SystemGlyph -> studioGlyphIcon(src.glyphName)
-                            is ImageSource.AppIconOf -> Icons.Rounded.Android
+                            is ImageSource.AppIconOf -> HyperIcons.AndroidBot
                             is ImageSource.NotifMedia -> when (src.mediaType) {
-                                "album_art" -> Icons.Rounded.MusicNote
-                                "small_icon" -> Icons.Rounded.Notifications
-                                "picture" -> Icons.Rounded.Image
-                                else -> Icons.Rounded.Notifications
+                                "album_art" -> HyperIcons.MusicNote
+                                "small_icon" -> HyperIcons.Notifications
+                                "picture" -> HyperIcons.ImageGlyph
+                                else -> HyperIcons.Notifications
                             }
-                            is ImageSource.ContactAvatarOf -> Icons.Rounded.Call
-                            is ImageSource.SourceIcon -> Icons.Rounded.Widgets
-                            is ImageSource.CustomAsset -> Icons.Rounded.Image
+                            is ImageSource.ContactAvatarOf -> HyperIcons.CallPhone
+                            is ImageSource.SourceIcon -> HyperIcons.WidgetBlocks
+                            is ImageSource.CustomAsset -> HyperIcons.ImageGlyph
                         }
                         val baseSize = minOf(nodeWidth, nodeHeight)
                         val iconWidth = when (node.scaleType) {
@@ -881,7 +837,7 @@ private fun CanvasNode(
                         Icon(
                             imageVector = iconVector,
                             contentDescription = null,
-                            tint = tintColor ?: Color.White,
+                            tint = tintColor ?: HyperColors.IslandPrimaryContent,
                             modifier = Modifier
                                 .size(width = iconWidth, height = iconHeight)
                                 .then(
@@ -898,7 +854,7 @@ private fun CanvasNode(
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(Color.Black.copy(alpha = (node.attenuation / 100f).coerceIn(0f, 1f)))
+                                .background(HyperColors.IslandSurface.copy(alpha = (node.attenuation / 100f).coerceIn(0f, 1f)))
                         )
                     }
                 }
@@ -930,8 +886,8 @@ private fun CanvasNode(
                     ProgressColorMode.GRADIENT -> listOf(safeParseColor(resolvedProgressColor, colorScheme), safeParseColor(resolvedGradientEndColor, colorScheme))
                     ProgressColorMode.CURRENT -> {
                         val cur = when (node.currentSource) {
-                            "notification" -> Color(0xFF38BDF8)
-                            "media" -> Color(0xFFA855F7)
+                            "notification" -> HyperColors.HyperBlue
+                            "media" -> HyperColors.HyperPurple
                             else -> MaterialTheme.colorScheme.primary
                         }
                         listOf(cur)
@@ -940,7 +896,7 @@ private fun CanvasNode(
                         if (node.multiColorsHex.isNotEmpty()) {
                             node.multiColorsHex.map { safeParseColor(it, colorScheme) }
                         } else {
-                            listOf(Color(0xFF4CAF50), Color(0xFFFFEB3B), Color(0xFFFF9800), Color(0xFFF44336))
+                            listOf(HyperColors.HyperGreen, HyperColors.HyperYellow, HyperColors.HyperOrange, HyperColors.HyperRed)
                         }
                     }
                 }
@@ -999,12 +955,12 @@ private fun CanvasNode(
                                 val cx = (size.width / 2f) + arcRadius * kotlin.math.cos(angleRad).toFloat()
                                 val cy = (size.height / 2f) + arcRadius * kotlin.math.sin(angleRad).toFloat()
                                 drawCircle(
-                                    color = if (node.thumbType == ProgressIndicatorThumb.CUSTOM_PIC) Color(0xFF1E293B) else thumbColor,
+                                    color = if (node.thumbType == ProgressIndicatorThumb.CUSTOM_PIC) HyperColors.IslandElevatedCard else thumbColor,
                                     radius = thumbRadiusPx,
                                     center = Offset(cx, cy)
                                 )
                                 drawCircle(
-                                    color = Color.White,
+                                    color = HyperColors.IslandPrimaryContent,
                                     radius = thumbRadiusPx,
                                     center = Offset(cx, cy),
                                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx())
@@ -1062,12 +1018,12 @@ private fun CanvasNode(
                                         val cx = segRight.coerceIn(thumbRadiusPx, size.width - thumbRadiusPx)
                                         val cy = size.height / 2f
                                         drawCircle(
-                                            color = if (node.thumbType == ProgressIndicatorThumb.CUSTOM_PIC) Color(0xFF1E293B) else thumbColor,
+                                            color = if (node.thumbType == ProgressIndicatorThumb.CUSTOM_PIC) HyperColors.IslandElevatedCard else thumbColor,
                                             radius = thumbRadiusPx,
                                             center = Offset(cx, cy)
                                         )
                                         drawCircle(
-                                            color = Color.White,
+                                            color = HyperColors.IslandPrimaryContent,
                                             radius = thumbRadiusPx,
                                             center = Offset(cx, cy),
                                             style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx())
@@ -1126,12 +1082,12 @@ private fun CanvasNode(
                                     val cx = if (usableW > 0) thumbRadiusPx + usableW * fraction else size.width * fraction
                                     val cy = size.height / 2f
                                     drawCircle(
-                                        color = if (node.thumbType == ProgressIndicatorThumb.CUSTOM_PIC) Color(0xFF1E293B) else thumbColor,
+                                        color = if (node.thumbType == ProgressIndicatorThumb.CUSTOM_PIC) HyperColors.IslandElevatedCard else thumbColor,
                                         radius = thumbRadiusPx,
                                         center = Offset(cx, cy)
                                     )
                                     drawCircle(
-                                        color = Color.White,
+                                        color = HyperColors.IslandPrimaryContent,
                                         radius = thumbRadiusPx,
                                         center = Offset(cx, cy),
                                         style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx())
@@ -1596,7 +1552,7 @@ fun StudioButtonIcon(
             )
         } else {
             Icon(
-                imageVector = Icons.Rounded.Image,
+                imageVector = HyperIcons.ImageGlyph,
                 contentDescription = null,
                 tint = tint,
                 modifier = modifier
@@ -1613,49 +1569,49 @@ fun StudioButtonIcon(
 }
 
 internal fun studioGlyphIcon(glyphName: String): androidx.compose.ui.graphics.vector.ImageVector = when (glyphName.lowercase()) {
-    "notification", "notif" -> Icons.Rounded.Notifications
-    "play", "play_arrow" -> Icons.Rounded.PlayArrow
-    "pause" -> Icons.Rounded.Pause
-    "skip_next", "next" -> Icons.Rounded.SkipNext
-    "skip_previous", "prev", "previous" -> Icons.Rounded.SkipPrevious
-    "stop" -> Icons.Rounded.Stop
-    "fast_forward" -> Icons.Rounded.FastForward
-    "fast_rewind", "rewind" -> Icons.Rounded.FastRewind
-    "volume_up", "volume" -> Icons.AutoMirrored.Rounded.VolumeUp
-    "volume_off", "mute" -> Icons.AutoMirrored.Rounded.VolumeOff
-    "favorite", "heart", "like" -> Icons.Rounded.Favorite
-    "thumb_up" -> Icons.Rounded.ThumbUp
-    "share" -> Icons.Rounded.Share
-    "settings" -> Icons.Rounded.Settings
-    "refresh" -> Icons.Rounded.Refresh
-    "add", "plus" -> Icons.Rounded.Add
-    "remove", "minus" -> Icons.Rounded.Remove
-    "message", "mail" -> Icons.Rounded.Email
-    "call", "phone" -> Icons.Rounded.Call
-    "check" -> Icons.Rounded.Check
-    "close" -> Icons.Rounded.Clear
-    "music", "music_note" -> Icons.Rounded.MusicNote
-    "button" -> Icons.Rounded.SmartButton
-    "star" -> Icons.Rounded.Star
-    "search" -> Icons.Rounded.Search
-    "download" -> Icons.Rounded.Download
-    "upload" -> Icons.Rounded.Upload
-    "edit" -> Icons.Rounded.Edit
-    "delete", "trash" -> Icons.Rounded.Delete
-    "home" -> Icons.Rounded.Home
-    "info" -> Icons.Rounded.Info
-    "warning" -> Icons.Rounded.Warning
-    "lock" -> Icons.Rounded.Lock
-    "unlock" -> Icons.Rounded.LockOpen
-    "camera" -> Icons.Rounded.CameraAlt
-    "mic" -> Icons.Rounded.Mic
-    "wifi" -> Icons.Rounded.Wifi
-    "bluetooth" -> Icons.Rounded.Bluetooth
-    "flashlight" -> Icons.Rounded.FlashlightOn
-    "battery" -> Icons.Rounded.BatteryFull
-    "alarm" -> Icons.Rounded.Alarm
-    "power" -> Icons.Rounded.PowerSettingsNew
-    else -> Icons.Rounded.Image
+    "notification", "notif" -> HyperIcons.Notifications
+    "play", "play_arrow" -> HyperIcons.Play
+    "pause" -> HyperIcons.Pause
+    "skip_next", "next" -> HyperIcons.SkipNext
+    "skip_previous", "prev", "previous" -> HyperIcons.SkipPrevious
+    "stop" -> HyperIcons.Stop
+    "fast_forward" -> HyperIcons.FastForward
+    "fast_rewind", "rewind" -> HyperIcons.FastRewind
+    "volume_up", "volume" -> HyperIcons.VolumeOn
+    "volume_off", "mute" -> HyperIcons.VolumeOff
+    "favorite", "heart", "like" -> HyperIcons.Heart
+    "thumb_up" -> HyperIcons.ThumbUp
+    "share" -> HyperIcons.Share
+    "settings" -> HyperIcons.SettingsGear
+    "refresh" -> HyperIcons.Refresh
+    "add", "plus" -> HyperIcons.Add
+    "remove", "minus" -> HyperIcons.Minus
+    "message", "mail" -> HyperIcons.Email
+    "call", "phone" -> HyperIcons.CallPhone
+    "check" -> HyperIcons.Check
+    "close" -> HyperIcons.ClearCircle
+    "music", "music_note" -> HyperIcons.MusicNote
+    "button" -> HyperIcons.ButtonGlyph
+    "star" -> HyperIcons.Star
+    "search" -> HyperIcons.Search
+    "download" -> HyperIcons.Download
+    "upload" -> HyperIcons.Upload
+    "edit" -> HyperIcons.Edit
+    "delete", "trash" -> HyperIcons.Delete
+    "home" -> HyperIcons.Home
+    "info" -> HyperIcons.Info
+    "warning" -> HyperIcons.Warning
+    "lock" -> HyperIcons.Lock
+    "unlock" -> HyperIcons.LockOpen
+    "camera" -> HyperIcons.Camera
+    "mic" -> HyperIcons.MicOn
+    "wifi" -> HyperIcons.Wifi
+    "bluetooth" -> HyperIcons.Bluetooth
+    "flashlight" -> HyperIcons.Flashlight
+    "battery" -> HyperIcons.Battery
+    "alarm" -> HyperIcons.AlarmClock
+    "power" -> HyperIcons.Power
+    else -> HyperIcons.ImageGlyph
 }
 
 @Composable
@@ -1668,7 +1624,7 @@ internal fun WavyProgressCanvas(
     roundCaps: Boolean = true,
     thumbType: ProgressIndicatorThumb = ProgressIndicatorThumb.NONE,
     thumbSizeDp: Int = 12,
-    thumbColor: Color = Color.White
+    thumbColor: Color = HyperColors.IslandPrimaryContent
 ) {
     Canvas(modifier = modifier) {
         val width = size.width
@@ -1715,12 +1671,12 @@ internal fun WavyProgressCanvas(
             val cx = width * fraction
             val cy = midY + kotlin.math.sin(fraction * numCycles * 2 * Math.PI).toFloat() * (height / 3f)
             drawCircle(
-                color = if (thumbType == ProgressIndicatorThumb.CUSTOM_PIC) Color(0xFF1E293B) else thumbColor,
+                color = if (thumbType == ProgressIndicatorThumb.CUSTOM_PIC) HyperColors.IslandElevatedCard else thumbColor,
                 radius = thumbRadiusPx,
                 center = Offset(cx, cy)
             )
             drawCircle(
-                color = Color.White,
+                color = HyperColors.IslandPrimaryContent,
                 radius = thumbRadiusPx,
                 center = Offset(cx, cy),
                 style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx())
@@ -1746,7 +1702,7 @@ internal fun WavyProgressCanvas(
     roundCaps: Boolean = true,
     thumbType: ProgressIndicatorThumb = ProgressIndicatorThumb.NONE,
     thumbSizeDp: Int = 12,
-    thumbColor: Color = Color.White
+    thumbColor: Color = HyperColors.IslandPrimaryContent
 ) {
     WavyProgressCanvas(
         fraction = fraction,

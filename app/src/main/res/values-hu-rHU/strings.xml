@@ -53,7 +53,7 @@
     <string name="source_code_subtitle">GitHub adattároló</string>
     <string name="licenses">Nyílt forráskód licenszek</string>
     <string name="licenses_subtitle">Harmadik féltől származó szoftverek</string>
-    <string name="footer_made_with_love">❤️ készült Spanyolországban</string>
+    <string name="footer_made_with_love">❤️ készült</string>
     <string name="req_permissions">Szükséges engedélyek</string>
     <string name="notif_access">Hozzáférés az értesítésekhez</string>
     <string name="notif_access_desc">Az alkalmazás események olvasásához szükséges</string>

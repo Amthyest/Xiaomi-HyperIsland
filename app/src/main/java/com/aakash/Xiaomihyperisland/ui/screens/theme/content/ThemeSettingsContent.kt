@@ -16,18 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Message
-import androidx.compose.material.icons.outlined.Call
-import androidx.compose.material.icons.outlined.CloudDownload
-import androidx.compose.material.icons.outlined.DisplaySettings
-import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material.icons.outlined.Memory
-import androidx.compose.material.icons.outlined.MusicNote
-import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.HourglassEmpty
-import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.outlined.Videocam
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -56,6 +45,9 @@ import com.aakash.Xiaomihyperisland.ui.screens.theme.CreatorOptionCard
 import com.aakash.Xiaomihyperisland.ui.screens.theme.CreatorRoute
 import com.aakash.Xiaomihyperisland.ui.screens.theme.ShapeStyle
 import com.aakash.Xiaomihyperisland.ui.screens.theme.getExpressiveShape
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlinx.coroutines.launch
 
 @Composable
@@ -73,7 +65,7 @@ fun BehaviourMenuContent(
         CreatorOptionCard(
             title = stringResource(R.string.engine),
             subtitle = stringResource(R.string.engine_desc),
-            icon = Icons.Outlined.Memory,
+            icon = HyperIcons.Bolt,
             shape = if (engineSelected) RoundedCornerShape(20.dp) else getExpressiveShape(3, 0, ShapeStyle.Large),
             selected = engineSelected,
             onClick = { onNavigate(CreatorRoute.BEHAVIOR_ENGINE) }
@@ -83,7 +75,7 @@ fun BehaviourMenuContent(
         CreatorOptionCard(
             title = stringResource(R.string.island_behavior_title),
             subtitle = stringResource(R.string.island_behavior_desc),
-            icon = Icons.Outlined.DisplaySettings,
+            icon = HyperIcons.Tune,
             shape = if (islandSelected) RoundedCornerShape(20.dp) else getExpressiveShape(3, 1, ShapeStyle.Large),
             selected = islandSelected,
             onClick = { onNavigate(CreatorRoute.BEHAVIOR_ISLAND) }
@@ -93,7 +85,7 @@ fun BehaviourMenuContent(
         CreatorOptionCard(
             title = stringResource(R.string.active_notifications_title),
             subtitle = stringResource(R.string.select_triggered_events),
-            icon = Icons.Outlined.NotificationsActive,
+            icon = HyperIcons.Notifications,
             shape = if (typesSelected) RoundedCornerShape(20.dp) else getExpressiveShape(3, 2, ShapeStyle.Large),
             selected = typesSelected,
             onClick = { onNavigate(CreatorRoute.BEHAVIOR_TYPES) }
@@ -155,15 +147,15 @@ fun NotificationTypesContent() {
         val configurableTypes = NotificationType.configurableEntries
         configurableTypes.forEachIndexed { index, type ->
             val (icon, subtitle) = when (type) {
-                NotificationType.STANDARD -> Icons.AutoMirrored.Outlined.Message to stringResource(R.string.type_standard_desc)
-                NotificationType.PROGRESS -> Icons.Outlined.HourglassEmpty to stringResource(R.string.type_progress_desc)
-                NotificationType.DOWNLOAD -> Icons.Outlined.CloudDownload to stringResource(R.string.type_download_desc)
-                NotificationType.MEDIA -> Icons.Outlined.MusicNote to stringResource(R.string.type_media_desc)
-                NotificationType.NAVIGATION -> Icons.Outlined.Map to stringResource(R.string.type_nav_desc)
-                NotificationType.CALL -> Icons.Outlined.Call to stringResource(R.string.type_call_desc)
-                NotificationType.TIMER -> Icons.Outlined.Timer to stringResource(R.string.type_timer_desc)
-                NotificationType.MESSAGE -> Icons.AutoMirrored.Outlined.Message to stringResource(R.string.type_message_desc)
-                else -> Icons.Outlined.Videocam to ""
+                NotificationType.STANDARD -> HyperIcons.MessageChat to stringResource(R.string.type_standard_desc)
+                NotificationType.PROGRESS -> HyperIcons.Hourglass to stringResource(R.string.type_progress_desc)
+                NotificationType.DOWNLOAD -> HyperIcons.CloudDownload to stringResource(R.string.type_download_desc)
+                NotificationType.MEDIA -> HyperIcons.MusicNote to stringResource(R.string.type_media_desc)
+                NotificationType.NAVIGATION -> HyperIcons.MapGrid to stringResource(R.string.type_nav_desc)
+                NotificationType.CALL -> HyperIcons.CallPhone to stringResource(R.string.type_call_desc)
+                NotificationType.TIMER -> HyperIcons.TimerWatch to stringResource(R.string.type_timer_desc)
+                NotificationType.MESSAGE -> HyperIcons.MessageChat to stringResource(R.string.type_message_desc)
+                else -> HyperIcons.Videocam to ""
             }
 
             // Calculate expressive rounded corners to group them beautifully
@@ -259,9 +251,11 @@ fun SettingsToggleCard(
     onCheckedChange: (Boolean) -> Unit,
     shape: Shape
 ) {
+    val colors = HyperUiTheme.colors
     Card(
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -271,19 +265,12 @@ fun SettingsToggleCard(
                 .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalAlignment = Alignment.Top
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
+            HyperIconBadge(
+                icon = icon,
+                tint = MaterialTheme.colorScheme.primary,
+                size = 40.dp,
+                iconSize = 22.dp
+            )
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(

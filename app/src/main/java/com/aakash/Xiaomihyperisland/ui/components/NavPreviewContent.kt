@@ -1,5 +1,9 @@
 package com.aakash.Xiaomihyperisland.ui.components
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,8 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.TurnRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -24,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -34,22 +38,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.models.NavContent
-
-
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalDensity
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 
 @Composable
 fun NavPreview(left: NavContent, right: NavContent) {
+    val colors = HyperUiTheme.colors
     val leftLabel = stringResource(getNavContentLabelRes(left))
     val rightLabel = stringResource(getNavContentLabelRes(right))
     val cd = stringResource(R.string.cd_nav_preview, leftLabel, rightLabel)
 
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)),
         shape = RoundedCornerShape(24.dp),
         modifier = Modifier
             .fillMaxWidth()
@@ -64,7 +66,7 @@ fun NavPreview(left: NavContent, right: NavContent) {
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(Color.Black)
+                    .background(HyperColors.IslandSurface)
                     .animateContentSize(
                         animationSpec = spring(
                             dampingRatio = Spring.DampingRatioMediumBouncy,
@@ -73,10 +75,7 @@ fun NavPreview(left: NavContent, right: NavContent) {
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                SymmetricalNavIslandLayout(
-                    left = left,
-                    right = right
-                )
+                SymmetricalNavIslandLayout(left = left, right = right)
             }
         }
     }
@@ -96,7 +95,6 @@ private fun SymmetricalNavIslandLayout(
     Layout(
         modifier = modifier,
         content = {
-            // Measurable 0: Left Content
             Box(contentAlignment = Alignment.CenterStart) {
                 if (left != NavContent.NONE) {
                     Row(
@@ -104,10 +102,10 @@ private fun SymmetricalNavIslandLayout(
                         horizontalArrangement = Arrangement.Start
                     ) {
                         Icon(
-                            imageVector = Icons.Default.TurnRight,
+                            imageVector = HyperIcons.TurnRight,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp),
-                            tint = Color.White
+                            tint = HyperColors.IslandPrimaryContent
                         )
                         Spacer(Modifier.width(6.dp))
                         NavContentRenderer(left, Alignment.Start)
@@ -115,23 +113,21 @@ private fun SymmetricalNavIslandLayout(
                 }
             }
 
-            // Measurable 1: Camera Cutout (Realistic punch-hole)
             Box(
                 modifier = Modifier
                     .size(24.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF1E1E1E)),
+                    .background(HyperColors.IslandCard),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
                     modifier = Modifier
                         .size(10.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF0F0F0F))
+                        .background(HyperColors.IslandSurface)
                 )
             }
 
-            // Measurable 2: Right Content
             Box(contentAlignment = Alignment.CenterEnd) {
                 NavContentRenderer(right, Alignment.End)
             }
@@ -142,27 +138,20 @@ private fun SymmetricalNavIslandLayout(
         val cameraPlaceable = measurables[1].measure(unconstrained)
         val rightPlaceable = measurables[2].measure(unconstrained)
 
-        // Make left and right symmetrical by taking the width of the widest side
         val sideWidth = maxOf(leftPlaceable.width, rightPlaceable.width, minSideWidthPx)
-
         val totalWidth = (horizontalPaddingPx * 2) + (sideWidth * 2) + cameraPlaceable.width + (cameraGapPx * 2)
         val totalHeight = pillHeightPx
 
         layout(totalWidth, totalHeight) {
-            // Left content aligned at start of left side
             leftPlaceable.placeRelative(
                 x = horizontalPaddingPx,
                 y = (totalHeight - leftPlaceable.height) / 2
             )
-
-            // Camera placed in the exact center
             val cameraX = horizontalPaddingPx + sideWidth + cameraGapPx
             cameraPlaceable.placeRelative(
                 x = cameraX,
                 y = (totalHeight - cameraPlaceable.height) / 2
             )
-
-            // Right content aligned at end of right side
             val rightX = totalWidth - horizontalPaddingPx - rightPlaceable.width
             rightPlaceable.placeRelative(
                 x = rightX,
@@ -174,23 +163,21 @@ private fun SymmetricalNavIslandLayout(
 
 @Composable
 fun NavContentRenderer(type: NavContent, align: Alignment.Horizontal) {
-
-    // Fade Logic: Only applies to long text (Instruction)
     val fadeBrush = if (type == NavContent.INSTRUCTION) {
         if (align == Alignment.Start) {
-            Brush.horizontalGradient(0.85f to Color.White, 1.0f to Color.Transparent)
+            Brush.horizontalGradient(0.85f to HyperColors.IslandPrimaryContent, 1.0f to Color.Transparent)
         } else {
-            Brush.horizontalGradient(0.0f to Color.Transparent, 0.15f to Color.White)
+            Brush.horizontalGradient(0.0f to Color.Transparent, 0.15f to HyperColors.IslandPrimaryContent)
         }
     } else null
 
     val textStyle = if (fadeBrush != null) {
         TextStyle(brush = fadeBrush, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     } else {
-        TextStyle(color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        TextStyle(color = HyperColors.IslandPrimaryContent, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     }
 
-    val timeStyle = TextStyle(color = Color.White, fontWeight = FontWeight.Normal, fontSize = 14.sp)
+    val timeStyle = TextStyle(color = HyperColors.IslandPrimaryContent, fontWeight = FontWeight.Normal, fontSize = 14.sp)
 
     when (type) {
         NavContent.INSTRUCTION -> {
@@ -202,33 +189,26 @@ fun NavContentRenderer(type: NavContent, align: Alignment.Horizontal) {
             )
         }
         NavContent.DISTANCE -> {
-            Text(
-                text = stringResource(R.string.nav_preview_distance),
-                style = textStyle // Solid White
-            )
+            Text(text = stringResource(R.string.nav_preview_distance), style = textStyle)
         }
         NavContent.ETA -> {
-            Text(
-                text = stringResource(R.string.nav_preview_time),
-                style = timeStyle // Standard weight
-            )
+            Text(text = stringResource(R.string.nav_preview_time), style = timeStyle)
         }
         NavContent.DISTANCE_ETA -> {
-            // Combined Row
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.nav_preview_distance), style = textStyle.copy(fontSize = 13.sp))
                 Spacer(Modifier.width(4.dp))
-                Text("•", color = Color.Gray, fontSize = 12.sp)
+                Text("•", color = HyperColors.IslandSecondaryContent, fontSize = 12.sp)
                 Spacer(Modifier.width(4.dp))
                 Text(stringResource(R.string.nav_preview_time), style = timeStyle.copy(fontSize = 13.sp))
             }
         }
-        NavContent.NONE -> { /* Empty */ }
+        NavContent.NONE -> {}
     }
 }
 
 fun getNavContentLabelRes(content: NavContent): Int {
-    return when(content) {
+    return when (content) {
         NavContent.INSTRUCTION -> R.string.nav_content_instruction
         NavContent.DISTANCE -> R.string.nav_content_distance
         NavContent.ETA -> R.string.nav_content_eta

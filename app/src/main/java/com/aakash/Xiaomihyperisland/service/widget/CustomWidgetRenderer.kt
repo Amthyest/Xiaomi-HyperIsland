@@ -771,7 +771,7 @@ class CustomWidgetRenderer(
             drawGlyph(canvas, glyphName, rect, paint)
             bitmap
         } catch (_: Exception) {
-            val drawable = ContextCompat.getDrawable(context, R.drawable.ic_launcher_foreground) ?: return null
+            val drawable = ContextCompat.getDrawable(context, R.drawable.ic_notification_logo) ?: return null
             drawableToBitmap(drawable, widthPx, heightPx)
         }
     }
@@ -1419,7 +1419,7 @@ class CustomWidgetRenderer(
             else -> {
                 val resId = when (glyphName.lowercase()) {
                     "battery" -> android.R.drawable.ic_lock_idle_charging
-                    else -> R.drawable.ic_launcher_foreground
+                    else -> R.drawable.ic_notification_logo
                 }
                 val drawable = ContextCompat.getDrawable(context, resId)
                 if (drawable != null) {

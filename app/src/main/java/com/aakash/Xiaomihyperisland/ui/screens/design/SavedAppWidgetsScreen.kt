@@ -12,6 +12,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,17 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
@@ -57,6 +47,10 @@ import com.aakash.Xiaomihyperisland.data.AppPreferences
 import com.aakash.Xiaomihyperisland.data.widget.WidgetManager
 import com.aakash.Xiaomihyperisland.models.WidgetSize
 import com.aakash.Xiaomihyperisland.ui.components.EmptyState
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperMonoTextStyle
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -210,31 +204,28 @@ fun SavedAppWidgetsScreen(
                     }
                 },
                 navigationIcon = {
-                    FilledTonalIconButton(
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back),
                         onClick = onBack,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                        )
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
+                        modifier = Modifier.padding(start = 6.dp)
+                    )
                 },
                 actions = {
                     if (allGroups.isNotEmpty()) {
-                        FilledTonalIconButton(
+                        HyperHeaderActionButton(
+                            icon = HyperIcons.BlockOff,
+                            contentDescription = stringResource(R.string.kill_all_widgets),
+                            tint = HyperUiTheme.colors.red,
+                            containerColor = HyperUiTheme.colors.alertContainer,
                             onClick = {
                                 val intent = Intent(context, com.aakash.Xiaomihyperisland.service.WidgetOverlayService::class.java).apply {
                                     action = "ACTION_KILL_ALL_WIDGETS"
                                 }
                                 context.startService(intent)
                             },
-                            colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.errorContainer,
-                                contentColor = MaterialTheme.colorScheme.onErrorContainer
-                            )
-                        ) {
-                            Icon(Icons.Outlined.Block, contentDescription = stringResource(R.string.kill_all_widgets))
-                        }
+                            modifier = Modifier.padding(end = 10.dp)
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -249,6 +240,7 @@ fun SavedAppWidgetsScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .navigationBarsPadding()
                     .padding(horizontal = 16.dp)
             ) {
                 // Centered Filter Toolbar
@@ -264,8 +256,8 @@ fun SavedAppWidgetsScreen(
                                 TextButton(
                                     onClick = { tabIndex = 0 },
                                     colors = ButtonDefaults.textButtonColors(
-                                        containerColor = if (tabIndex == 0) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-                                        contentColor = if (tabIndex == 0) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                                        containerColor = if (tabIndex == 0) HyperUiTheme.colors.blue.copy(alpha = 0.14f) else Color.Transparent,
+                                        contentColor = if (tabIndex == 0) HyperUiTheme.colors.blue else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 ) {
                                     Text(stringResource(R.string.favorites), fontWeight = FontWeight.SemiBold)
@@ -274,8 +266,8 @@ fun SavedAppWidgetsScreen(
                                 TextButton(
                                     onClick = { tabIndex = 1 },
                                     colors = ButtonDefaults.textButtonColors(
-                                        containerColor = if (tabIndex == 1) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-                                        contentColor = if (tabIndex == 1) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                                        containerColor = if (tabIndex == 1) HyperUiTheme.colors.blue.copy(alpha = 0.14f) else Color.Transparent,
+                                        contentColor = if (tabIndex == 1) HyperUiTheme.colors.blue else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 ) {
                                     Text(stringResource(R.string.all), fontWeight = FontWeight.SemiBold)
@@ -289,42 +281,49 @@ fun SavedAppWidgetsScreen(
                 FloatingActionButton(
                     onClick = onAddMore,
                     modifier = Modifier.align(Alignment.CenterEnd),
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
+                    shape = RoundedCornerShape(18.dp),
+                    containerColor = HyperUiTheme.colors.blue,
+                    contentColor = Color.White
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Add Widget")
+                    Icon(HyperIcons.Add, contentDescription = "Add Widget")
                 }
             }
         },
         containerColor = containerColor
     ) { padding ->
+        val colors = HyperUiTheme.colors
         Column(
             modifier = Modifier.padding(padding).fillMaxSize()
         ) {
             // SEARCH
             Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                TextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    placeholder = { Text(stringResource(R.string.search_apps_placeholder)) },
-                    leadingIcon = { Icon(Icons.Default.Search, stringResource(R.string.search)) },
-                    trailingIcon = if (searchQuery.isNotEmpty()) {
-                        { IconButton(onClick = { searchQuery = "" }) { Icon(Icons.Default.Close, stringResource(R.string.close)) } }
-                    } else null,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(28.dp),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
-                    colors = TextFieldDefaults.colors(
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        disabledIndicatorColor = Color.Transparent,
-                        errorIndicatorColor = Color.Transparent,
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                Surface(
+                    shape = RoundedCornerShape(22.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f))
+                ) {
+                    TextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        placeholder = { Text(stringResource(R.string.search_apps_placeholder)) },
+                        leadingIcon = { Icon(HyperIcons.Search, stringResource(R.string.search), modifier = Modifier.size(20.dp)) },
+                        trailingIcon = if (searchQuery.isNotEmpty()) {
+                            { IconButton(onClick = { searchQuery = "" }) { Icon(HyperIcons.Close, stringResource(R.string.close), modifier = Modifier.size(18.dp)) } }
+                        } else null,
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+                        colors = TextFieldDefaults.colors(
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent,
+                            disabledIndicatorColor = Color.Transparent,
+                            errorIndicatorColor = Color.Transparent,
+                            focusedContainerColor = Color.Transparent,
+                            unfocusedContainerColor = Color.Transparent
+                        )
                     )
-                )
+                }
             }
 
             // LIST
@@ -352,7 +351,7 @@ fun SavedAppWidgetsScreen(
                             EmptyState(
                                 title = stringResource(R.string.no_saved_widgets),
                                 description = "",
-                                icon = Icons.Outlined.Widgets
+                                icon = HyperIcons.WidgetBlocks
                             )
                         }
                     } else {
@@ -404,12 +403,14 @@ fun SavedGroupItem(
     onDelete: (Int) -> Unit
 ) {
     val numWidget = pluralStringResource(R.plurals.widget_count_fmt, group.widgetIds.size, group.widgetIds.size)
+    val colors = HyperUiTheme.colors
 
     Card(
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (isExpanded) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer
         ),
+        border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column {
@@ -424,13 +425,15 @@ fun SavedGroupItem(
                     Image(
                         bitmap = group.appIcon.toBitmap().asImageBitmap(),
                         contentDescription = null,
-                        modifier = Modifier.size(40.dp)
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(12.dp))
                     )
                 } else {
-                    Icon(Icons.Outlined.Widgets, null, modifier = Modifier.size(40.dp), tint = Color.Gray)
+                    Icon(HyperIcons.WidgetBlocks, null, modifier = Modifier.size(40.dp), tint = colors.blue)
                 }
 
-                Spacer(Modifier.width(16.dp))
+                Spacer(Modifier.width(14.dp))
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -446,8 +449,9 @@ fun SavedGroupItem(
                 }
 
                 Icon(
-                    imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    imageVector = if (isExpanded) HyperIcons.ExpandLess else HyperIcons.ExpandMore,
                     contentDescription = null,
+                    modifier = Modifier.size(20.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -523,14 +527,14 @@ fun SavedWidgetChildItem(
         ) {
             Text(
                 text = stringResource(R.string.widget_id_fmt, widgetId),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
+                style = HyperMonoTextStyle,
+                color = HyperUiTheme.colors.blue,
                 fontWeight = FontWeight.Bold
             )
 
             Row {
-                IconButton(onClick = onDelete, modifier = Modifier.size(24.dp)) {
-                    Icon(Icons.Outlined.Delete, null, tint = MaterialTheme.colorScheme.error)
+                IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
+                    Icon(HyperIcons.Delete, null, tint = HyperUiTheme.colors.red, modifier = Modifier.size(18.dp))
                 }
             }
         }
@@ -581,9 +585,10 @@ fun SavedWidgetChildItem(
                 context.startService(intent)
             },
             modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.filledTonalButtonColors()
         ) {
-            Icon(Icons.Default.PlayArrow, null, modifier = Modifier.size(16.dp))
+            Icon(HyperIcons.Play, null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.show_on_island))
         }

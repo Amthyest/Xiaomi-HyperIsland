@@ -21,31 +21,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.Subject
-import androidx.compose.material.icons.automirrored.outlined.ViewQuilt
-import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Brush
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.outlined.Apps
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Brush
-import androidx.compose.material.icons.outlined.DashboardCustomize
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.DisplaySettings
-import androidx.compose.material.icons.outlined.FilterList
-import androidx.compose.material.icons.outlined.LocalShipping
-import androidx.compose.material.icons.outlined.Memory
-import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.Title
-import androidx.compose.material.icons.outlined.TouchApp
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -98,6 +73,7 @@ import com.aakash.Xiaomihyperisland.ui.components.island.IslandTemplateGallery
 import com.aakash.Xiaomihyperisland.ui.screens.theme.ShapeStyle
 import com.aakash.Xiaomihyperisland.ui.screens.theme.getExpressiveShape
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 
 /**
  * Navigation nodes for the Adaptive Split-Pane & Cascading Translator Editor mockup.
@@ -132,25 +108,25 @@ private fun TranslatorRailShellMockup(
             NavigationRailItem(
                 selected = true,
                 onClick = {},
-                icon = { Icon(Icons.Filled.Brush, null) },
+                icon = { Icon(HyperIcons.DesignStudioFilled, null) },
                 label = { Text("Design") }
             )
             NavigationRailItem(
                 selected = false,
                 onClick = {},
-                icon = { Icon(Icons.Outlined.NotificationsActive, null) },
+                icon = { Icon(HyperIcons.Notifications, null) },
                 label = { Text("Active") }
             )
             NavigationRailItem(
                 selected = false,
                 onClick = {},
-                icon = { Icon(Icons.Outlined.Apps, null) },
+                icon = { Icon(HyperIcons.AppLibrary, null) },
                 label = { Text("Library") }
             )
             NavigationRailItem(
                 selected = false,
                 onClick = {},
-                icon = { Icon(Icons.Outlined.Settings, null) },
+                icon = { Icon(HyperIcons.SettingsGear, null) },
                 label = { Text("Settings") }
             )
             Spacer(modifier = Modifier.weight(1f))
@@ -327,7 +303,7 @@ private fun MockTranslatorMainListPane(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
                         )
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(HyperIcons.BackArrow, contentDescription = "Back")
                     }
                 },
                 actions = {
@@ -388,7 +364,7 @@ private fun MockTranslatorMainListPane(
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                 ) {
-                    Icon(Icons.Outlined.LocalShipping, null, modifier = Modifier.size(18.dp))
+                    Icon(HyperIcons.DeliveryBox, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Edit Info & Priority", fontWeight = FontWeight.SemiBold)
                 }
@@ -396,13 +372,13 @@ private fun MockTranslatorMainListPane(
                 Spacer(Modifier.height(12.dp))
 
                 val items = listOf(
-                    Triple(MockTranslatorNode.APPS, "Target Applications", "2 selected apps") to Icons.Outlined.Apps,
-                    Triple(MockTranslatorNode.CONDITIONS, "Match Conditions", "Filter by title, text regex, category") to Icons.Outlined.FilterList,
-                    Triple(MockTranslatorNode.PRESENTATION, "Presentation & Layout", "Title, subtitle templates, tags") to Icons.AutoMirrored.Outlined.ViewQuilt,
-                    Triple(MockTranslatorNode.PILL, "Pill Customization", "Compact island left & right slot design") to Icons.Outlined.DashboardCustomize,
-                    Triple(MockTranslatorNode.PROGRESS, "Progress & Timing", "Bar, timer, waypoints, text regex") to Icons.Outlined.Speed,
-                    Triple(MockTranslatorNode.ACTIONS, "Buttons", "Smart actions, intent triggers, action buttons") to Icons.Outlined.TouchApp,
-                    Triple(MockTranslatorNode.BEHAVIOR, "Behavior & Engine", "Island timeouts, popup floats, engine mode") to Icons.Outlined.DisplaySettings
+                    Triple(MockTranslatorNode.APPS, "Target Applications", "2 selected apps") to HyperIcons.AppsGrid,
+                    Triple(MockTranslatorNode.CONDITIONS, "Match Conditions", "Filter by title, text regex, category") to HyperIcons.Tune,
+                    Triple(MockTranslatorNode.PRESENTATION, "Presentation & Layout", "Title, subtitle templates, tags") to HyperIcons.WidgetBlocks,
+                    Triple(MockTranslatorNode.PILL, "Pill Customization", "Compact island left & right slot design") to HyperIcons.IslandPill,
+                    Triple(MockTranslatorNode.PROGRESS, "Progress & Timing", "Bar, timer, waypoints, text regex") to HyperIcons.SpeedGauge,
+                    Triple(MockTranslatorNode.ACTIONS, "Buttons", "Smart actions, intent triggers, action buttons") to HyperIcons.TouchTap,
+                    Triple(MockTranslatorNode.BEHAVIOR, "Behavior & Engine", "Island timeouts, popup floats, engine mode") to HyperIcons.PhoneDevice
                 )
 
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -494,7 +470,7 @@ private fun MockSelectableTranslatorOptionCard(
                 trailingContent()
             } else {
                 Icon(
-                    Icons.AutoMirrored.Rounded.ArrowForwardIos,
+                    HyperIcons.ChevronRight,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
                     tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
@@ -529,7 +505,7 @@ private fun MockTranslatorNothingSelectedPane() {
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = Icons.Outlined.Tune,
+                        imageVector = HyperIcons.Tune,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(40.dp)
@@ -619,7 +595,7 @@ private fun MockRenderTranslatorNode(
                         )
                     ) {
                         Icon(
-                            imageVector = if (isLeftCascadedPane) Icons.AutoMirrored.Filled.ArrowBack else Icons.Default.Close,
+                            imageVector = if (isLeftCascadedPane) HyperIcons.BackArrow else HyperIcons.Close,
                             contentDescription = "Back"
                         )
                     }
@@ -700,7 +676,7 @@ private fun MockPresentationDetailPane(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Outlined.DashboardCustomize,
+                                HyperIcons.IslandPill,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(20.dp)
@@ -734,7 +710,7 @@ private fun MockPresentationDetailPane(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            Icons.Outlined.DashboardCustomize,
+                            HyperIcons.IslandPill,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
@@ -791,7 +767,7 @@ private fun MockPresentationDetailPane(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Outlined.DashboardCustomize,
+                                HyperIcons.IslandPill,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onTertiary,
                                 modifier = Modifier.size(14.dp)
@@ -820,7 +796,7 @@ private fun MockPresentationDetailPane(
                     ),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Icon(Icons.Outlined.DashboardCustomize, null, modifier = Modifier.size(18.dp))
+                    Icon(HyperIcons.IslandPill, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Standard Progress Card")
                 }
@@ -850,7 +826,7 @@ private fun MockPresentationDetailPane(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Outlined.Palette,
+                                HyperIcons.ThemePalette,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.size(20.dp)
@@ -877,7 +853,7 @@ private fun MockPresentationDetailPane(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            Icons.Outlined.Brush,
+                            HyperIcons.DesignStudio,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
@@ -980,7 +956,7 @@ private fun MockPillDetailPane() {
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer
             )
         ) {
-            Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(HyperIcons.SmartSpark, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(
                 text = "Learn how Compact Pill works",
@@ -1015,7 +991,7 @@ private fun MockPillDetailPane() {
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Outlined.AutoAwesome,
+                                HyperIcons.SmartSpark,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.size(20.dp)
@@ -1036,7 +1012,7 @@ private fun MockPillDetailPane() {
                         )
                     }
                     Icon(
-                        imageVector = Icons.Default.ChevronRight,
+                        imageVector = HyperIcons.ChevronRight,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1061,7 +1037,7 @@ private fun MockPillDetailPane() {
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Outlined.Speed,
+                                HyperIcons.SpeedGauge,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.size(20.dp)
@@ -1082,7 +1058,7 @@ private fun MockPillDetailPane() {
                         )
                     }
                     Icon(
-                        imageVector = Icons.Default.ChevronRight,
+                        imageVector = HyperIcons.ChevronRight,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1116,7 +1092,7 @@ private fun MockConditionsDetailPane() {
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
             )
         ) {
-            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(HyperIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text("Add Condition Rule", fontWeight = FontWeight.SemiBold)
         }
@@ -1135,11 +1111,11 @@ private fun MockConditionsDetailPane() {
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Outlined.Title, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                    Icon(HyperIcons.TextFields, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
                     Text("Title Regex", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     IconButton(onClick = {}, modifier = Modifier.size(28.dp)) {
-                        Icon(Icons.Outlined.Delete, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+                        Icon(HyperIcons.Delete, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
                     }
                 }
                 OutlinedTextField(
@@ -1165,11 +1141,11 @@ private fun MockConditionsDetailPane() {
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.AutoMirrored.Outlined.Subject, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                    Icon(HyperIcons.ListLines, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
                     Text("Body Text Regex", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     IconButton(onClick = {}, modifier = Modifier.size(28.dp)) {
-                        Icon(Icons.Outlined.Delete, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+                        Icon(HyperIcons.Delete, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
                     }
                 }
                 OutlinedTextField(
@@ -1228,7 +1204,7 @@ private fun MockBehaviorDetailPane(isEngineSelected: Boolean) {
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Outlined.Memory,
+                                HyperIcons.BridgeActive,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.size(20.dp)

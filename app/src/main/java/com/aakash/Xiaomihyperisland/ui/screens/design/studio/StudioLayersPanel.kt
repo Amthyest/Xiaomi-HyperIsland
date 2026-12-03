@@ -15,32 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.ArrowDownward
-import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.rounded.Category
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.DriveFileRenameOutline
-import androidx.compose.material.icons.rounded.FirstPage
-import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.FolderOpen
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.LinearScale
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.SmartButton
-import androidx.compose.material.icons.rounded.Title
-import androidx.compose.material.icons.rounded.Unarchive
-import androidx.compose.material.icons.rounded.VerticalAlignBottom
-import androidx.compose.material.icons.rounded.VerticalAlignTop
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -82,6 +57,7 @@ import com.aakash.Xiaomihyperisland.models.widget.ProgressNode
 import com.aakash.Xiaomihyperisland.models.widget.ShapeNode
 import com.aakash.Xiaomihyperisland.models.widget.TextNode
 import com.aakash.Xiaomihyperisland.models.widget.findNode
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 
 @Composable
 fun StudioLayersPanel(
@@ -190,7 +166,7 @@ fun StudioLayersPanel(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Layers,
+                            imageVector = HyperIcons.Layers,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
@@ -222,7 +198,7 @@ fun StudioLayersPanel(
                             modifier = Modifier.size(32.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Add,
+                                imageVector = HyperIcons.Add,
                                 contentDescription = stringResource(R.string.studio_add_element_title),
                                 modifier = Modifier.size(18.dp)
                             )
@@ -233,7 +209,7 @@ fun StudioLayersPanel(
                                 modifier = Modifier.size(32.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.FirstPage,
+                                    imageVector = HyperIcons.PanelCollapse,
                                     contentDescription = stringResource(R.string.studio_element_tree_hide_cd),
                                     modifier = Modifier.size(20.dp),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -270,7 +246,7 @@ fun StudioLayersPanel(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.KeyboardArrowDown,
+                                imageVector = HyperIcons.ExpandMore,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
                                 tint = if (isRootSelected) {
@@ -281,7 +257,7 @@ fun StudioLayersPanel(
                             )
                             Spacer(Modifier.width(4.dp))
                             Icon(
-                                imageVector = Icons.Rounded.FolderOpen,
+                                imageVector = HyperIcons.FolderOpen,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
                                 tint = MaterialTheme.colorScheme.primary
@@ -323,8 +299,9 @@ fun StudioLayersPanel(
         }
     } else {
         Card(
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)),
             modifier = modifier.fillMaxWidth()
         ) {
             BoxWithConstraints(
@@ -472,7 +449,7 @@ private fun LayerTreeItem(
                         modifier = Modifier.size(if (isCompactTree) 26.dp else 32.dp)
                     ) {
                         Icon(
-                            imageVector = if (isExpanded) Icons.Rounded.KeyboardArrowDown else Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                            imageVector = if (isExpanded) HyperIcons.ExpandMore else HyperIcons.ChevronRight,
                             contentDescription = stringResource(if (isExpanded) R.string.studio_layer_collapse else R.string.studio_layer_expand),
                             modifier = Modifier.size(18.dp),
                             tint = contentColor
@@ -528,7 +505,7 @@ private fun LayerTreeItem(
                         // Compact status indicators when Lock/Hide buttons are moved into the overflow menu
                         if (isCompactTree && node.locked) {
                             Icon(
-                                imageVector = Icons.Rounded.Lock,
+                                imageVector = HyperIcons.Lock,
                                 contentDescription = stringResource(R.string.studio_layer_locked),
                                 modifier = Modifier.size(12.dp),
                                 tint = MaterialTheme.colorScheme.error
@@ -536,7 +513,7 @@ private fun LayerTreeItem(
                         }
                         if (isCompactTree && isHiddenInEditor) {
                             Icon(
-                                imageVector = Icons.Rounded.VisibilityOff,
+                                imageVector = HyperIcons.EyeOff,
                                 contentDescription = stringResource(R.string.studio_layer_show_editor),
                                 modifier = Modifier.size(12.dp),
                                 tint = contentColor.copy(alpha = 0.5f)
@@ -553,7 +530,7 @@ private fun LayerTreeItem(
                             modifier = Modifier.size(28.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.ArrowUpward,
+                                imageVector = HyperIcons.ArrowUp,
                                 contentDescription = stringResource(R.string.studio_layer_move_up),
                                 modifier = Modifier.size(15.dp),
                                 tint = contentColor.copy(alpha = 0.8f)
@@ -567,7 +544,7 @@ private fun LayerTreeItem(
                             modifier = Modifier.size(28.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.ArrowDownward,
+                                imageVector = HyperIcons.ArrowDown,
                                 contentDescription = stringResource(R.string.studio_layer_move_down),
                                 modifier = Modifier.size(15.dp),
                                 tint = contentColor.copy(alpha = 0.8f)
@@ -581,7 +558,7 @@ private fun LayerTreeItem(
                         modifier = Modifier.size(32.dp)
                     ) {
                         Icon(
-                            imageVector = if (node.locked) Icons.Rounded.Lock else Icons.Rounded.LockOpen,
+                            imageVector = if (node.locked) HyperIcons.Lock else HyperIcons.LockOpen,
                             contentDescription = stringResource(if (node.locked) R.string.studio_layer_locked else R.string.studio_layer_unlocked),
                             modifier = Modifier.size(16.dp),
                             tint = if (node.locked) MaterialTheme.colorScheme.error else contentColor.copy(alpha = 0.5f)
@@ -594,7 +571,7 @@ private fun LayerTreeItem(
                         modifier = Modifier.size(32.dp)
                     ) {
                         Icon(
-                            imageVector = if (isHiddenInEditor) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                            imageVector = if (isHiddenInEditor) HyperIcons.EyeOff else HyperIcons.Eye,
                             contentDescription = stringResource(if (isHiddenInEditor) R.string.studio_layer_show_editor else R.string.studio_layer_hide_editor),
                             modifier = Modifier.size(16.dp),
                             tint = if (isHiddenInEditor) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f) else contentColor.copy(alpha = 0.7f)
@@ -609,7 +586,7 @@ private fun LayerTreeItem(
                         modifier = Modifier.size(if (isCompactTree) 28.dp else 32.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.MoreVert,
+                            imageVector = HyperIcons.MoreDots,
                             contentDescription = stringResource(R.string.studio_layer_more_options),
                             modifier = Modifier.size(16.dp),
                             tint = contentColor
@@ -632,7 +609,7 @@ private fun LayerTreeItem(
                                 },
                                 leadingIcon = {
                                     Icon(
-                                        imageVector = if (node.locked) Icons.Rounded.LockOpen else Icons.Rounded.Lock,
+                                        imageVector = if (node.locked) HyperIcons.LockOpen else HyperIcons.Lock,
                                         contentDescription = null
                                     )
                                 },
@@ -651,7 +628,7 @@ private fun LayerTreeItem(
                                 },
                                 leadingIcon = {
                                     Icon(
-                                        imageVector = if (isHiddenInEditor) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
+                                        imageVector = if (isHiddenInEditor) HyperIcons.Eye else HyperIcons.EyeOff,
                                         contentDescription = null
                                     )
                                 },
@@ -667,7 +644,7 @@ private fun LayerTreeItem(
                             if (canMoveUp) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.studio_layer_move_up)) },
-                                    leadingIcon = { Icon(Icons.Rounded.ArrowUpward, null) },
+                                    leadingIcon = { Icon(HyperIcons.ArrowUp, null) },
                                     onClick = {
                                         showMenu = false
                                         onMoveLayer(node.id, 1)
@@ -677,7 +654,7 @@ private fun LayerTreeItem(
                             if (canMoveDown) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.studio_layer_move_down)) },
-                                    leadingIcon = { Icon(Icons.Rounded.ArrowDownward, null) },
+                                    leadingIcon = { Icon(HyperIcons.ArrowDown, null) },
                                     onClick = {
                                         showMenu = false
                                         onMoveLayer(node.id, -1)
@@ -686,7 +663,7 @@ private fun LayerTreeItem(
                             }
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.studio_layer_front)) },
-                                leadingIcon = { Icon(Icons.Rounded.VerticalAlignTop, null) },
+                                leadingIcon = { Icon(HyperIcons.AlignTop, null) },
                                 onClick = {
                                     showMenu = false
                                     onMoveToFront(node.id)
@@ -694,7 +671,7 @@ private fun LayerTreeItem(
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.studio_layer_back_stack)) },
-                                leadingIcon = { Icon(Icons.Rounded.VerticalAlignBottom, null) },
+                                leadingIcon = { Icon(HyperIcons.AlignBottom, null) },
                                 onClick = {
                                     showMenu = false
                                     onMoveToBack(node.id)
@@ -706,7 +683,7 @@ private fun LayerTreeItem(
                         if (depth > 0) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.studio_layer_move_out_of_group)) },
-                                leadingIcon = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null) },
+                                leadingIcon = { Icon(HyperIcons.ChevronRight, null) },
                                 onClick = {
                                     showMenu = false
                                     onMoveInto(node.id, rootContainerId)
@@ -716,7 +693,7 @@ private fun LayerTreeItem(
                         if (candidateGroups.isNotEmpty()) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.studio_layer_move_into_group)) },
-                                leadingIcon = { Icon(Icons.Rounded.FolderOpen, null) },
+                                leadingIcon = { Icon(HyperIcons.FolderOpen, null) },
                                 onClick = {
                                     showMenu = false
                                     if (candidateGroups.size == 1) {
@@ -729,7 +706,7 @@ private fun LayerTreeItem(
                         }
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.studio_layer_group)) },
-                            leadingIcon = { Icon(Icons.Rounded.Folder, null) },
+                            leadingIcon = { Icon(HyperIcons.Folder, null) },
                             onClick = {
                                 showMenu = false
                                 onGroup(node.id)
@@ -738,7 +715,7 @@ private fun LayerTreeItem(
                         if (node is LayoutContainer) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.studio_layer_ungroup)) },
-                                leadingIcon = { Icon(Icons.Rounded.Unarchive, null) },
+                                leadingIcon = { Icon(HyperIcons.Unarchive, null) },
                                 onClick = {
                                     showMenu = false
                                     onUngroup(node.id)
@@ -747,7 +724,7 @@ private fun LayerTreeItem(
                         }
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.studio_layer_duplicate)) },
-                            leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) },
+                            leadingIcon = { Icon(HyperIcons.CopyText, null) },
                             onClick = {
                                 showMenu = false
                                 onDuplicate(node.id)
@@ -755,7 +732,7 @@ private fun LayerTreeItem(
                         )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.studio_layer_rename)) },
-                            leadingIcon = { Icon(Icons.Rounded.DriveFileRenameOutline, null) },
+                            leadingIcon = { Icon(HyperIcons.RenameEdit, null) },
                             onClick = {
                                 showMenu = false
                                 onStartRename()
@@ -764,7 +741,7 @@ private fun LayerTreeItem(
                         HorizontalDivider()
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.studio_delete_element), color = MaterialTheme.colorScheme.error) },
-                            leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = MaterialTheme.colorScheme.error) },
+                            leadingIcon = { Icon(HyperIcons.Delete, null, tint = MaterialTheme.colorScheme.error) },
                             onClick = {
                                 showMenu = false
                                 onDelete(node.id)
@@ -839,7 +816,7 @@ private fun LayerTreeItem(
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(Icons.Rounded.Folder, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                Icon(HyperIcons.Folder, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 Spacer(Modifier.width(10.dp))
                                 Text(
                                     text = group.name ?: "Group (${group.id.take(6)})",
@@ -898,10 +875,10 @@ private fun defaultNodeTitle(node: CustomWidgetNode): String = when (node) {
 }
 
 private fun nodeIcon(node: CustomWidgetNode, isExpanded: Boolean = false): ImageVector = when (node) {
-    is TextNode -> Icons.Rounded.Title
-    is ImageNode -> Icons.Rounded.Image
-    is ShapeNode -> Icons.Rounded.Category
-    is ProgressNode -> Icons.Rounded.LinearScale
-    is ButtonNode -> Icons.Rounded.SmartButton
-    is LayoutContainer -> if (isExpanded) Icons.Rounded.FolderOpen else Icons.Rounded.Folder
+    is TextNode -> HyperIcons.TextGlyph
+    is ImageNode -> HyperIcons.ImageGlyph
+    is ShapeNode -> HyperIcons.ShapeGlyph
+    is ProgressNode -> HyperIcons.ProgressGlyph
+    is ButtonNode -> HyperIcons.ButtonGlyph
+    is LayoutContainer -> if (isExpanded) HyperIcons.FolderOpen else HyperIcons.Folder
 }

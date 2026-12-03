@@ -6,6 +6,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,14 +24,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,10 +34,12 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -58,8 +56,6 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -68,9 +64,15 @@ import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.data.AppPreferences
 import com.aakash.Xiaomihyperisland.models.ScreenRecordingLeftDesign
 import com.aakash.Xiaomihyperisland.models.ScreenRecordingRightDesign
+import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.components.formatSeconds
 import com.aakash.Xiaomihyperisland.ui.components.timeoutSteps
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlinx.coroutines.launch
 
 @Composable
@@ -115,16 +117,34 @@ fun ScreenRecordingSettingsContent(
 ) {
     var showLeftSheet by remember { mutableStateOf(false) }
     var showRightSheet by remember { mutableStateOf(false) }
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
 
     Scaffold(
+        containerColor = hyperColors.background,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.screen_recording_customization_title)) },
+                title = {
+                    Text(
+                        text = stringResource(R.string.screen_recording_customization_title),
+                        fontWeight = FontWeight.Bold,
+                        color = hyperColors.primaryText
+                    )
+                },
                 navigationIcon = {
-                    FilledTonalIconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                    }
-                }
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back),
+                        onClick = onBack,
+                        modifier = Modifier.padding(start = 8.dp),
+                        tint = hyperColors.primaryText,
+                        containerColor = hyperColors.surface
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = hyperColors.background,
+                    scrolledContainerColor = hyperColors.background
+                )
             )
         }
     ) { padding ->
@@ -133,30 +153,25 @@ fun ScreenRecordingSettingsContent(
                 .padding(padding)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp)
+                .padding(horizontal = 16.dp)
         ) {
-            Text(
-                stringResource(R.string.preview),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+            ExpressiveSectionTitle(
+                text = stringResource(R.string.preview),
+                accentColor = hyperColors.recording
             )
-            Spacer(modifier = Modifier.height(16.dp))
 
             ScreenRecordingIslandPreview(left = leftDesign, right = rightDesign)
 
-            Spacer(modifier = Modifier.height(32.dp))
-
-            Text(
-                stringResource(R.string.group_configuration),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.semantics { heading() }
+            ExpressiveSectionTitle(
+                text = stringResource(R.string.group_configuration),
+                accentColor = hyperColors.blue
             )
-            Spacer(modifier = Modifier.height(16.dp))
 
             // Configuration Options Card
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                border = BorderStroke(0.8.dp, dividerColor),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -173,7 +188,8 @@ fun ScreenRecordingSettingsContent(
                             Text(
                                 text = stringResource(R.string.left_content),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium
+                                fontWeight = FontWeight.SemiBold,
+                                color = hyperColors.primaryText
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
@@ -183,19 +199,28 @@ fun ScreenRecordingSettingsContent(
                                     ScreenRecordingLeftDesign.TEXT_ONLY -> stringResource(R.string.screen_recording_left_option_text_only)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary
+                                color = hyperColors.recording
                             )
                         }
-                        Icon(
-                            imageVector = Icons.Default.ChevronRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Surface(
+                            modifier = Modifier.size(28.dp),
+                            shape = RoundedCornerShape(9.dp),
+                            color = hyperColors.background
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = HyperIcons.ChevronRight,
+                                    contentDescription = null,
+                                    tint = hyperColors.secondaryText,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
                     }
 
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 20.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                        color = dividerColor
                     )
 
                     // Right Content Row
@@ -210,7 +235,8 @@ fun ScreenRecordingSettingsContent(
                             Text(
                                 text = stringResource(R.string.right_content),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium
+                                fontWeight = FontWeight.SemiBold,
+                                color = hyperColors.primaryText
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
@@ -219,41 +245,59 @@ fun ScreenRecordingSettingsContent(
                                     ScreenRecordingRightDesign.NONE -> stringResource(R.string.screen_recording_right_option_none)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary
+                                color = hyperColors.recording
                             )
                         }
-                        Icon(
-                            imageVector = Icons.Default.ChevronRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Surface(
+                            modifier = Modifier.size(28.dp),
+                            shape = RoundedCornerShape(9.dp),
+                            color = hyperColors.background
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = HyperIcons.ChevronRight,
+                                    contentDescription = null,
+                                    tint = hyperColors.secondaryText,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             // Completion Auto-Hide Timeout Section
             val isTimeoutEnabled = savedTimeout > 0
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                border = BorderStroke(0.8.dp, dividerColor),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.AccessTime, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Spacer(Modifier.width(20.dp))
+                        HyperIconBadge(
+                            icon = HyperIcons.Clock,
+                            tint = hyperColors.blue,
+                            size = 40.dp,
+                            iconSize = 20.dp,
+                            cornerRadius = 13.dp
+                        )
+                        Spacer(Modifier.width(14.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 stringResource(R.string.auto_hide_island),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium
+                                fontWeight = FontWeight.SemiBold,
+                                color = hyperColors.primaryText
                             )
                             Text(
                                 text = stringResource(R.string.screen_recording_saved_auto_hide_desc),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = hyperColors.secondaryText
                             )
                         }
                         Switch(
@@ -274,7 +318,7 @@ fun ScreenRecordingSettingsContent(
                             Text(
                                 text = formatSeconds(savedTimeout),
                                 style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = hyperColors.blue,
                                 fontWeight = FontWeight.Bold
                             )
 
@@ -286,7 +330,12 @@ fun ScreenRecordingSettingsContent(
                                     onSavedTimeoutChange(selectedSeconds)
                                 },
                                 valueRange = 0f..(timeoutSteps.size - 1).toFloat(),
-                                steps = timeoutSteps.size - 2
+                                steps = timeoutSteps.size - 2,
+                                colors = SliderDefaults.colors(
+                                    thumbColor = hyperColors.blue,
+                                    activeTrackColor = hyperColors.blue,
+                                    inactiveTrackColor = hyperColors.inactiveSurface
+                                )
                             )
                         }
                     }
@@ -342,8 +391,12 @@ private fun ScreenRecordingIslandPreview(
     left: ScreenRecordingLeftDesign,
     right: ScreenRecordingRightDesign
 ) {
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+        border = BorderStroke(0.8.dp, dividerColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         shape = RoundedCornerShape(24.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -356,7 +409,7 @@ private fun ScreenRecordingIslandPreview(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(Color.Black)
+                    .background(HyperColors.IslandSurface)
                     .animateContentSize(
                         animationSpec = spring(
                             dampingRatio = Spring.DampingRatioMediumBouncy,
@@ -396,21 +449,21 @@ private fun SymmetricalIslandLayout(
                             modifier = Modifier
                                 .size(10.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFFFB382F))
+                                .background(HyperColors.HyperRed)
                         )
                     }
                     ScreenRecordingLeftDesign.ICON_AND_TEXT -> {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
                                 modifier = Modifier
-                                .size(10.dp)
-                                .clip(CircleShape)
-                                .background(Color(0xFFFB382F))
+                                    .size(10.dp)
+                                    .clip(CircleShape)
+                                    .background(HyperColors.HyperRed)
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = stringResource(R.string.screen_recording_compact),
-                                color = Color.White,
+                                color = HyperColors.IslandPrimaryContent,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium,
                                 maxLines = 1
@@ -420,7 +473,7 @@ private fun SymmetricalIslandLayout(
                     ScreenRecordingLeftDesign.TEXT_ONLY -> {
                         Text(
                             text = stringResource(R.string.screen_recording_compact),
-                            color = Color.White,
+                            color = HyperColors.IslandPrimaryContent,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
                             maxLines = 1
@@ -434,14 +487,14 @@ private fun SymmetricalIslandLayout(
                 modifier = Modifier
                     .size(24.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF1E1E1E)),
+                    .background(HyperColors.IslandCard),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
                     modifier = Modifier
                         .size(10.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF0F0F0F))
+                        .background(HyperColors.IslandSurface)
                 )
             }
 
@@ -451,7 +504,7 @@ private fun SymmetricalIslandLayout(
                     ScreenRecordingRightDesign.TIMER -> {
                         Text(
                             text = "00:05",
-                            color = Color.White,
+                            color = HyperColors.IslandPrimaryContent,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Normal,
                             maxLines = 1
@@ -510,12 +563,13 @@ private fun <T> ScreenRecordingOptionBottomSheet(
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val hyperColors = HyperUiTheme.colors
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        containerColor = hyperColors.surface
     ) {
         Column(
             modifier = Modifier
@@ -527,7 +581,7 @@ private fun <T> ScreenRecordingOptionBottomSheet(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
+                color = hyperColors.primaryText
             )
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -540,10 +594,11 @@ private fun <T> ScreenRecordingOptionBottomSheet(
                     },
                     shape = RoundedCornerShape(16.dp),
                     color = if (isSelected) {
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                        hyperColors.recording.copy(alpha = 0.14f)
                     } else {
                         Color.Transparent
                     },
+                    border = if (isSelected) BorderStroke(0.8.dp, hyperColors.recording.copy(alpha = 0.45f)) else null,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 4.dp)
@@ -558,7 +613,7 @@ private fun <T> ScreenRecordingOptionBottomSheet(
                             text = labelFor(option),
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                            color = if (isSelected) hyperColors.recording else hyperColors.primaryText,
                             modifier = Modifier.weight(1f)
                         )
                         RadioButton(

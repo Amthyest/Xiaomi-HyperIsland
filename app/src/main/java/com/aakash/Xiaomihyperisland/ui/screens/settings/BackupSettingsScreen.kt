@@ -2,7 +2,7 @@ package com.aakash.Xiaomihyperisland.ui.screens.settings
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,22 +12,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.CloudSync
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Upload
-import androidx.compose.material.icons.outlined.Code
-import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -35,10 +26,8 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -65,6 +54,10 @@ import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.data.model.HyperBridgeBackup
 import com.aakash.Xiaomihyperisland.ui.components.ExpressiveGroupCard
 import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import com.aakash.Xiaomihyperisland.util.BackupManager
 import com.aakash.Xiaomihyperisland.util.BackupSelection
 import kotlinx.coroutines.launch
@@ -80,14 +73,13 @@ fun BackupSettingsScreen(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val hyperColors = HyperUiTheme.colors
 
     // Export Selection State
     var exportSelection by remember { mutableStateOf(BackupSelection()) }
     var isProcessing by remember { mutableStateOf(false) }
 
     // --- LAUNCHERS ---
-
-    // EXPORT: Changed MIME type to 'application/octet-stream' to prevent .json suffix
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/octet-stream")
     ) { uri ->
@@ -105,7 +97,6 @@ fun BackupSettingsScreen(
         }
     }
 
-    // IMPORT: Open File (Allows .hbr or any file)
     val importLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -132,19 +123,21 @@ fun BackupSettingsScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             LargeTopAppBar(
-                title = { Text(stringResource(R.string.backup_restore_title)) },
+                title = { Text(stringResource(R.string.backup_restore_title), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    FilledTonalIconButton(
-                        onClick = onBack,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                    Box(modifier = Modifier.padding(start = 8.dp)) {
+                        HyperHeaderActionButton(
+                            icon = HyperIcons.BackArrow,
+                            contentDescription = stringResource(R.string.back),
+                            onClick = onBack
                         )
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
                     }
                 },
                 scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
+                )
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
@@ -155,109 +148,120 @@ fun BackupSettingsScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
+                .navigationBarsPadding()
         ) {
             // --- HEADER INFO CARD ---
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                border = BorderStroke(
+                    width = 0.8.dp,
+                    color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
+                ),
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 8.dp)
             ) {
                 Row(
-                    modifier = Modifier.padding(24.dp),
+                    modifier = Modifier.padding(20.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        Icons.Default.CloudSync,
-                        contentDescription = null,
-                        modifier = Modifier.size(32.dp),
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer
+                    HyperIconBadge(
+                        icon = HyperIcons.CloudSync,
+                        tint = hyperColors.success,
+                        size = 48.dp,
+                        iconSize = 24.dp,
+                        cornerRadius = 15.dp
                     )
                     Spacer(Modifier.width(16.dp))
                     Text(
                         text = stringResource(R.string.backup_options_subtitle),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
 
             // --- OPTIONS SECTION ---
-            ExpressiveSectionTitle(stringResource(R.string.backup_section_title))
+            ExpressiveSectionTitle(stringResource(R.string.backup_section_title), accentColor = hyperColors.blue)
 
             ExpressiveGroupCard {
                 BackupOptionItem(
                     title = stringResource(R.string.option_app_settings),
                     subtitle = stringResource(R.string.option_app_settings_desc),
-                    icon = Icons.Default.Settings,
+                    icon = HyperIcons.SettingsGear,
+                    tint = hyperColors.blue,
                     checked = exportSelection.includeSettings,
                     onCheckedChange = { exportSelection = exportSelection.copy(includeSettings = it) }
                 )
 
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), color = hyperColors.divider.copy(alpha = 0.5f))
 
                 BackupOptionItem(
                     title = stringResource(R.string.option_blocklist),
                     subtitle = stringResource(R.string.option_blocklist_desc),
-                    icon = Icons.Default.CheckCircle,
+                    icon = HyperIcons.BlockOff,
+                    tint = hyperColors.alert,
                     checked = exportSelection.includeBlocklist,
                     onCheckedChange = { exportSelection = exportSelection.copy(includeBlocklist = it) }
                 )
 
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), color = hyperColors.divider.copy(alpha = 0.5f))
 
                 BackupOptionItem(
                     title = stringResource(R.string.option_priorities),
                     subtitle = stringResource(R.string.option_priorities_desc),
-                    icon = Icons.Default.CheckCircle,
+                    icon = HyperIcons.LowPriority,
+                    tint = hyperColors.purple,
                     checked = exportSelection.includePriorities,
                     onCheckedChange = { exportSelection = exportSelection.copy(includePriorities = it) }
                 )
 
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), color = hyperColors.divider.copy(alpha = 0.5f))
 
                 BackupOptionItem(
                     title = stringResource(R.string.option_translators),
                     subtitle = stringResource(R.string.option_translators_desc),
-                    icon = Icons.Outlined.Code,
+                    icon = HyperIcons.TranslatorRules,
+                    tint = hyperColors.teal,
                     checked = exportSelection.includeTranslators,
                     onCheckedChange = { exportSelection = exportSelection.copy(includeTranslators = it) }
                 )
 
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), color = hyperColors.divider.copy(alpha = 0.5f))
 
                 BackupOptionItem(
                     title = stringResource(R.string.option_custom_widgets),
                     subtitle = stringResource(R.string.option_custom_widgets_desc),
-                    icon = Icons.Outlined.Widgets,
+                    icon = HyperIcons.WidgetBlocks,
+                    tint = hyperColors.orange,
                     checked = exportSelection.includeCustomWidgets,
                     onCheckedChange = { exportSelection = exportSelection.copy(includeCustomWidgets = it) }
                 )
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(28.dp))
 
             // --- LARGE ACTION BUTTONS ---
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // Export Button
                 Button(
                     onClick = { exportLauncher.launch(BackupManager.generateFileName()) },
                     modifier = Modifier
                         .weight(1f)
-                        .height(56.dp),
+                        .height(54.dp),
                     shape = RoundedCornerShape(16.dp),
                     enabled = !isProcessing
                 ) {
                     if (isProcessing) {
-                        CircularProgressIndicator(modifier = Modifier.size(24.dp), color = Color.White)
+                        CircularProgressIndicator(modifier = Modifier.size(22.dp), color = MaterialTheme.colorScheme.onPrimary)
                     } else {
-                        Icon(Icons.Default.Upload, null, modifier = Modifier.size(20.dp))
+                        Icon(HyperIcons.Upload, null, modifier = Modifier.size(19.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.action_export))
+                        Text(stringResource(R.string.action_export), fontWeight = FontWeight.SemiBold)
                     }
                 }
 
@@ -266,16 +270,16 @@ fun BackupSettingsScreen(
                     onClick = { importLauncher.launch(arrayOf("*/*")) },
                     modifier = Modifier
                         .weight(1f)
-                        .height(56.dp),
+                        .height(54.dp),
                     shape = RoundedCornerShape(16.dp),
                     enabled = !isProcessing
                 ) {
                     if (isProcessing) {
-                        CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                        CircularProgressIndicator(modifier = Modifier.size(22.dp))
                     } else {
-                        Icon(Icons.Default.Download, null, modifier = Modifier.size(20.dp))
+                        Icon(HyperIcons.Download, null, modifier = Modifier.size(19.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.action_import))
+                        Text(stringResource(R.string.action_import), fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -291,30 +295,25 @@ fun BackupOptionItem(
     subtitle: String,
     icon: ImageVector,
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
+    onCheckedChange: (Boolean) -> Unit,
+    tint: Color = MaterialTheme.colorScheme.primary
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(24.dp)
-            )
-        }
+        HyperIconBadge(
+            icon = icon,
+            tint = if (checked) tint else HyperUiTheme.colors.secondaryText,
+            size = 40.dp,
+            iconSize = 20.dp,
+            cornerRadius = 13.dp
+        )
 
-        Spacer(modifier = Modifier.width(16.dp))
+        Spacer(modifier = Modifier.width(14.dp))
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -326,7 +325,7 @@ fun BackupOptionItem(
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

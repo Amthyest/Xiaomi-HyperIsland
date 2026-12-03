@@ -17,9 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.rounded.Info // Added Import
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -46,6 +43,9 @@ import androidx.core.graphics.toColorInt
 import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.models.theme.ActionButtonMode
 import com.aakash.Xiaomihyperisland.models.theme.ActionConfig
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlin.text.ifEmpty
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -87,7 +87,7 @@ fun ActionConfigSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Info,
+                        imageVector = HyperIcons.Info,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onTertiaryContainer,
                         modifier = Modifier.size(24.dp)
@@ -120,7 +120,7 @@ fun ActionConfigSheet(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (mode != ActionButtonMode.TEXT) {
                         Icon(
-                            imageVector = Icons.Default.Star, // Placeholder for selected icon
+                            imageVector = HyperIcons.StarFilled,
                             contentDescription = null,
                             tint = safeParseColor(tintColor),
                             modifier = Modifier.size(20.dp)
@@ -182,7 +182,7 @@ fun ActionConfigSheet(
                 label = { Text(stringResource(R.string.action_label_bg_color)) },
                 modifier = Modifier.fillMaxWidth(),
                 leadingIcon = {
-                    Box(Modifier.size(24.dp).background(safeParseColor(bgColor), CircleShape).border(1.dp, Color.Gray, CircleShape))
+                    Box(Modifier.size(24.dp).background(safeParseColor(bgColor), CircleShape).border(1.dp, HyperUiTheme.colors.secondaryText, CircleShape))
                 }
             )
 
@@ -194,7 +194,7 @@ fun ActionConfigSheet(
                 label = { Text(stringResource(R.string.action_label_tint_color)) },
                 modifier = Modifier.fillMaxWidth(),
                 leadingIcon = {
-                    Box(Modifier.size(24.dp).background(safeParseColor(tintColor), CircleShape).border(1.dp, Color.Gray, CircleShape))
+                    Box(Modifier.size(24.dp).background(safeParseColor(tintColor), CircleShape).border(1.dp, HyperUiTheme.colors.secondaryText, CircleShape))
                 }
             )
 
@@ -228,6 +228,6 @@ fun safeParseColor(hex: String): Color {
     return try {
         Color(hex.toColorInt())
     } catch (_: Exception) {
-        Color.Magenta // Error color
+        HyperColors.HyperRed // Error color
     }
 }

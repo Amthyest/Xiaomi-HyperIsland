@@ -38,23 +38,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.outlined.Apps
-import androidx.compose.material.icons.outlined.Call
-import androidx.compose.material.icons.outlined.ColorLens
-import androidx.compose.material.icons.outlined.DisplaySettings
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material.icons.outlined.TouchApp
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.Widgets
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -102,6 +85,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.models.theme.ColorMode
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.screens.settings.NavCustomizationScreen
 import com.aakash.Xiaomihyperisland.ui.screens.theme.content.ActionsDetailContent
 import com.aakash.Xiaomihyperisland.ui.screens.theme.content.AppsDetailContent
@@ -114,6 +98,8 @@ import com.aakash.Xiaomihyperisland.ui.screens.theme.content.NotificationTypesCo
 import com.aakash.Xiaomihyperisland.ui.screens.theme.content.ReplyStyleSheetContent
 import com.aakash.Xiaomihyperisland.ui.screens.theme.content.ThemeBehaviourContent
 import com.aakash.Xiaomihyperisland.ui.screens.theme.content.safeParseColor
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -560,7 +546,7 @@ fun CreatorNothingSelectedPane() {
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = Icons.Outlined.Tune,
+                        imageVector = HyperIcons.Tune,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(40.dp)
@@ -646,17 +632,11 @@ private fun CreatorPaneScaffold(
                     }
                 },
                 navigationIcon = {
-                    FilledTonalIconButton(
+                    HyperHeaderActionButton(
                         onClick = onBackClick,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                        )
-                    ) {
-                        Icon(
-                            imageVector = if (isLeftPane) Icons.AutoMirrored.Filled.ArrowBack else Icons.Default.Close,
-                            contentDescription = stringResource(R.string.back)
-                        )
-                    }
+                        icon = if (isLeftPane) HyperIcons.BackArrow else HyperIcons.Close,
+                        contentDescription = stringResource(R.string.back)
+                    )
                 },
                 actions = {
                     if (route == CreatorRoute.MAIN_MENU) {
@@ -1011,7 +991,7 @@ fun CreatorMainList(
             Button(onClick = onEditSettings, modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp), shape = RoundedCornerShape(24.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer), elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)) {
-                Icon(Icons.Outlined.Edit, null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.creator_btn_edit_info))
+                Icon(HyperIcons.Edit, null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.creator_btn_edit_info))
             }
             Spacer(Modifier.height(16.dp))
 
@@ -1039,15 +1019,15 @@ fun CreatorMainList(
                     }
 
                     val icon = when(route) {
-                        CreatorRoute.BEHAVIOR_MENU -> Icons.Outlined.DisplaySettings
-                        CreatorRoute.COLORS -> Icons.Outlined.ColorLens
-                        CreatorRoute.ICONS -> Icons.Outlined.Widgets
-                        CreatorRoute.CALLS -> Icons.Outlined.Call
-                        CreatorRoute.NAVIGATION -> Icons.Outlined.Map
-                        CreatorRoute.REPLY -> Icons.Outlined.Edit
-                        CreatorRoute.ACTIONS -> Icons.Outlined.TouchApp
-                        CreatorRoute.APPS -> Icons.Outlined.Apps
-                        else -> Icons.Outlined.Image
+                        CreatorRoute.BEHAVIOR_MENU -> HyperIcons.Tune
+                        CreatorRoute.COLORS -> HyperIcons.ThemePalette
+                        CreatorRoute.ICONS -> HyperIcons.WidgetBlocks
+                        CreatorRoute.CALLS -> HyperIcons.CallPhone
+                        CreatorRoute.NAVIGATION -> HyperIcons.MapGrid
+                        CreatorRoute.REPLY -> HyperIcons.ReplyArrow
+                        CreatorRoute.ACTIONS -> HyperIcons.TouchTap
+                        CreatorRoute.APPS -> HyperIcons.AppLibrary
+                        else -> HyperIcons.ImageGlyph
                     }
                     val title = when(route) {
                         CreatorRoute.BEHAVIOR_MENU -> stringResource(R.string.engine)
@@ -1087,7 +1067,7 @@ fun CreatorMainList(
                         CreatorRoute.ICONS -> {
                             {
                                 Icon(
-                                    Icons.Outlined.Image,
+                                    HyperIcons.ImageGlyph,
                                     null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(24.dp)
@@ -1128,10 +1108,12 @@ fun CreatorOptionCard(
     } else {
         MaterialTheme.colorScheme.surfaceContainer
     }
+    val colors = HyperUiTheme.colors
     Card(
         onClick = onClick,
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+        border = if (selected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+        else BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)),
         shape = shape,
         modifier = Modifier
             .fillMaxWidth()
@@ -1167,7 +1149,7 @@ fun CreatorOptionCard(
                 trailingContent()
             } else {
                 Icon(
-                    Icons.AutoMirrored.Rounded.ArrowForwardIos,
+                    HyperIcons.ChevronRight,
                     null,
                     modifier = Modifier.size(16.dp),
                     tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
@@ -1231,20 +1213,20 @@ fun ThemeMetadataSheet(viewModel: ThemeViewModel, onDismiss: () -> Unit) {
                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp))
                 .clickable { iconLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, contentAlignment = Alignment.Center) {
                 if (iconBitmap != null) { Image(bitmap = iconBitmap!!, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-                else { Icon(Icons.Outlined.Image, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(48.dp)) }
+                else { Icon(HyperIcons.ImageGlyph, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(48.dp)) }
             }
             Spacer(Modifier.height(24.dp))
             if (viewModel.themeIconUri != null) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    FilledTonalButton(onClick = { viewModel.themeIconUri = null }, modifier = Modifier.size(50.dp), shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer), contentPadding = PaddingValues(0.dp)) { Icon(Icons.Rounded.Delete, null, modifier = Modifier.size(20.dp)) }
+                    FilledTonalButton(onClick = { viewModel.themeIconUri = null }, modifier = Modifier.size(50.dp), shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer), contentPadding = PaddingValues(0.dp)) { Icon(HyperIcons.Delete, null, modifier = Modifier.size(20.dp)) }
                     Button(onClick = { iconLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, modifier = Modifier
                         .weight(1f)
-                        .height(50.dp), shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer)) { Icon(Icons.Rounded.Edit, null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.change_icon)) }
+                        .height(50.dp), shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer)) { Icon(HyperIcons.Edit, null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.change_icon)) }
                 }
             } else {
                 Button(onClick = { iconLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp), shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer)) { Icon(Icons.Rounded.Image, null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.select_icon)) }
+                    .height(50.dp), shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer)) { Icon(HyperIcons.ImageGlyph, null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.select_icon)) }
             }
             Spacer(Modifier.height(32.dp))
             OutlinedTextField(value = viewModel.themeName, onValueChange = { viewModel.themeName = it }, label = { Text(stringResource(R.string.meta_label_name)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, keyboardActions = KeyboardActions(onDone = { fm.clearFocus() }))

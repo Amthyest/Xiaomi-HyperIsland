@@ -25,24 +25,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.FileUpload
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.outlined.DashboardCustomize
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Preview
-import androidx.compose.material.icons.outlined.Widgets
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -115,10 +97,15 @@ import com.aakash.Xiaomihyperisland.ui.components.island.IslandPreviewSample
 import com.aakash.Xiaomihyperisland.ui.screens.design.studio.StudioCanvas
 import com.aakash.Xiaomihyperisland.ui.screens.design.studio.StudioCanvasBackground
 import com.aakash.Xiaomihyperisland.ui.screens.design.studio.StudioPreviewScenario
+import com.aakash.Xiaomihyperisland.ui.components.EmptyState
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.screens.theme.ShapeStyle
 import com.aakash.Xiaomihyperisland.ui.screens.theme.getExpressiveShape
 import com.aakash.Xiaomihyperisland.ui.screens.translators.TranslatorViewModel
 import com.aakash.Xiaomihyperisland.ui.screens.translators.getTranslatorOutlinedIcon
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import com.aakash.Xiaomihyperisland.util.DocumentationUrls
 import kotlinx.coroutines.launch
 
@@ -269,60 +256,39 @@ fun DesignManagerContent(
                 }
             }
             val navIconContent: @Composable () -> Unit = {
-                FilledTonalIconButton(
+                HyperHeaderActionButton(
+                    icon = HyperIcons.BackArrow,
+                    contentDescription = stringResource(R.string.back),
                     onClick = onBack,
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.back)
-                    )
-                }
+                    modifier = Modifier.padding(start = 6.dp)
+                )
             }
             val actionsContent: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
-                // Toggle between Island Preview and Icon view
-                FilledTonalIconButton(
-                    onClick = { showPreviewView = !showPreviewView },
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = if (showPreviewView) MaterialTheme.colorScheme.primaryContainer
-                        else MaterialTheme.colorScheme.surfaceContainerHighest
-                    )
+                val colors = HyperUiTheme.colors
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(end = 8.dp)
                 ) {
-                    Icon(
-                        imageVector = if (showPreviewView) Icons.Outlined.Preview else Icons.Outlined.Widgets,
+                    HyperHeaderActionButton(
+                        icon = if (showPreviewView) HyperIcons.Eye else HyperIcons.WidgetBlocks,
                         contentDescription = stringResource(R.string.design_toggle_preview_cd),
-                        tint = if (showPreviewView) MaterialTheme.colorScheme.onPrimaryContainer
-                        else MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = if (showPreviewView) colors.blue else MaterialTheme.colorScheme.onSurfaceVariant,
+                        containerColor = if (showPreviewView) colors.blue.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        onClick = { showPreviewView = !showPreviewView }
                     )
-                }
 
-                // Help Bottom Sheet
-                FilledTonalIconButton(
-                    onClick = { showHelpSheet = true },
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.Info,
+                        contentDescription = stringResource(R.string.design_manager_help_title),
+                        onClick = { showHelpSheet = true }
                     )
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Info,
-                        contentDescription = stringResource(R.string.design_manager_help_title)
-                    )
-                }
 
-                // Import SAF
-                FilledTonalIconButton(
-                    onClick = {
-                        importLauncher.launch(arrayOf("*/*", "application/zip", "application/octet-stream", "application/json"))
-                    },
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.FileUpload,
-                        contentDescription = stringResource(R.string.translators_import_button)
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.Upload,
+                        contentDescription = stringResource(R.string.translators_import_button),
+                        onClick = {
+                            importLauncher.launch(arrayOf("*/*", "application/zip", "application/octet-stream", "application/json"))
+                        }
                     )
                 }
             }
@@ -354,16 +320,18 @@ fun DesignManagerContent(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { showAddDesign = true },
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
+                shape = RoundedCornerShape(18.dp),
+                containerColor = HyperUiTheme.colors.xiaomiOrange,
+                contentColor = androidx.compose.ui.graphics.Color.White
             ) {
                 Icon(
-                    imageVector = Icons.Default.Add,
+                    imageVector = HyperIcons.Add,
                     contentDescription = stringResource(R.string.design_add_design)
                 )
             }
         }
     ) { padding ->
+        val colors = HyperUiTheme.colors
         Column(
             modifier = Modifier
                 .padding(padding)
@@ -374,8 +342,9 @@ fun DesignManagerContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh
+                shape = RoundedCornerShape(22.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f))
             ) {
                 OutlinedTextField(
                     value = searchQuery,
@@ -388,9 +357,10 @@ fun DesignManagerContent(
                     },
                     leadingIcon = {
                         Icon(
-                            imageVector = Icons.Default.Search,
+                            imageVector = HyperIcons.Search,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
                         )
                     },
                     trailingIcon = {
@@ -398,12 +368,13 @@ fun DesignManagerContent(
                             FilledTonalIconButton(
                                 onClick = { searchQuery = "" },
                                 colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                                 )
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Clear,
-                                    contentDescription = stringResource(R.string.clear)
+                                    imageVector = HyperIcons.Close,
+                                    contentDescription = stringResource(R.string.clear),
+                                    modifier = Modifier.size(18.dp)
                                 )
                             }
                         }
@@ -431,40 +402,17 @@ fun DesignManagerContent(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        Surface(
-                            modifier = Modifier.size(80.dp),
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Outlined.DashboardCustomize,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(40.dp),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
-
-                        Text(
-                            text = stringResource(R.string.design_designs_empty_title),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-
-                        Text(
-                            text = stringResource(R.string.design_designs_empty_subtitle),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.fillMaxWidth(0.8f),
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        EmptyState(
+                            title = stringResource(R.string.design_designs_empty_title),
+                            description = stringResource(R.string.design_designs_empty_subtitle),
+                            icon = HyperIcons.DesignStudio
                         )
 
                         Button(
                             onClick = { showAddDesign = true },
                             shape = RoundedCornerShape(16.dp)
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = null)
+                            Icon(HyperIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.design_add_design))
                         }
@@ -555,10 +503,11 @@ fun DesignManagerHelpSheet(
     title: String = stringResource(R.string.design_manager_help_title),
     description: String = stringResource(R.string.feature_guides_redirect_desc),
     docsUrl: String = DocumentationUrls.CUSTOM_DESIGNS_DOCS,
-    icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Outlined.DashboardCustomize
+    icon: androidx.compose.ui.graphics.vector.ImageVector = HyperIcons.DesignStudio
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val uriHandler = LocalUriHandler.current
+    val colors = HyperUiTheme.colors
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -579,20 +528,13 @@ fun DesignManagerHelpSheet(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    modifier = Modifier.size(44.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                }
+                HyperIconBadge(
+                    icon = icon,
+                    tint = colors.blue,
+                    size = 46.dp,
+                    iconSize = 22.dp,
+                    cornerRadius = 14.dp
+                )
                 Column {
                     Text(
                         text = title,
@@ -608,11 +550,12 @@ fun DesignManagerHelpSheet(
                 }
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            HorizontalDivider(color = colors.divider.copy(alpha = 0.6f))
 
             Card(
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -621,20 +564,13 @@ fun DesignManagerHelpSheet(
                         .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                        modifier = Modifier.size(40.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
+                    HyperIconBadge(
+                        icon = icon,
+                        tint = colors.xiaomiOrange,
+                        size = 40.dp,
+                        iconSize = 20.dp,
+                        cornerRadius = 13.dp
+                    )
                     Spacer(Modifier.width(14.dp))
                     Text(
                         text = description,
@@ -658,7 +594,7 @@ fun DesignManagerHelpSheet(
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                    imageVector = HyperIcons.OpenExternal,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp)
                 )
@@ -762,16 +698,20 @@ fun DesignPreviewCardItem(
                 Surface(
                     modifier = Modifier.size(46.dp),
                     shape = RoundedCornerShape(14.dp),
-                    color = if (isChecked) MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.surfaceContainerHigh
+                    color = if (isChecked) HyperUiTheme.colors.blue.copy(alpha = 0.14f)
+                    else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border = BorderStroke(
+                        0.8.dp,
+                        if (isChecked) HyperUiTheme.colors.blue.copy(alpha = 0.3f) else HyperUiTheme.colors.divider.copy(alpha = 0.5f)
+                    )
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         val iconName = widgetDoc?.meta?.icon?.ifBlank { design.meta.iconName } ?: design.meta.iconName
                         Icon(
                             imageVector = getTranslatorOutlinedIcon(iconName),
                             contentDescription = null,
-                            modifier = Modifier.size(24.dp),
-                            tint = if (isChecked) MaterialTheme.colorScheme.onPrimaryContainer
+                            modifier = Modifier.size(22.dp),
+                            tint = if (isChecked) HyperUiTheme.colors.blue
                             else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                         )
                     }
@@ -799,25 +739,25 @@ fun DesignPreviewCardItem(
                         )
                         if (isCustomWidget) {
                             Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                                shape = RoundedCornerShape(8.dp),
+                                color = HyperUiTheme.colors.xiaomiOrange.copy(alpha = 0.14f)
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.AutoAwesome,
+                                        imageVector = HyperIcons.SmartSpark,
                                         contentDescription = null,
                                         modifier = Modifier.size(12.dp),
-                                        tint = MaterialTheme.colorScheme.primary
+                                        tint = HyperUiTheme.colors.xiaomiOrange
                                     )
                                     Text(
                                         text = stringResource(R.string.custom_design_title),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary
+                                        color = HyperUiTheme.colors.xiaomiOrange
                                     )
                                 }
                             }
@@ -872,7 +812,7 @@ fun DesignPreviewCardItem(
                     modifier = Modifier.height(36.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Edit,
+                        imageVector = HyperIcons.Edit,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp)
                     )
@@ -895,7 +835,7 @@ fun DesignPreviewCardItem(
                         )
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Share,
+                            imageVector = HyperIcons.Share,
                             contentDescription = stringResource(R.string.translators_share_button),
                             modifier = Modifier.size(16.dp)
                         )
@@ -934,7 +874,7 @@ private fun DesignHamburgerMenuButton(
             )
         ) {
             Icon(
-                imageVector = Icons.Default.Menu,
+                imageVector = HyperIcons.MoreDots,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp)
             )
@@ -951,7 +891,7 @@ private fun DesignHamburgerMenuButton(
                     text = { Text(stringResource(R.string.translators_share_button)) },
                     leadingIcon = {
                         Icon(
-                            imageVector = Icons.Default.Share,
+                            imageVector = HyperIcons.Share,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp)
                         )
@@ -966,7 +906,7 @@ private fun DesignHamburgerMenuButton(
                 text = { Text(stringResource(R.string.translators_export_button)) },
                 leadingIcon = {
                     Icon(
-                        imageVector = Icons.Default.FileDownload,
+                        imageVector = HyperIcons.Download,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
@@ -980,7 +920,7 @@ private fun DesignHamburgerMenuButton(
                 text = { Text(stringResource(R.string.translators_action_duplicate)) },
                 leadingIcon = {
                     Icon(
-                        imageVector = Icons.Default.ContentCopy,
+                        imageVector = HyperIcons.Duplicate,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
@@ -1004,7 +944,7 @@ private fun DesignHamburgerMenuButton(
                 },
                 leadingIcon = {
                     Icon(
-                        imageVector = Icons.Default.Delete,
+                        imageVector = HyperIcons.Delete,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(18.dp)
@@ -1027,7 +967,7 @@ private fun DesignHamburgerMenuButton(
             onDismissRequest = { showDeleteConfirm = false },
             icon = {
                 Icon(
-                    imageVector = Icons.Default.Delete,
+                    imageVector = HyperIcons.Delete,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.error
                 )
@@ -1197,7 +1137,7 @@ private val PreviewSampleDesign = CustomTranslator(
 @Preview(name = "Design Card Item Preview", showBackground = true, backgroundColor = 0xFF121212)
 @Composable
 private fun DesignPreviewCardItemPreview() {
-    MaterialTheme(colorScheme = androidx.compose.material3.darkColorScheme()) {
+    HyperUiTheme(darkTheme = true) {
         Box(modifier = Modifier.padding(16.dp)) {
             DesignPreviewCardItem(
                 design = PreviewSampleDesign,

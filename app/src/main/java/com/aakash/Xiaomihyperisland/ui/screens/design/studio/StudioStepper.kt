@@ -14,12 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Calculate
-import androidx.compose.material.icons.rounded.FastForward
-import androidx.compose.material.icons.rounded.FastRewind
-import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -43,6 +38,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.aakash.Xiaomihyperisland.R
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 
 /**
  * KWGT-style Stepper control with:
@@ -97,7 +93,7 @@ fun StudioStepper(
                         .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Calculate,
+                        imageVector = HyperIcons.FormulaFx,
                         contentDescription = stringResource(R.string.studio_bind_formula),
                         tint = if (boundFormula != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                         modifier = Modifier.size(16.dp)
@@ -128,7 +124,7 @@ fun StudioStepper(
                     {
                         IconButton(onClick = onRequestFormulaEditor) {
                             Icon(
-                                imageVector = Icons.Rounded.Calculate,
+                                imageVector = HyperIcons.FormulaFx,
                                 contentDescription = "Edit formula",
                                 modifier = Modifier.size(18.dp),
                                 tint = MaterialTheme.colorScheme.primary
@@ -141,8 +137,9 @@ fun StudioStepper(
         } else {
             // Numeric stepper row: ◀◀  −  [ value ]  +  ▶▶
             Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -158,7 +155,7 @@ fun StudioStepper(
                         enabled = value > min
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.FastRewind,
+                            imageVector = HyperIcons.FastRewind,
                             contentDescription = "-$fastStep",
                             modifier = Modifier.size(18.dp)
                         )
@@ -170,7 +167,7 @@ fun StudioStepper(
                         enabled = value > min
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Remove,
+                            imageVector = HyperIcons.Minus,
                             contentDescription = "-$step",
                             modifier = Modifier.size(18.dp)
                         )
@@ -199,7 +196,7 @@ fun StudioStepper(
                         enabled = value < max
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Add,
+                            imageVector = HyperIcons.Add,
                             contentDescription = "+$step",
                             modifier = Modifier.size(18.dp)
                         )
@@ -211,7 +208,7 @@ fun StudioStepper(
                         enabled = value < max
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.FastForward,
+                            imageVector = HyperIcons.FastForward,
                             contentDescription = "+$fastStep",
                             modifier = Modifier.size(18.dp)
                         )

@@ -53,7 +53,7 @@
     <string name="source_code_subtitle">GitHub 儲存庫</string>
     <string name="licenses">開源授權</string>
     <string name="licenses_subtitle">第三方軟體</string>
-    <string name="footer_made_with_love">在西班牙由 ❤️ 打造</string>
+    <string name="footer_made_with_love">由 ❤️ 打造</string>
     <string name="req_permissions">必要的權限</string>
     <string name="notif_access">通知存取權</string>
     <string name="notif_access_desc">讀取應用程式事件所需權限</string>

@@ -19,10 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Calculate
-import androidx.compose.material.icons.rounded.ColorLens
-import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,11 +45,13 @@ import androidx.core.graphics.ColorUtils
 import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.models.colorscheme.ColorSchemeRole
 import com.aakash.Xiaomihyperisland.ui.screens.theme.safeParseColor
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import androidx.core.graphics.toColorInt
 
 private val QUICK_COLORS = listOf(
-    "#FFFFFF", "#000000", "#FF453A", "#FF9F0A", "#FFD60A",
-    "#30D158", "#66D4CF", "#0A84FF", "#5E5CE6", "#BF5AF2"
+    "#FFFFFF", "#000000", "#E75C65", "#FF9E42", "#F2C34E",
+    "#27B875", "#26B9BD", "#3488F5", "#9877E8", "#FF6900"
 )
 
 private val COMMON_SCHEME_ROLES = listOf(
@@ -111,9 +109,9 @@ fun StudioColorField(
                 val clean = trimmed.removePrefix("#")
                 when (clean.length) {
                     6, 8 -> Color("#$clean".toColorInt())
-                    else -> Color.Gray
+                    else -> HyperColors.HyperGray
                 }
-            }.getOrDefault(Color.Gray)
+            }.getOrDefault(HyperColors.HyperGray)
         }
     }
     var showColorPicker by remember { mutableStateOf(false) }
@@ -150,7 +148,7 @@ fun StudioColorField(
                         .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Calculate,
+                        imageVector = HyperIcons.FormulaFx,
                         contentDescription = stringResource(R.string.studio_bind_formula),
                         tint = if (boundFormula != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                         modifier = Modifier.size(16.dp)
@@ -180,7 +178,7 @@ fun StudioColorField(
                     {
                         IconButton(onClick = onRequestFormulaEditor) {
                             Icon(
-                                imageVector = Icons.Rounded.Calculate,
+                                imageVector = HyperIcons.FormulaFx,
                                 contentDescription = "Edit formula",
                                 modifier = Modifier.size(18.dp),
                                 tint = MaterialTheme.colorScheme.primary
@@ -212,7 +210,7 @@ fun StudioColorField(
                         }
                     },
                     leadingIcon = {
-                        Icon(Icons.Rounded.ColorLens, null, modifier = Modifier.size(14.dp))
+                        Icon(HyperIcons.ThemePalette, null, modifier = Modifier.size(14.dp))
                     },
                     label = { Text(stringResource(R.string.studio_color_mode_scheme), style = MaterialTheme.typography.labelSmall) }
                 )
@@ -226,7 +224,7 @@ fun StudioColorField(
                         }
                     },
                     leadingIcon = {
-                        Icon(Icons.Rounded.Palette, null, modifier = Modifier.size(14.dp))
+                        Icon(HyperIcons.ColorDropper, null, modifier = Modifier.size(14.dp))
                     },
                     label = { Text(stringResource(R.string.studio_color_mode_custom), style = MaterialTheme.typography.labelSmall) }
                 )
@@ -278,7 +276,7 @@ fun StudioColorField(
                             )
                         }
                         Icon(
-                            imageVector = Icons.Rounded.Palette,
+                            imageVector = HyperIcons.ThemePalette,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                             tint = MaterialTheme.colorScheme.primary
@@ -343,9 +341,9 @@ fun StudioColorField(
                             ColorUtils.calculateLuminance(parsedColor.toArgb())
                         }.getOrDefault(0.5)
                         Icon(
-                            imageVector = Icons.Rounded.Palette,
+                            imageVector = HyperIcons.ThemePalette,
                             contentDescription = stringResource(R.string.colors_dialog_title),
-                            tint = if (luminance > 0.5) Color.Black.copy(alpha = 0.65f) else Color.White.copy(alpha = 0.85f),
+                            tint = if (luminance > 0.5) HyperColors.HyperBlack.copy(alpha = 0.65f) else HyperColors.HyperWhite.copy(alpha = 0.85f),
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -358,7 +356,7 @@ fun StudioColorField(
                         trailingIcon = {
                             IconButton(onClick = { showColorPicker = true }) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Palette,
+                                    imageVector = HyperIcons.ThemePalette,
                                     contentDescription = stringResource(R.string.colors_dialog_title),
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(20.dp)
@@ -400,7 +398,7 @@ fun StudioColorField(
 
     if (showColorPicker) {
         com.aakash.Xiaomihyperisland.ui.components.SchemeOrCustomColorBottomSheet(
-            initialColor = if (parsedColor.alpha == 0f) Color.DarkGray else parsedColor,
+            initialColor = if (parsedColor.alpha == 0f) HyperColors.HyperDarkSurface else parsedColor,
             currentColorTokenOrHex = colorHex,
             colorScheme = effectiveColorScheme,
             onDismiss = { showColorPicker = false },

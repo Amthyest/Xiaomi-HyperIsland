@@ -24,10 +24,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.CallEnd
-import androidx.compose.material.icons.rounded.Check
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FabPosition
@@ -61,6 +58,8 @@ import com.aakash.Xiaomihyperisland.ui.screens.design.ToolbarOption
 import com.aakash.Xiaomihyperisland.ui.screens.theme.AssetPickerButton
 import com.aakash.Xiaomihyperisland.ui.screens.theme.ThemeViewModel
 import com.aakash.Xiaomihyperisland.ui.screens.theme.getShapeFromId
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -92,14 +91,14 @@ fun CallStyleSheetContent(
                     ) {
                         ToolbarOption(
                             selected = tabIndex == 0,
-                            icon = Icons.Rounded.Call,
+                            icon = HyperIcons.CallPhone,
                             text = stringResource(R.string.calls_label_answer),
                             onClick = { tabIndex = 0 }
                         )
 
                         ToolbarOption(
                             selected = tabIndex == 1,
-                            icon = Icons.Rounded.CallEnd,
+                            icon = HyperIcons.CallEnd,
                             text = stringResource(R.string.calls_label_decline),
                             onClick = { tabIndex = 1 }
                         )
@@ -116,12 +115,14 @@ fun CallStyleSheetContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Bottom
         ) {
+            val colors = HyperUiTheme.colors
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
                 shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f))
             ) {
                 AnimatedContent(
                     targetState = tabIndex,
@@ -137,7 +138,7 @@ fun CallStyleSheetContent(
                             onColorChange = onAnswerColorChange,
                             onShapeChange = onAnswerShapeChange,
                             onAssetSelected = onAnswerIconSelected,
-                            defaultIcon = Icons.Rounded.Call
+                            defaultIcon = HyperIcons.CallPhone
                         )
                         1 -> CallConfigTab(
                             title = stringResource(R.string.calls_label_decline),
@@ -146,7 +147,7 @@ fun CallStyleSheetContent(
                             onColorChange = onDeclineColorChange,
                             onShapeChange = onDeclineShapeChange,
                             onAssetSelected = onDeclineIconSelected,
-                            defaultIcon = Icons.Rounded.CallEnd
+                            defaultIcon = HyperIcons.CallEnd
                         )
                     }
                 }
@@ -253,7 +254,7 @@ private fun CallConfigTab(
                     ) {
                         if (isSelected) {
                             Icon(
-                                Icons.Rounded.Check,
+                                HyperIcons.Check,
                                 null,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer
                             )

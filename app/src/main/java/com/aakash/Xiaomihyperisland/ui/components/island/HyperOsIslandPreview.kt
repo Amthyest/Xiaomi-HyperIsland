@@ -19,12 +19,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BatteryFull
-import androidx.compose.material.icons.filled.SignalCellular4Bar
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.ui.platform.LocalContext
 import android.graphics.Bitmap
 import androidx.compose.runtime.produceState
@@ -69,6 +65,9 @@ import com.aakash.Xiaomihyperisland.models.translator.PillRightDesign
 import com.aakash.Xiaomihyperisland.models.translator.ProgressSlotType
 import com.aakash.Xiaomihyperisland.ui.screens.theme.getShapeFromId
 import com.aakash.Xiaomihyperisland.ui.screens.theme.safeParseColor
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 
 enum class IslandPreviewMode {
     EXPANDED, COMPACT_PILL, BOTH
@@ -190,7 +189,7 @@ fun HyperOsIslandPreview(
     val textColor = if (linkedTheme?.global?.textColor != null) {
         safeParseColor(linkedTheme.global.textColor)
     } else {
-        Color.White
+        HyperColors.IslandPrimaryContent
     }
 
     val iconShapeId = if (translator.themeBinding.iconShapeId.isNotBlank() && translator.themeBinding.iconShapeId != "circle") {
@@ -210,12 +209,12 @@ fun HyperOsIslandPreview(
     val buttonBackgroundColor = if (linkedTheme?.defaultActions?.get("default")?.backgroundColor != null) {
         safeParseColor(linkedTheme.defaultActions["default"]?.backgroundColor!!)
     } else {
-        Color(0xFF262626)
+        HyperColors.IslandElevatedCard
     }
     val buttonTextColor = if (linkedTheme?.defaultActions?.get("default")?.textColor != null) {
         safeParseColor(linkedTheme.defaultActions["default"]?.textColor!!)
     } else {
-        Color.White
+        HyperColors.IslandPrimaryContent
     }
 
     // 2. Interpolate Dynamic Values (Supporting both Visual Slots and RAW_PARAM_V2)
@@ -383,7 +382,7 @@ fun HyperOsIslandPreview(
 
             @Composable
             fun StatusBarContent(showPill: Boolean = true) {
-                val statusColor = if (showChrome) Color.White.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant
+                val statusColor = if (showChrome) HyperColors.IslandPrimaryContent.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -454,8 +453,8 @@ fun HyperOsIslandPreview(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.align(Alignment.CenterEnd)
                     ) {
-                        Icon(Icons.Default.SignalCellular4Bar, null, tint = statusColor, modifier = Modifier.size(12.dp))
-                        Icon(Icons.Default.BatteryFull, null, tint = statusColor, modifier = Modifier.size(12.dp))
+                        Icon(HyperIcons.Signal, null, tint = statusColor, modifier = Modifier.size(12.dp))
+                        Icon(HyperIcons.Battery, null, tint = statusColor, modifier = Modifier.size(12.dp))
                     }
                 }
             }
@@ -496,7 +495,7 @@ fun HyperOsIslandPreview(
                                     .fillMaxWidth()
                                     .height(60.dp)
                                     .clip(RoundedCornerShape(24.dp))
-                                    .background(Color.Black),
+                                    .background(HyperColors.IslandSurface),
                                 contentAlignment = Alignment.Center
                             ) {
                                 CircularProgressIndicator(
@@ -508,10 +507,10 @@ fun HyperOsIslandPreview(
                         } else {
                             Card(
                                 shape = RoundedCornerShape(24.dp),
-                                colors = CardDefaults.cardColors(containerColor = Color.Black),
+                                colors = CardDefaults.cardColors(containerColor = HyperColors.IslandSurface),
                                 border = CardDefaults.outlinedCardBorder().copy(
                                     brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                                        listOf(Color(0xFF2B2B2B), Color(0xFF141414))
+                                        listOf(HyperColors.IslandCard, HyperColors.IslandSurface)
                                     ),
                                     width = 1.dp
                                 ),
@@ -525,7 +524,7 @@ fun HyperOsIslandPreview(
                                     verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Icon(
-                                        Icons.Outlined.Widgets,
+                                        HyperIcons.WidgetBlocks,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(28.dp)
@@ -538,12 +537,12 @@ fun HyperOsIslandPreview(
                                         },
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = Color.White
+                                        color = HyperColors.IslandPrimaryContent
                                     )
                                     Text(
                                         text = stringResource(R.string.custom_design_title),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = Color.White.copy(alpha = 0.6f)
+                                        color = HyperColors.IslandPrimaryContent.copy(alpha = 0.6f)
                                     )
                                 }
                             }
@@ -620,7 +619,7 @@ fun HyperOsIslandPreview(
                             Modifier
                                 .heightIn(min = minBoxHeight)
                                 .clip(RoundedCornerShape(20.dp))
-                                .background(Color(0xFF141414))
+                                .background(HyperColors.HyperDarkBackground)
                                 .animateContentSize(animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow))
                                 .padding(horizontal = 12.dp, vertical = 10.dp)
                         } else {
@@ -689,30 +688,32 @@ fun HyperOsIslandPreview(
 )
 @Composable
 fun HyperOsIslandPreviewComponentPreview() {
-    Box(modifier = Modifier.padding(16.dp)) {
-        HyperOsIslandPreview(
-            translator = CustomTranslator(
-                id = "preview-food-delivery",
-                meta = com.aakash.Xiaomihyperisland.models.translator.TranslatorMetadata(
-                    name = "Food Delivery",
-                    description = "Ride and food tracker"
-                ),
-                presentation = com.aakash.Xiaomihyperisland.models.translator.PresentationConfig(
-                    textSlot = com.aakash.Xiaomihyperisland.models.translator.TextSlotConfig(
-                        titleTemplate = "Courier arriving soon",
-                        subtitleTemplate = "2 km away • 8 mins",
-                        highlightTextTemplate = "Live"
+    HyperUiTheme(darkTheme = true) {
+        Box(modifier = Modifier.padding(16.dp)) {
+            HyperOsIslandPreview(
+                translator = CustomTranslator(
+                    id = "preview-food-delivery",
+                    meta = com.aakash.Xiaomihyperisland.models.translator.TranslatorMetadata(
+                        name = "Food Delivery",
+                        description = "Ride and food tracker"
                     ),
-                    progressSlot = com.aakash.Xiaomihyperisland.models.translator.ProgressSlotConfig(
-                        type = ProgressSlotType.PROGRESS_BAR,
-                        showPercentage = true
-                    ),
-                    pill = com.aakash.Xiaomihyperisland.models.translator.CompactPillConfig(
-                        leftDesign = PillLeftDesign.ICON_AND_TEXT,
-                        rightDesign = PillRightDesign.TIMER
+                    presentation = com.aakash.Xiaomihyperisland.models.translator.PresentationConfig(
+                        textSlot = com.aakash.Xiaomihyperisland.models.translator.TextSlotConfig(
+                            titleTemplate = "Courier arriving soon",
+                            subtitleTemplate = "2 km away • 8 mins",
+                            highlightTextTemplate = "Live"
+                        ),
+                        progressSlot = com.aakash.Xiaomihyperisland.models.translator.ProgressSlotConfig(
+                            type = ProgressSlotType.PROGRESS_BAR,
+                            showPercentage = true
+                        ),
+                        pill = com.aakash.Xiaomihyperisland.models.translator.CompactPillConfig(
+                            leftDesign = PillLeftDesign.ICON_AND_TEXT,
+                            rightDesign = PillRightDesign.TIMER
+                        )
                     )
                 )
             )
-        )
+        }
     }
 }

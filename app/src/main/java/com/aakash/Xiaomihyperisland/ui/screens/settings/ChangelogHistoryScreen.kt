@@ -1,15 +1,12 @@
 package com.aakash.Xiaomihyperisland.ui.screens.settings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -20,6 +17,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.aakash.Xiaomihyperisland.R
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperMonoTextStyle
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import com.aakash.Xiaomihyperisland.util.DocumentationUrls
 
 data class VersionLog(val version: String, val titleRes: Int, val isLatest: Boolean = false)
@@ -28,6 +30,7 @@ data class VersionLog(val version: String, val titleRes: Int, val isLatest: Bool
 @Composable
 fun ChangelogHistoryScreen(onBack: () -> Unit) {
     val uriHandler = LocalUriHandler.current
+    val hyperColors = HyperUiTheme.colors
 
     // Define history here (Newest first)
     val history = listOf(
@@ -46,49 +49,54 @@ fun ChangelogHistoryScreen(onBack: () -> Unit) {
     )
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = hyperColors.background,
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.version_history), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    FilledTonalIconButton(
-                        onClick = onBack,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                        )
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                    }
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back),
+                        onClick = onBack
+                    )
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = hyperColors.background)
             )
         }
     ) { padding ->
         LazyColumn(
-            modifier = Modifier.padding(padding).padding(16.dp),
+            modifier = Modifier
+                .padding(padding)
+                .navigationBarsPadding(),
+            contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                    border = BorderStroke(
+                        width = 0.8.dp,
+                        color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Row(
                         modifier = Modifier.padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Language,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp)
+                        HyperIconBadge(
+                            icon = HyperIcons.Globe,
+                            tint = hyperColors.blue,
+                            size = 38.dp,
+                            iconSize = 18.dp
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
                             text = stringResource(R.string.changelog_notice),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = hyperColors.secondaryText
                         )
                     }
                 }
@@ -108,15 +116,26 @@ fun ChangelogHistoryScreen(onBack: () -> Unit) {
 
 @Composable
 fun ChangelogItem(log: VersionLog, onClick: () -> Unit) {
-    val cardColor = if (log.isLatest) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
-    val contentColor = if (log.isLatest) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+    val hyperColors = HyperUiTheme.colors
+    val borderColor = if (log.isLatest) {
+        hyperColors.brand.copy(alpha = 0.45f)
+    } else {
+        hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
+    }
+    val cardColor = if (log.isLatest) {
+        hyperColors.brand.copy(alpha = if (hyperColors.isDark) 0.14f else 0.08f)
+    } else {
+        hyperColors.surface
+    }
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = cardColor)
+        colors = CardDefaults.cardColors(containerColor = cardColor),
+        border = BorderStroke(0.8.dp, borderColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier
@@ -127,15 +146,18 @@ fun ChangelogItem(log: VersionLog, onClick: () -> Unit) {
             // Version Bubble
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.3f))
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(
+                        if (log.isLatest) hyperColors.brand.copy(alpha = 0.16f)
+                        else hyperColors.inactiveSurface
+                    )
+                    .padding(horizontal = 10.dp, vertical = 5.dp)
             ) {
                 Text(
                     text = "v${log.version}",
-                    style = MaterialTheme.typography.labelMedium,
+                    style = HyperMonoTextStyle,
                     fontWeight = FontWeight.Bold,
-                    color = contentColor
+                    color = if (log.isLatest) hyperColors.brand else hyperColors.primaryText
                 )
             }
 
@@ -146,15 +168,15 @@ fun ChangelogItem(log: VersionLog, onClick: () -> Unit) {
                 text = stringResource(log.titleRes),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = contentColor,
+                color = hyperColors.primaryText,
                 modifier = Modifier.weight(1f)
             )
 
             // "NEW" Badge
             if (log.isLatest) {
                 Surface(
-                    color = MaterialTheme.colorScheme.primary,
-                    shape = RoundedCornerShape(4.dp),
+                    color = hyperColors.brand,
+                    shape = RoundedCornerShape(8.dp),
                     modifier = Modifier.padding(end = 8.dp)
                 ) {
                     Text(
@@ -162,15 +184,15 @@ fun ChangelogItem(log: VersionLog, onClick: () -> Unit) {
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                     )
                 }
             }
 
             Icon(
-                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                imageVector = HyperIcons.OpenExternal,
                 contentDescription = stringResource(R.string.view_full_changelog),
-                tint = contentColor.copy(alpha = 0.7f),
+                tint = if (log.isLatest) hyperColors.brand else hyperColors.secondaryText,
                 modifier = Modifier.size(20.dp)
             )
         }

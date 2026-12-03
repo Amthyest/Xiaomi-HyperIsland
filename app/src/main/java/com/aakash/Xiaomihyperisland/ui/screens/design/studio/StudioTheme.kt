@@ -3,13 +3,18 @@ package com.aakash.Xiaomihyperisland.ui.screens.design.studio
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import com.aakash.Xiaomihyperisland.ui.theme.DarkHyperUiColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperDarkColorScheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperLightColorScheme
+import com.aakash.Xiaomihyperisland.ui.theme.LightHyperUiColors
+import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.Typography
 
 /**
- * Material Expressive Theme scope applied exclusively to the Studio Design micro-widget builder.
+ * Material Expressive Theme scope applied exclusively to the Studio Design micro-widget builder,
+ * backed by the centralized HyperUI colour system.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -17,12 +22,14 @@ fun StudioExpressiveTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    val context = LocalContext.current
-    val colorScheme = run {
-        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    val colorScheme = if (darkTheme) HyperDarkColorScheme else HyperLightColorScheme
+    val hyperColors = if (darkTheme) DarkHyperUiColors else LightHyperUiColors
+
+    CompositionLocalProvider(LocalHyperColors provides hyperColors) {
+        MaterialExpressiveTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content
+        )
     }
-    MaterialExpressiveTheme(
-        colorScheme = colorScheme,
-        content = content
-    )
 }

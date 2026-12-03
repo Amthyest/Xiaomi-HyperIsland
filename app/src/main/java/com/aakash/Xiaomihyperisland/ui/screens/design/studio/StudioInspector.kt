@@ -3,6 +3,7 @@ package com.aakash.Xiaomihyperisland.ui.screens.design.studio
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,40 +30,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.FileUpload
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Android
-import androidx.compose.material.icons.rounded.Apps
-import androidx.compose.material.icons.rounded.ArrowDownward
-import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BatteryChargingFull
-import androidx.compose.material.icons.rounded.Calculate
-import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.Category
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Clear
-import androidx.compose.material.icons.rounded.ColorLens
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.LinearScale
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.SmartButton
-import androidx.compose.material.icons.rounded.Title
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -158,6 +125,9 @@ import com.aakash.Xiaomihyperisland.models.widget.withOpacity
 import com.aakash.Xiaomihyperisland.models.widget.withShowIf
 import com.aakash.Xiaomihyperisland.ui.screens.theme.getShapeFromId
 import com.aakash.Xiaomihyperisland.ui.screens.theme.safeParseColor
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import com.aakash.Xiaomihyperisland.ui.screens.translators.TRANSLATOR_OUTLINED_ICONS
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -575,7 +545,7 @@ private fun ItemsTabContent(
             onClick = onAddChild,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Icon(Icons.Rounded.Add, contentDescription = null)
+            Icon(HyperIcons.Add, contentDescription = null)
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.studio_items_add))
         }
@@ -634,7 +604,7 @@ private fun ChildLayerCard(
 
             IconButton(onClick = onToggleLock, modifier = Modifier.size(32.dp)) {
                 Icon(
-                    imageVector = if (child.locked) Icons.Rounded.Lock else Icons.Rounded.LockOpen,
+                    imageVector = if (child.locked) HyperIcons.Lock else HyperIcons.LockOpen,
                     contentDescription = stringResource(R.string.studio_layer_locked),
                     modifier = Modifier.size(18.dp),
                     tint = if (child.locked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
@@ -647,7 +617,7 @@ private fun ChildLayerCard(
                 modifier = Modifier.size(32.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.ArrowUpward,
+                    imageVector = HyperIcons.ArrowUp,
                     contentDescription = stringResource(R.string.studio_layer_forward),
                     modifier = Modifier.size(18.dp)
                 )
@@ -659,7 +629,7 @@ private fun ChildLayerCard(
                 modifier = Modifier.size(32.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.ArrowDownward,
+                    imageVector = HyperIcons.ArrowDown,
                     contentDescription = stringResource(R.string.studio_layer_back),
                     modifier = Modifier.size(18.dp)
                 )
@@ -667,7 +637,7 @@ private fun ChildLayerCard(
 
             IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
                 Icon(
-                    imageVector = Icons.Rounded.Delete,
+                    imageVector = HyperIcons.Delete,
                     contentDescription = stringResource(R.string.studio_delete_element),
                     modifier = Modifier.size(18.dp),
                     tint = MaterialTheme.colorScheme.error
@@ -691,7 +661,7 @@ private fun ItemTabContent(
             placeholder = { Text(defaultNodeTitle(node)) },
             leadingIcon = {
                 Icon(
-                    imageVector = Icons.Rounded.Title,
+                    imageVector = HyperIcons.TextFields,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary
                 )
@@ -1191,10 +1161,10 @@ private fun ProgressTabContent(
         val isMedia = node.valueTemplate == "{media.progress}"
 
         val linkedIcon = when {
-            isBattery -> Icons.Rounded.BatteryChargingFull
-            isNotif -> Icons.Rounded.Notifications
-            isMedia -> Icons.Rounded.MusicNote
-            else -> Icons.Rounded.Tune
+            isBattery -> HyperIcons.BatteryCharging
+            isNotif -> HyperIcons.Notifications
+            isMedia -> HyperIcons.MusicNote
+            else -> HyperIcons.Tune
         }
 
         val linkedTitle = when {
@@ -1251,7 +1221,7 @@ private fun ProgressTabContent(
                 }
 
                 Icon(
-                    imageVector = Icons.Rounded.KeyboardArrowDown,
+                    imageVector = HyperIcons.ExpandMore,
                     contentDescription = stringResource(R.string.studio_progress_select_source),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1354,8 +1324,8 @@ private fun ProgressTabContent(
                     ProgressColorMode.GRADIENT -> listOf(safeParseColor(node.progressColorHex, colorScheme), safeParseColor(node.gradientEndColorHex, colorScheme))
                     ProgressColorMode.CURRENT -> {
                         val cur = when (node.currentSource) {
-                            "notification" -> Color(0xFF38BDF8)
-                            "media" -> Color(0xFFA855F7)
+                            "notification" -> HyperColors.HyperBlue
+                            "media" -> HyperColors.HyperPurple
                             else -> MaterialTheme.colorScheme.primary
                         }
                         listOf(cur)
@@ -1364,7 +1334,7 @@ private fun ProgressTabContent(
                         if (node.multiColorsHex.isNotEmpty()) {
                             node.multiColorsHex.map { safeParseColor(it, colorScheme) }
                         } else {
-                            listOf(Color(0xFF4CAF50), Color(0xFFFFEB3B), Color(0xFFFF9800), Color(0xFFF44336))
+                            listOf(HyperColors.HyperGreen, HyperColors.HyperYellow, HyperColors.HyperOrange, HyperColors.HyperRed)
                         }
                     }
                 }
@@ -1417,12 +1387,12 @@ private fun ProgressTabContent(
                                     val cx = (size.width / 2f) + arcRadius * kotlin.math.cos(angleRad).toFloat()
                                     val cy = (size.height / 2f) + arcRadius * kotlin.math.sin(angleRad).toFloat()
                                     drawCircle(
-                                        color = if (node.thumbType == ProgressIndicatorThumb.CUSTOM_PIC) Color(0xFF1E293B) else previewThumbColor,
+                                        color = if (node.thumbType == ProgressIndicatorThumb.CUSTOM_PIC) HyperColors.IslandCard else previewThumbColor,
                                         radius = thumbRadiusPx,
                                         center = Offset(cx, cy)
                                     )
                                     drawCircle(
-                                        color = Color.White,
+                                        color = HyperColors.HyperWhite,
                                         radius = thumbRadiusPx,
                                         center = Offset(cx, cy),
                                         style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx())
@@ -1484,12 +1454,12 @@ private fun ProgressTabContent(
                                         val cx = segRight.coerceIn(thumbRadiusPx, size.width - thumbRadiusPx)
                                         val cy = size.height / 2f
                                         drawCircle(
-                                            color = if (node.thumbType == ProgressIndicatorThumb.CUSTOM_PIC) Color(0xFF1E293B) else previewThumbColor,
+                                            color = if (node.thumbType == ProgressIndicatorThumb.CUSTOM_PIC) HyperColors.IslandCard else previewThumbColor,
                                             radius = thumbRadiusPx,
                                             center = Offset(cx, cy)
                                         )
                                         drawCircle(
-                                            color = Color.White,
+                                            color = HyperColors.HyperWhite,
                                             radius = thumbRadiusPx,
                                             center = Offset(cx, cy),
                                             style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx())
@@ -1552,12 +1522,12 @@ private fun ProgressTabContent(
                                     val cx = if (usableW > 0) thumbRadiusPx + usableW * fraction else size.width * fraction
                                     val cy = size.height / 2f
                                     drawCircle(
-                                        color = if (node.thumbType == ProgressIndicatorThumb.CUSTOM_PIC) Color(0xFF1E293B) else previewThumbColor,
+                                        color = if (node.thumbType == ProgressIndicatorThumb.CUSTOM_PIC) HyperColors.IslandCard else previewThumbColor,
                                         radius = thumbRadiusPx,
                                         center = Offset(cx, cy)
                                     )
                                     drawCircle(
-                                        color = Color.White,
+                                        color = HyperColors.HyperWhite,
                                         radius = thumbRadiusPx,
                                         center = Offset(cx, cy),
                                         style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx())
@@ -1596,7 +1566,7 @@ private fun ProgressTabContent(
 
                 // Battery option
                 LinkedDataSheetItem(
-                    icon = Icons.Rounded.BatteryChargingFull,
+                    icon = HyperIcons.BatteryCharging,
                     title = stringResource(R.string.studio_progress_link_battery),
                     description = stringResource(R.string.studio_progress_link_battery_desc),
                     selected = node.valueTemplate == "{device.battery}",
@@ -1608,7 +1578,7 @@ private fun ProgressTabContent(
 
                 // Notification progress option
                 LinkedDataSheetItem(
-                    icon = Icons.Rounded.Notifications,
+                    icon = HyperIcons.Notifications,
                     title = stringResource(R.string.studio_progress_link_notif),
                     description = stringResource(R.string.studio_progress_link_notif_desc),
                     selected = node.valueTemplate == "{notif.progress}",
@@ -1620,7 +1590,7 @@ private fun ProgressTabContent(
 
                 // Media progress option
                 LinkedDataSheetItem(
-                    icon = Icons.Rounded.MusicNote,
+                    icon = HyperIcons.MusicNote,
                     title = stringResource(R.string.studio_progress_link_media),
                     description = stringResource(R.string.studio_progress_link_media_desc),
                     selected = node.valueTemplate == "{media.progress}",
@@ -1632,7 +1602,7 @@ private fun ProgressTabContent(
 
                 // Custom template option
                 LinkedDataSheetItem(
-                    icon = Icons.Rounded.Tune,
+                    icon = HyperIcons.Tune,
                     title = stringResource(R.string.studio_progress_link_custom),
                     description = stringResource(R.string.studio_progress_link_custom_desc),
                     selected = node.valueTemplate != "{device.battery}" && node.valueTemplate != "{notif.progress}" && node.valueTemplate != "{media.progress}",
@@ -1869,9 +1839,9 @@ private fun MulticolorPaletteEditor(
                     contentAlignment = Alignment.Center
                 ) {
                     if (isSelected) {
-                        val iconTint = if (parsedColor.luminance() > 0.5f) Color.Black else Color.White
+                        val iconTint = if (parsedColor.luminance() > 0.5f) HyperColors.HyperBlack else HyperColors.HyperWhite
                         Icon(
-                            imageVector = Icons.Rounded.Check,
+                            imageVector = HyperIcons.Check,
                             contentDescription = null,
                             tint = iconTint,
                             modifier = Modifier.size(18.dp)
@@ -1894,7 +1864,7 @@ private fun MulticolorPaletteEditor(
                         .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Add,
+                        imageVector = HyperIcons.Add,
                         contentDescription = stringResource(R.string.studio_progress_add_color),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
@@ -1933,7 +1903,7 @@ private fun MulticolorPaletteEditor(
                         modifier = Modifier.padding(top = 16.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.DeleteOutline,
+                            imageVector = HyperIcons.Delete,
                             contentDescription = stringResource(R.string.studio_progress_remove_color),
                             tint = MaterialTheme.colorScheme.error
                         )
@@ -1965,7 +1935,7 @@ private fun MulticolorPaletteEditor(
                     label = { Text(stringResource(labelRes)) },
                     icon = {
                         Icon(
-                            imageVector = Icons.Rounded.AutoAwesome,
+                            imageVector = HyperIcons.SmartSpark,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp)
                         )
@@ -2563,7 +2533,7 @@ private fun ButtonTabContent(
                         onClick = { onChange(node.copy(icon = null)) },
                         modifier = Modifier.size(32.dp)
                     ) {
-                        Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.studio_button_remove_custom_icon), tint = MaterialTheme.colorScheme.error)
+                        Icon(HyperIcons.Delete, contentDescription = stringResource(R.string.studio_button_remove_custom_icon), tint = MaterialTheme.colorScheme.error)
                     }
                 }
             }
@@ -2580,7 +2550,7 @@ private fun ButtonTabContent(
                 },
                 modifier = Modifier.weight(1f)
             ) {
-                Icon(Icons.Rounded.Image, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(HyperIcons.ImageGlyph, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.studio_button_select_custom_icon), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -2592,7 +2562,7 @@ private fun ButtonTabContent(
                 },
                 modifier = Modifier.weight(1f)
             ) {
-                Icon(Icons.Rounded.Apps, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(HyperIcons.AppsGrid, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.studio_button_more_icons), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -2826,7 +2796,7 @@ private fun ButtonTabContent(
                             onClick = { onChange(node.copy(conditionalIcon = null)) },
                             modifier = Modifier.size(32.dp)
                         ) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.studio_button_remove_custom_icon), tint = MaterialTheme.colorScheme.error)
+                            Icon(HyperIcons.Delete, contentDescription = stringResource(R.string.studio_button_remove_custom_icon), tint = MaterialTheme.colorScheme.error)
                         }
                     }
                 }
@@ -2844,7 +2814,7 @@ private fun ButtonTabContent(
                     },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Icon(Icons.Rounded.Image, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(HyperIcons.ImageGlyph, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.studio_button_select_custom_icon), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
@@ -2856,7 +2826,7 @@ private fun ButtonTabContent(
                     },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Icon(Icons.Rounded.Apps, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(HyperIcons.AppsGrid, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.studio_button_more_icons), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
@@ -2982,7 +2952,7 @@ private fun ButtonIconPickerContent(
                 onClick = onPickCustomImage,
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
             ) {
-                Icon(Icons.Rounded.Image, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(HyperIcons.ImageGlyph, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.studio_button_select_custom_icon), style = MaterialTheme.typography.labelMedium)
             }
@@ -2992,11 +2962,11 @@ private fun ButtonIconPickerContent(
             value = searchQuery,
             onValueChange = { searchQuery = it },
             placeholder = { Text(stringResource(R.string.studio_button_icon_picker_search)) },
-            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+            leadingIcon = { Icon(HyperIcons.Search, contentDescription = null) },
             trailingIcon = {
                 if (searchQuery.isNotEmpty()) {
                     IconButton(onClick = { searchQuery = "" }) {
-                        Icon(Icons.Rounded.Clear, contentDescription = null)
+                        Icon(HyperIcons.ClearCircle, contentDescription = null)
                     }
                 }
             },
@@ -3027,7 +2997,7 @@ private fun ButtonIconPickerContent(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
-                        Icon(Icons.Rounded.Clear, contentDescription = null, modifier = Modifier.size(24.dp))
+                        Icon(HyperIcons.ClearCircle, contentDescription = null, modifier = Modifier.size(24.dp))
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = stringResource(R.string.studio_icon_none),
@@ -3117,7 +3087,7 @@ private fun LinkedDataSheetItem(
             }
             if (selected) {
                 Icon(
-                    imageVector = Icons.Rounded.Check,
+                    imageVector = HyperIcons.Check,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(20.dp)
@@ -3293,7 +3263,7 @@ private fun ImageConfigSelectorCard(
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Tune,
+                        imageVector = HyperIcons.Tune,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp)
                     )
@@ -3308,7 +3278,7 @@ private fun ImageConfigSelectorCard(
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Tune,
+                        imageVector = HyperIcons.Tune,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp)
                     )
@@ -3445,7 +3415,7 @@ private fun ImageNodeEditor(
                     } else {
                         stringResource(R.string.studio_image_app_specific_desc)
                     },
-                    icon = Icons.Rounded.Android,
+                    icon = HyperIcons.AndroidBot,
                     buttonText = stringResource(R.string.studio_image_change_subtype),
                     onClick = { showSubtypeSheet = true },
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -3492,7 +3462,7 @@ private fun ImageNodeEditor(
                 ImageConfigSelectorCard(
                     title = currentSource.sourceId,
                     description = stringResource(R.string.studio_image_source_source_desc),
-                    icon = Icons.Rounded.Widgets,
+                    icon = HyperIcons.WidgetBlocks,
                     buttonText = stringResource(R.string.studio_image_change_subtype),
                     onClick = { showSubtypeSheet = true },
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -3914,7 +3884,7 @@ private fun ImageNodeEditor(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Icon(Icons.Rounded.Notifications, null)
+                                Icon(HyperIcons.Notifications, null)
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = stringResource(R.string.studio_image_app_dynamic),
@@ -3953,7 +3923,7 @@ private fun ImageNodeEditor(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Icon(Icons.Rounded.Android, null)
+                                Icon(HyperIcons.AndroidBot, null)
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = stringResource(R.string.studio_image_app_specific),
@@ -4001,7 +3971,7 @@ private fun ImageNodeEditor(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
-                                    Icon(Icons.Rounded.Widgets, null)
+                                    Icon(HyperIcons.WidgetBlocks, null)
                                     Text(
                                         text = stringResource(label),
                                         fontWeight = FontWeight.SemiBold,
@@ -4198,7 +4168,7 @@ private fun PositionTabContent(
                 onClick = onDelete,
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
             ) {
-                Icon(Icons.Rounded.Delete, null)
+                Icon(HyperIcons.Delete, null)
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.studio_delete_element))
             }
@@ -4319,7 +4289,7 @@ private fun ImageInfoTabContent(
             placeholder = { Text(defaultNodeTitle(node)) },
             leadingIcon = {
                 Icon(
-                    imageVector = Icons.Rounded.Title,
+                    imageVector = HyperIcons.TextFields,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary
                 )
@@ -4544,7 +4514,7 @@ private fun EfxTabContent(
                     ) {
                         Text(
                             text = node.template.ifBlank { stringResource(textureTypeLabel(node.efx.texture)) },
-                            color = Color.White,
+                            color = HyperColors.HyperWhite,
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.labelMedium
                         )
@@ -4597,7 +4567,7 @@ private fun EfxTabContent(
                             FilledTonalButton(
                                 onClick = { imageLauncher.launch("image/*") }
                             ) {
-                                Icon(Icons.Rounded.Image, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(HyperIcons.ImageGlyph, contentDescription = null, modifier = Modifier.size(18.dp))
                             }
                         }
                     }
@@ -4906,7 +4876,7 @@ private fun BackgroundTabContent(
                     modifier = Modifier.weight(1f)
                 )
                 Icon(
-                    imageVector = Icons.Rounded.KeyboardArrowDown,
+                    imageVector = HyperIcons.ExpandMore,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -4955,9 +4925,9 @@ private fun BackgroundTabContent(
                     val clean = trimmed.removePrefix("#")
                     when (clean.length) {
                         6, 8 -> Color("#$clean".toColorInt())
-                        else -> Color.Gray
+                        else -> HyperColors.HyperGray
                     }
-                }.getOrDefault(Color.Gray)
+                }.getOrDefault(HyperColors.HyperGray)
             }
         }
 
@@ -4981,7 +4951,7 @@ private fun BackgroundTabContent(
                         .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Calculate,
+                        imageVector = HyperIcons.FormulaFx,
                         contentDescription = stringResource(R.string.studio_bind_formula),
                         tint = if (boundFormula != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                         modifier = Modifier.size(16.dp)
@@ -5007,7 +4977,7 @@ private fun BackgroundTabContent(
                     trailingIcon = {
                         IconButton(onClick = { onRequestFormulaEditor(BindableProperty.CONTAINER_BACKGROUND.key) }) {
                             Icon(
-                                imageVector = Icons.Rounded.Calculate,
+                                imageVector = HyperIcons.FormulaFx,
                                 contentDescription = "Edit formula",
                                 modifier = Modifier.size(18.dp),
                                 tint = MaterialTheme.colorScheme.primary
@@ -5031,7 +5001,7 @@ private fun BackgroundTabContent(
                             }
                         },
                         leadingIcon = {
-                            Icon(Icons.Rounded.ColorLens, null, modifier = Modifier.size(14.dp))
+                            Icon(HyperIcons.ColorDropper, null, modifier = Modifier.size(14.dp))
                         },
                         label = { Text(stringResource(R.string.studio_color_mode_scheme), style = MaterialTheme.typography.labelSmall) }
                     )
@@ -5045,7 +5015,7 @@ private fun BackgroundTabContent(
                             }
                         },
                         leadingIcon = {
-                            Icon(Icons.Rounded.Palette, null, modifier = Modifier.size(14.dp))
+                            Icon(HyperIcons.ThemePalette, null, modifier = Modifier.size(14.dp))
                         },
                         label = { Text(stringResource(R.string.studio_color_mode_custom), style = MaterialTheme.typography.labelSmall) }
                     )
@@ -5096,7 +5066,7 @@ private fun BackgroundTabContent(
                                 modifier = Modifier.weight(1f)
                             )
                             Icon(
-                                imageVector = Icons.Rounded.KeyboardArrowDown,
+                                imageVector = HyperIcons.ExpandMore,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -5184,7 +5154,7 @@ private fun BackgroundTabContent(
                                     )
                                 }
                                 Icon(
-                                    imageVector = Icons.Rounded.KeyboardArrowDown,
+                                    imageVector = HyperIcons.ExpandMore,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -5242,7 +5212,7 @@ private fun BackgroundTabContent(
                                 )
                             }
                             Icon(
-                                imageVector = Icons.Rounded.KeyboardArrowDown,
+                                imageVector = HyperIcons.ExpandMore,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -5274,9 +5244,9 @@ private fun BackgroundTabContent(
                                 androidx.core.graphics.ColorUtils.calculateLuminance(parsedColor.toArgb())
                             }.getOrDefault(0.5)
                             Icon(
-                                imageVector = Icons.Rounded.Palette,
+                                imageVector = HyperIcons.ThemePalette,
                                 contentDescription = stringResource(R.string.colors_dialog_title),
-                                tint = if (luminance > 0.5) Color.Black.copy(alpha = 0.65f) else Color.White.copy(alpha = 0.85f),
+                                tint = if (luminance > 0.5) HyperColors.HyperBlack.copy(alpha = 0.65f) else HyperColors.HyperWhite.copy(alpha = 0.85f),
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -5289,7 +5259,7 @@ private fun BackgroundTabContent(
                             trailingIcon = {
                                 IconButton(onClick = { showColorPickerBottomSheet = true }) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Palette,
+                                        imageVector = HyperIcons.ThemePalette,
                                         contentDescription = stringResource(R.string.colors_dialog_title),
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(20.dp)
@@ -5442,11 +5412,11 @@ private fun BackgroundTabContent(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
                         placeholder = { Text(stringResource(R.string.studio_color_scheme_search_placeholder)) },
-                        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                        leadingIcon = { Icon(HyperIcons.Search, contentDescription = null) },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(Icons.Rounded.Clear, contentDescription = null)
+                                    Icon(HyperIcons.ClearCircle, contentDescription = null)
                                 }
                             }
                         },
@@ -5528,7 +5498,7 @@ private fun BackgroundTabContent(
         // Bottom Sheet: Color Role Rows or Custom Color Picker
         if (showColorPickerBottomSheet) {
             com.aakash.Xiaomihyperisland.ui.components.SchemeOrCustomColorBottomSheet(
-                initialColor = if (parsedColor.alpha == 0f) Color.DarkGray else parsedColor,
+                initialColor = if (parsedColor.alpha == 0f) HyperColors.HyperDarkSurface else parsedColor,
                 currentColorTokenOrHex = colorHex,
                 colorScheme = effectiveContainerScheme,
                 onDismiss = { showColorPickerBottomSheet = false },
@@ -5594,7 +5564,7 @@ private fun BackgroundTabContent(
                         modifier = Modifier.weight(1f)
                     )
                     Icon(
-                        imageVector = Icons.Rounded.KeyboardArrowDown,
+                        imageVector = HyperIcons.ExpandMore,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -5651,7 +5621,7 @@ private fun BackgroundTabContent(
                             )
                         }
                         Icon(
-                            imageVector = Icons.Rounded.KeyboardArrowDown,
+                            imageVector = HyperIcons.ExpandMore,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -5690,7 +5660,7 @@ private fun BackgroundTabContent(
                                 onClick = { photoPickerLauncher.launch("image/*") },
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Icon(Icons.Rounded.Image, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(HyperIcons.ImageGlyph, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(stringResource(R.string.studio_background_select_picture))
                             }
@@ -6074,7 +6044,7 @@ private fun StudioColorSchemeSelectorCard(
                         )
                     }
                     Icon(
-                        imageVector = Icons.Rounded.KeyboardArrowDown,
+                        imageVector = HyperIcons.ExpandMore,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -6157,7 +6127,7 @@ private fun StudioColorSchemeSelectorCard(
                             )
                         }
                         Icon(
-                            imageVector = Icons.Rounded.KeyboardArrowDown,
+                            imageVector = HyperIcons.ExpandMore,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -6215,7 +6185,7 @@ private fun StudioColorSchemeSelectorCard(
                     onClick = { importYamlLauncher.launch("*/*") },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Icon(Icons.Default.FileUpload, null, modifier = Modifier.size(16.dp))
+                    Icon(HyperIcons.Upload, null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text(stringResource(R.string.studio_color_scheme_import_yaml), style = MaterialTheme.typography.labelSmall)
                 }
@@ -6223,7 +6193,7 @@ private fun StudioColorSchemeSelectorCard(
                     onClick = { exportYamlLauncher.launch("${activeColorScheme.name.lowercase().replace(" ", "_")}.hscheme") },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Icon(Icons.Default.FileDownload, null, modifier = Modifier.size(16.dp))
+                    Icon(HyperIcons.Download, null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text(stringResource(R.string.studio_color_scheme_export_yaml), style = MaterialTheme.typography.labelSmall)
                 }
@@ -6347,11 +6317,11 @@ private fun StudioColorSchemeSelectorCard(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     placeholder = { Text(stringResource(R.string.studio_color_scheme_search_placeholder)) },
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                    leadingIcon = { Icon(HyperIcons.Search, contentDescription = null) },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Rounded.Clear, contentDescription = null)
+                                Icon(HyperIcons.ClearCircle, contentDescription = null)
                             }
                         }
                     },
@@ -6634,7 +6604,7 @@ private fun StudioFontFamilySelector(
                     modifier = Modifier.weight(1f)
                 )
                 Icon(
-                    imageVector = Icons.Rounded.KeyboardArrowDown,
+                    imageVector = HyperIcons.ExpandMore,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -6647,7 +6617,7 @@ private fun StudioFontFamilySelector(
                 onClick = onApplyToAll,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(Icons.Rounded.Title, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(HyperIcons.TextFields, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.studio_global_apply_to_all))
             }
@@ -6670,7 +6640,7 @@ private fun StudioFontFamilySelector(
             onClick = { importFontLauncher.launch("*/*") },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Icon(Icons.Default.FileUpload, contentDescription = null, modifier = Modifier.size(16.dp))
+            Icon(HyperIcons.Upload, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
             Text(stringResource(R.string.studio_font_family_import_button), style = MaterialTheme.typography.labelSmall)
         }
@@ -6721,7 +6691,7 @@ private fun StudioFontFamilySelector(
                         fontWeight = FontWeight.Bold
                     )
                     TextButton(onClick = { importFontLauncher.launch("*/*") }) {
-                        Icon(Icons.Default.FileUpload, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(HyperIcons.Upload, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text(stringResource(R.string.studio_font_family_import_button))
                     }
@@ -6731,11 +6701,11 @@ private fun StudioFontFamilySelector(
                     value = fontSearchQuery,
                     onValueChange = { fontSearchQuery = it },
                     placeholder = { Text(stringResource(R.string.studio_font_family_search_placeholder)) },
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                    leadingIcon = { Icon(HyperIcons.Search, contentDescription = null) },
                     trailingIcon = {
                         if (fontSearchQuery.isNotEmpty()) {
                             IconButton(onClick = { fontSearchQuery = "" }) {
-                                Icon(Icons.Rounded.Clear, contentDescription = null)
+                                Icon(HyperIcons.ClearCircle, contentDescription = null)
                             }
                         }
                     },
@@ -6960,7 +6930,7 @@ private fun ScopeTabContent(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = if (boundTranslator != null) Icons.Rounded.CheckCircle else Icons.Rounded.VisibilityOff,
+                            imageVector = if (boundTranslator != null) HyperIcons.CheckCircle else HyperIcons.EyeOff,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp),
                             tint = if (boundTranslator != null) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
@@ -6999,7 +6969,7 @@ private fun ScopeTabContent(
                 onClick = onCreateTranslator,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(HyperIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.studio_scope_create_translator))
             }
@@ -7076,7 +7046,7 @@ private fun ScopeTabContent(
                             }
                         },
                         leadingIcon = {
-                            Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(HyperIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         },
                         label = { Text(stringResource(R.string.studio_scope_add_app)) }
                     )
@@ -7086,7 +7056,7 @@ private fun ScopeTabContent(
                             selected = true,
                             onClick = { onRemoveTargetPackage?.invoke(pkg) },
                             trailingIcon = {
-                                Icon(Icons.Rounded.Clear, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Icon(HyperIcons.Close, contentDescription = null, modifier = Modifier.size(16.dp))
                             },
                             label = { Text(pkg.substringAfterLast('.')) }
                         )
@@ -7225,7 +7195,7 @@ private fun BindingsTabContent(
                             modifier = Modifier.size(28.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Calculate,
+                                imageVector = HyperIcons.FormulaFx,
                                 contentDescription = stringResource(R.string.studio_bind_formula),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(18.dp)
@@ -7237,7 +7207,7 @@ private fun BindingsTabContent(
                                 onClick = { onChange(node.withBinding(prop.key, null)) },
                                 modifier = Modifier.size(28.dp)
                             ) {
-                                Icon(Icons.Rounded.Clear, contentDescription = "Clear", modifier = Modifier.size(16.dp))
+                                Icon(HyperIcons.ClearCircle, contentDescription = "Clear", modifier = Modifier.size(16.dp))
                             }
                         }
                     }
@@ -7343,7 +7313,7 @@ private fun ConditionEditor(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Icon(
-                imageVector = if (isConditionMet) Icons.Rounded.CheckCircle else Icons.Rounded.VisibilityOff,
+                imageVector = if (isConditionMet) HyperIcons.CheckCircle else HyperIcons.EyeOff,
                 contentDescription = null,
                 tint = if (isConditionMet) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(16.dp)
@@ -7499,7 +7469,7 @@ private fun ConditionEditor(
                                 modifier = Modifier.size(24.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Delete,
+                                    imageVector = HyperIcons.Delete,
                                     contentDescription = stringResource(R.string.studio_condition_delete_rule),
                                     tint = MaterialTheme.colorScheme.error,
                                     modifier = Modifier.size(16.dp)
@@ -7537,7 +7507,7 @@ private fun ConditionEditor(
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(HyperIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
             Text(stringResource(R.string.studio_condition_add_rule))
         }
@@ -7790,9 +7760,11 @@ private fun ActionEditor(
 
 @Composable
 private fun StudioSection(title: String, content: @Composable () -> Unit) {
+    val colors = HyperUiTheme.colors
     Card(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -7862,12 +7834,12 @@ private fun defaultNodeTitle(node: CustomWidgetNode): String = when (node) {
 }
 
 private fun nodeIcon(node: CustomWidgetNode): ImageVector = when (node) {
-    is TextNode -> Icons.Rounded.Title
-    is ImageNode -> Icons.Rounded.Image
-    is ProgressNode -> Icons.Rounded.LinearScale
-    is ButtonNode -> Icons.Rounded.SmartButton
-    is ShapeNode -> Icons.Rounded.Category
-    is LayoutContainer -> Icons.Rounded.Folder
+    is TextNode -> HyperIcons.TextFields
+    is ImageNode -> HyperIcons.ImageGlyph
+    is ProgressNode -> HyperIcons.ProgressGlyph
+    is ButtonNode -> HyperIcons.ButtonGlyph
+    is ShapeNode -> HyperIcons.CategoryGrid
+    is LayoutContainer -> HyperIcons.Folder
 }
 
 private val VARIABLE_TOKENS = listOf(
@@ -7958,37 +7930,37 @@ private enum class ImageSourceKind(
     NOTIF_MEDIA(
         R.string.studio_image_source_notif_media,
         R.string.studio_image_source_notif_media_desc,
-        Icons.Rounded.Notifications,
+        HyperIcons.Notifications,
         hasSubtypes = true
     ),
     APP_ICON(
         R.string.studio_image_source_app,
         R.string.studio_image_source_app_desc,
-        Icons.Rounded.Android,
+        HyperIcons.AndroidBot,
         hasSubtypes = true
     ),
     SYSTEM_GLYPH(
         R.string.studio_image_source_glyph,
         R.string.studio_image_source_glyph_desc,
-        Icons.Rounded.Category,
+        HyperIcons.CategoryGrid,
         hasSubtypes = true
     ),
     SOURCE_ICON(
         R.string.studio_image_source_source,
         R.string.studio_image_source_source_desc,
-        Icons.Rounded.Widgets,
+        HyperIcons.WidgetBlocks,
         hasSubtypes = true
     ),
     CUSTOM_ASSET(
         R.string.studio_image_source_asset,
         R.string.studio_image_source_asset_desc,
-        Icons.Rounded.Image,
+        HyperIcons.ImageGlyph,
         hasSubtypes = false
     ),
     CONTACT_AVATAR(
         R.string.studio_image_source_contact,
         R.string.studio_image_source_contact_desc,
-        Icons.Rounded.Call,
+        HyperIcons.CallPhone,
         hasSubtypes = false
     );
 
@@ -8025,25 +7997,25 @@ private val NOTIF_MEDIA_SUBTYPES = listOf(
         key = "avatar",
         titleRes = R.string.studio_image_notif_media_avatar,
         descRes = R.string.studio_image_notif_media_avatar_desc,
-        icon = Icons.Rounded.Notifications
+        icon = HyperIcons.Notifications
     ),
     NotifMediaSubtype(
         key = "picture",
         titleRes = R.string.studio_image_notif_media_picture,
         descRes = R.string.studio_image_notif_media_picture_desc,
-        icon = Icons.Rounded.Image
+        icon = HyperIcons.ImageGlyph
     ),
     NotifMediaSubtype(
         key = "album_art",
         titleRes = R.string.studio_image_notif_media_album_art,
         descRes = R.string.studio_image_notif_media_album_art_desc,
-        icon = Icons.Rounded.MusicNote
+        icon = HyperIcons.MusicNote
     ),
     NotifMediaSubtype(
         key = "small_icon",
         titleRes = R.string.studio_image_notif_media_small_icon,
         descRes = R.string.studio_image_notif_media_small_icon_desc,
-        icon = Icons.Rounded.Notifications
+        icon = HyperIcons.Notifications
     )
 )
 

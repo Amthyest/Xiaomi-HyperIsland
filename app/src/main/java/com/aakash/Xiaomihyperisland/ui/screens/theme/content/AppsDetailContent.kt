@@ -22,14 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.Apps
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Android
-import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -71,6 +63,9 @@ import com.aakash.Xiaomihyperisland.ui.screens.theme.AppItem
 import com.aakash.Xiaomihyperisland.ui.screens.theme.ShapeStyle
 import com.aakash.Xiaomihyperisland.ui.screens.theme.ThemeViewModel
 import com.aakash.Xiaomihyperisland.ui.screens.theme.getExpressiveShape
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 
 @Composable
 fun AppsDetailContent(
@@ -107,10 +102,11 @@ fun AppsDetailContent(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { showAppPicker = true },
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                containerColor = HyperColors.XiaomiOrange,
+                contentColor = HyperColors.HyperWhite,
+                shape = RoundedCornerShape(16.dp)
             ) {
-                Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.action_add))
+                Icon(HyperIcons.Add, contentDescription = stringResource(R.string.action_add))
             }
         }
     ) { padding ->
@@ -125,9 +121,9 @@ fun AppsDetailContent(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     placeholder = { Text(stringResource(R.string.actions_search_hint)) },
-                    leadingIcon = { Icon(Icons.Default.Search, null) },
+                    leadingIcon = { Icon(HyperIcons.Search, null) },
                     trailingIcon = if (searchQuery.isNotEmpty()) {
-                        { IconButton(onClick = { searchQuery = "" }) { Icon(Icons.Default.Close, null) } }
+                        { IconButton(onClick = { searchQuery = "" }) { Icon(HyperIcons.Close, null) } }
                     } else null,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(28.dp),
@@ -154,7 +150,7 @@ fun AppsDetailContent(
                         EmptyState(
                             title = stringResource(R.string.apps_empty),
                             description = stringResource(R.string.app_customization_desc),
-                            icon = Icons.Outlined.Apps
+                            icon = HyperIcons.AppLibrary
                         )
                     }
                 } else if (filteredOverrides.isEmpty()) {
@@ -229,10 +225,12 @@ fun AppOverrideCard(
     } else {
         MaterialTheme.colorScheme.surfaceContainer
     }
+    val colors = HyperUiTheme.colors
     Card(
         onClick = onClick,
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+        border = if (selected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+        else BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)),
         shape = shape,
         modifier = Modifier
             .fillMaxWidth()
@@ -278,13 +276,13 @@ fun AppOverrideCard(
                     contentColor = MaterialTheme.colorScheme.error.copy(alpha = 0.8f)
                 )
             ) {
-                Icon(Icons.Rounded.Delete, null)
+                Icon(HyperIcons.Delete, null)
             }
 
             Spacer(Modifier.width(4.dp))
 
             Icon(
-                Icons.AutoMirrored.Rounded.ArrowForwardIos,
+                HyperIcons.ChevronRight,
                 null,
                 modifier = Modifier.size(16.dp),
                 tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
@@ -331,9 +329,9 @@ fun AppSelectionSheet(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     placeholder = { Text(stringResource(R.string.actions_search_hint)) },
-                    leadingIcon = { Icon(Icons.Default.Search, null) },
+                    leadingIcon = { Icon(HyperIcons.Search, null) },
                     trailingIcon = if (searchQuery.isNotEmpty()) {
-                        { IconButton(onClick = { searchQuery = "" }) { Icon(Icons.Default.Close, null) } }
+                        { IconButton(onClick = { searchQuery = "" }) { Icon(HyperIcons.Close, null) } }
                     } else null,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(28.dp),
@@ -380,9 +378,11 @@ fun AppSelectionCard(
     app: AppItem,
     onClick: () -> Unit
 ) {
+    val colors = HyperUiTheme.colors
     Card(
         onClick = onClick,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)),
         shape = RoundedCornerShape(16.dp), // Standard rounded card
         modifier = Modifier
             .fillMaxWidth()
@@ -404,7 +404,7 @@ fun AppSelectionCard(
             }
 
             Icon(
-                Icons.Rounded.Add,
+                HyperIcons.Add,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary
             )
@@ -443,7 +443,7 @@ fun AppIcon(packageName: String, modifier: Modifier = Modifier) {
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                Icons.Rounded.Android,
+                HyperIcons.AndroidBot,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier

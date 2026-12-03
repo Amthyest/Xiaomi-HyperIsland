@@ -53,7 +53,7 @@
     <string name="source_code_subtitle">GitHub Repozitár</string>
     <string name="licenses">Licencie Oper Source</string>
     <string name="licenses_subtitle">Aplikácia tretích strán</string>
-    <string name="footer_made_with_love">Vytvorené s ❤️ v Španielsku</string>
+    <string name="footer_made_with_love">Vytvorené s ❤️</string>
     <string name="req_permissions">Požadované povolenia</string>
     <string name="notif_access">Prístup k upozorneniam</string>
     <string name="notif_access_desc">Vyžaduje sa čítanie udalostí aplikácie</string>

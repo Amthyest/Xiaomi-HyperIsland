@@ -6,7 +6,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,12 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Error
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material.icons.rounded.Widgets
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -31,8 +25,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -76,6 +68,8 @@ import com.aakash.Xiaomihyperisland.models.widget.CustomWidgetDocument
 import com.aakash.Xiaomihyperisland.models.widget.CustomWidgetMetadata
 import com.aakash.Xiaomihyperisland.models.widget.LayoutContainer
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import com.aakash.Xiaomihyperisland.ui.screens.translators.getTranslatorOutlinedIcon
 import com.aakash.Xiaomihyperisland.util.BackupManager
 import com.aakash.Xiaomihyperisland.util.BackupSelection
@@ -102,14 +96,7 @@ class ThemeInstallerActivity : ComponentActivity() {
         val dataUri: Uri? = intent?.data
 
         setContent {
-            val darkTheme = isSystemInDarkTheme()
-
-            val colorScheme = when {
-                darkTheme -> darkColorScheme()
-                else -> lightColorScheme()
-            }
-
-            MaterialTheme(colorScheme = colorScheme) {
+            HyperUiTheme {
                 InstallerScreen(
                     uri = dataUri,
                     themeRepo = themeRepo,
@@ -177,9 +164,11 @@ fun InstallerScreen(
             dismissOnClickOutside = false
         )
     ) {
+        val colors = HyperUiTheme.colors
         Surface(
             shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.6f else 0.8f)),
             tonalElevation = 6.dp,
             modifier = Modifier.width(320.dp)
         ) {
@@ -492,7 +481,7 @@ private fun ThemeSuccessContent(
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            imageVector = Icons.Rounded.Palette,
+            imageVector = HyperIcons.ThemePalette,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onTertiaryContainer,
             modifier = Modifier.size(32.dp)
@@ -556,7 +545,7 @@ private fun ThemeSuccessContent(
                 containerColor = MaterialTheme.colorScheme.primary
             )
         ) {
-            Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(HyperIcons.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
             Text(stringResource(R.string.theme_installer_action_apply))
         }
@@ -586,7 +575,7 @@ private fun WidgetReadyContent(
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            imageVector = Icons.Rounded.Widgets,
+            imageVector = HyperIcons.WidgetBlocks,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.size(32.dp)
@@ -654,7 +643,7 @@ private fun WidgetReadyContent(
                 containerColor = MaterialTheme.colorScheme.primary
             )
         ) {
-            Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(HyperIcons.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
             Text(stringResource(R.string.widget_installer_action_import))
         }
@@ -739,7 +728,7 @@ private fun TranslatorReadyContent(
                 containerColor = MaterialTheme.colorScheme.primary
             )
         ) {
-            Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(HyperIcons.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
             Text(stringResource(R.string.translator_installer_action_import))
         }
@@ -768,7 +757,7 @@ private fun BackupReadyContent(
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            imageVector = Icons.Rounded.Restore,
+            imageVector = HyperIcons.Restart,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onTertiaryContainer,
             modifier = Modifier.size(32.dp)
@@ -828,7 +817,7 @@ private fun BackupReadyContent(
                 containerColor = MaterialTheme.colorScheme.primary
             )
         ) {
-            Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(HyperIcons.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
             Text(stringResource(R.string.backup_installer_action_restore))
         }
@@ -853,13 +842,13 @@ private fun SuccessMessageContent(
     Box(
         modifier = Modifier
             .size(72.dp)
-            .background(MaterialTheme.colorScheme.primaryContainer, RequestIconShape),
+            .background(HyperUiTheme.colors.successContainer, RequestIconShape),
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            imageVector = Icons.Rounded.CheckCircle,
+            imageVector = HyperIcons.CheckCircle,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            tint = HyperUiTheme.colors.onSuccessContainer,
             modifier = Modifier.size(32.dp)
         )
     }
@@ -907,7 +896,7 @@ private fun ErrorContent(
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            imageVector = Icons.Rounded.Error,
+            imageVector = HyperIcons.Warning,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onErrorContainer,
             modifier = Modifier.size(32.dp)
@@ -957,7 +946,7 @@ private fun ColorSchemeReadyContent(
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            imageVector = Icons.Rounded.Palette,
+            imageVector = HyperIcons.ThemePalette,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onTertiaryContainer,
             modifier = Modifier.size(32.dp)
@@ -1004,7 +993,7 @@ private fun ColorSchemeReadyContent(
                 containerColor = MaterialTheme.colorScheme.primary
             )
         ) {
-            Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(HyperIcons.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
             Text(stringResource(R.string.studio_color_scheme_import_yaml))
         }
@@ -1055,9 +1044,11 @@ private fun InstallerDialogSurfacePreviewContainer(
     content: @Composable () -> Unit
 ) {
     HyperBridgeTheme {
+        val colors = HyperUiTheme.colors
         Surface(
             shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.6f else 0.8f)),
             tonalElevation = 6.dp,
             modifier = Modifier
                 .padding(16.dp)

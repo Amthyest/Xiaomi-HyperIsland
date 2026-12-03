@@ -18,11 +18,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.CallEnd
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +31,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aakash.Xiaomihyperisland.ui.screens.theme.content.safeParseColor
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 
 // --- SHARED PREVIEW CAROUSEL ---
 @Composable
@@ -131,18 +128,18 @@ fun CallSpecificPreview(
 @Composable
 private fun StandardIslandPreview(colorHex: String, useAppColors: Boolean) {
     val selectedColor = safeParseColor(colorHex)
-    val appColor = if (useAppColors) Color(0xFF4CAF50) else selectedColor
+    val appColor = if (useAppColors) HyperColors.HyperGreen else selectedColor
 
     IslandPill(width = 180.dp, height = 48.dp) {
         Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(28.dp).clip(CircleShape).background(appColor.copy(alpha=0.2f)), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Notifications, null, tint = appColor, modifier = Modifier.size(16.dp))
+                Icon(HyperIcons.Notifications, null, tint = appColor, modifier = Modifier.size(16.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column {
                 Box(Modifier.width(60.dp).height(6.dp).background(selectedColor, CircleShape))
                 Spacer(Modifier.height(4.dp))
-                Box(Modifier.width(40.dp).height(6.dp).background(Color.Gray, CircleShape))
+                Box(Modifier.width(40.dp).height(6.dp).background(HyperColors.HyperGray, CircleShape))
             }
         }
     }
@@ -157,7 +154,7 @@ private fun ButtonIslandPreview(colorHex: String, shapeId: String, paddingPercen
 
     IslandPill(width = 220.dp, height = 48.dp) {
         Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(28.dp).clip(CircleShape).background(Color.DarkGray))
+            Box(Modifier.size(28.dp).clip(CircleShape).background(HyperColors.IslandElevatedCard))
             Spacer(Modifier.weight(1f))
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -165,13 +162,13 @@ private fun ButtonIslandPreview(colorHex: String, shapeId: String, paddingPercen
                     modifier = Modifier.size(32.dp).background(selectedColor.copy(alpha = 0.2f), iconShape).padding(padding),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Rounded.Call, null, tint = selectedColor)
+                    Icon(HyperIcons.CallPhone, null, tint = selectedColor)
                 }
                 Box(
                     modifier = Modifier.size(32.dp).background(selectedColor.copy(alpha = 0.2f), iconShape).padding(padding),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Rounded.Mic, null, tint = selectedColor)
+                    Icon(HyperIcons.MicOn, null, tint = selectedColor)
                 }
             }
         }
@@ -195,14 +192,14 @@ private fun CallIslandPreview(
 
     IslandPill(width = 200.dp, height = 48.dp) {
         Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(32.dp).clip(CircleShape).background(Color.LightGray))
+            Box(Modifier.size(32.dp).clip(CircleShape).background(HyperColors.HyperDivider))
             Spacer(Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(modifier = Modifier.size(32.dp).background(declineColor.copy(alpha=0.2f), declineShape).padding(padding), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.CallEnd, null, tint = declineColor)
+                    Icon(HyperIcons.CallEnd, null, tint = declineColor)
                 }
                 Box(modifier = Modifier.size(32.dp).background(answerColor.copy(alpha=0.2f), answerShape).padding(padding), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Call, null, tint = answerColor)
+                    Icon(HyperIcons.CallPhone, null, tint = answerColor)
                 }
             }
         }
@@ -210,11 +207,11 @@ private fun CallIslandPreview(
 }
 
 @Composable
-private fun IslandPill(width: Dp, height: Dp, borderColor: Color = Color(0xFF333333), content: @Composable () -> Unit) {
+private fun IslandPill(width: Dp, height: Dp, borderColor: Color = HyperColors.IslandBorder, content: @Composable () -> Unit) {
     Surface(
         modifier = Modifier.size(width, height),
         shape = RoundedCornerShape(height / 2),
-        color = Color.Black,
+        color = HyperColors.IslandSurface,
         border = BorderStroke(1.dp, borderColor),
         shadowElevation = 8.dp
     ) {

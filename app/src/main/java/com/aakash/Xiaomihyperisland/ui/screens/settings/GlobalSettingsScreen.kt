@@ -1,6 +1,5 @@
 package com.aakash.Xiaomihyperisland.ui.screens.settings
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,44 +7,37 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.DisplaySettings
-import androidx.compose.material.icons.outlined.DoNotDisturbOn
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Memory
-import androidx.compose.material.icons.outlined.Navigation
-import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.aakash.Xiaomihyperisland.R
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.components.ListOptionCard
 import com.aakash.Xiaomihyperisland.ui.screens.theme.ShapeStyle
 import com.aakash.Xiaomihyperisland.ui.screens.theme.getExpressiveShape
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GlobalSettingsScreen(
     onBack: () -> Unit,
@@ -61,27 +53,36 @@ fun GlobalSettingsScreen(
 ) {
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.global_settings)) },
+                title = { Text(stringResource(R.string.global_settings), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    FilledTonalIconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
+                    Box(modifier = Modifier.padding(start = 8.dp)) {
+                        HyperHeaderActionButton(
+                            icon = HyperIcons.BackArrow,
+                            contentDescription = stringResource(R.string.back),
+                            onClick = onBack
+                        )
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         }
     ) { padding ->
-        Column(modifier = Modifier
-            .padding(padding)
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState())
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .padding(horizontal = 16.dp)
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
         ) {
+            Spacer(Modifier.height(8.dp))
             // Group 1: Engine, Island Behaviour, Do Not Disturb
             ListOptionCard(
                 title = stringResource(R.string.engine),
                 subtitle = stringResource(R.string.engine_desc),
-                icon = Icons.Outlined.Memory,
+                icon = HyperIcons.Bolt,
                 shape = getExpressiveShape(3, 0, ShapeStyle.Large),
                 isSelected = selectedItemKey == "ENGINE_SETTINGS",
                 onClick = onEngineSettingsClick
@@ -90,7 +91,7 @@ fun GlobalSettingsScreen(
             ListOptionCard(
                 title = stringResource(R.string.island_behavior_title),
                 subtitle = stringResource(R.string.island_behavior_desc),
-                icon = Icons.Outlined.DisplaySettings,
+                icon = HyperIcons.IslandPill,
                 shape = getExpressiveShape(3, 1, ShapeStyle.Large),
                 isSelected = selectedItemKey == "ISLAND_SETTINGS",
                 onClick = onIslandSettingsClick
@@ -99,7 +100,7 @@ fun GlobalSettingsScreen(
             ListOptionCard(
                 title = stringResource(R.string.dnd_mode_title),
                 subtitle = stringResource(R.string.dnd_mode_desc),
-                icon = Icons.Outlined.DoNotDisturbOn,
+                icon = HyperIcons.DndMoon,
                 shape = getExpressiveShape(3, 2, ShapeStyle.Large),
                 isSelected = selectedItemKey == "DND_SETTINGS",
                 onClick = onDndSettingsClick
@@ -110,7 +111,7 @@ fun GlobalSettingsScreen(
             ListOptionCard(
                 title = stringResource(R.string.permanent_island_title),
                 subtitle = stringResource(R.string.permanent_island_desc),
-                icon = Icons.Outlined.PushPin,
+                icon = HyperIcons.PinPush,
                 shape = getExpressiveShape(3, 0, ShapeStyle.Large),
                 isSelected = selectedItemKey == "PERMANENT_ISLAND",
                 onClick = onPermanentIslandClick
@@ -119,7 +120,7 @@ fun GlobalSettingsScreen(
             ListOptionCard(
                 title = stringResource(R.string.smart_actions_title),
                 subtitle = stringResource(R.string.smart_actions_desc),
-                icon = Icons.Outlined.AutoAwesome,
+                icon = HyperIcons.SmartSpark,
                 shape = getExpressiveShape(3, 1, ShapeStyle.Large),
                 isSelected = selectedItemKey == "SMART_ACTIONS",
                 onClick = onSmartActionsClick
@@ -128,7 +129,7 @@ fun GlobalSettingsScreen(
             ListOptionCard(
                 title = stringResource(R.string.discount_keywords_title),
                 subtitle = stringResource(R.string.discount_keywords_desc),
-                icon = Icons.Outlined.Sell,
+                icon = HyperIcons.SellTag,
                 shape = getExpressiveShape(3, 2, ShapeStyle.Large),
                 isSelected = selectedItemKey == "DISCOUNT_KEYWORDS",
                 onClick = onDiscountKeywordsClick
@@ -139,7 +140,7 @@ fun GlobalSettingsScreen(
             ListOptionCard(
                 title = stringResource(R.string.nav_layout_title),
                 subtitle = stringResource(R.string.nav_layout_desc),
-                icon = Icons.Outlined.Navigation,
+                icon = HyperIcons.NavigationArrow,
                 shape = getExpressiveShape(2, 0, ShapeStyle.Large),
                 isSelected = selectedItemKey == "NAV_CUSTOMIZATION",
                 onClick = onNavSettingsClick
@@ -148,12 +149,12 @@ fun GlobalSettingsScreen(
             ListOptionCard(
                 title = stringResource(R.string.inline_reply_title),
                 subtitle = stringResource(R.string.customize_inline_reply),
-                icon = Icons.Outlined.Edit,
+                icon = HyperIcons.ReplyArrow,
                 shape = getExpressiveShape(2, 1, ShapeStyle.Large),
                 isSelected = selectedItemKey == "REPLY_CUSTOMIZATION",
                 onClick = onInlineReplyClick
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(24.dp))
         }
     }
 }
@@ -164,29 +165,24 @@ fun SettingsSwitchItem(
     title: String,
     subtitle: String,
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
+    onCheckedChange: (Boolean) -> Unit,
+    tint: Color = MaterialTheme.colorScheme.primary
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.Top
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(24.dp)
-            )
-        }
-        Spacer(modifier = Modifier.width(16.dp))
+        HyperIconBadge(
+            icon = icon,
+            tint = if (checked) tint else MaterialTheme.colorScheme.onSurfaceVariant,
+            size = 40.dp,
+            iconSize = 20.dp,
+            cornerRadius = 13.dp
+        )
+        Spacer(modifier = Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
@@ -201,7 +197,7 @@ fun SettingsSwitchItem(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        Spacer(modifier = Modifier.width(16.dp))
+        Spacer(modifier = Modifier.width(12.dp))
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange

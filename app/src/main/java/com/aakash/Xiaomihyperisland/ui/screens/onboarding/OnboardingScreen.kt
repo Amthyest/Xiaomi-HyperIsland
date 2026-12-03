@@ -38,30 +38,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.core.graphics.drawable.toBitmap
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.Architecture
-import androidx.compose.material.icons.filled.BatteryStd
-import androidx.compose.material.icons.automirrored.filled.Reply
-import androidx.compose.material.icons.filled.Construction
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.LowPriority
-import androidx.compose.material.icons.filled.NotificationAdd
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Smartphone
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.filled.WifiOff
-import androidx.compose.material.icons.rounded.Devices
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -69,12 +48,14 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -90,6 +71,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -110,10 +92,15 @@ import com.aakash.Xiaomihyperisland.models.IslandLimitMode
 import com.aakash.Xiaomihyperisland.models.NotificationType
 import com.aakash.Xiaomihyperisland.ui.components.EngineOptionCard
 import com.aakash.Xiaomihyperisland.ui.components.EnginePreview
+import com.aakash.Xiaomihyperisland.ui.components.HyperCoverImage
 import com.aakash.Xiaomihyperisland.ui.components.PermanentIslandPreview
 import com.aakash.Xiaomihyperisland.ui.components.formatSeconds
 import com.aakash.Xiaomihyperisland.ui.components.timeoutSteps
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import com.aakash.Xiaomihyperisland.util.DeviceUtils
 import com.aakash.Xiaomihyperisland.util.isNotificationServiceEnabled
 import com.aakash.Xiaomihyperisland.util.isPostNotificationsEnabled
@@ -176,8 +163,25 @@ fun OnboardingScreen(onFinish: () -> Unit) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    val hyperColors = HyperUiTheme.colors
+
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = hyperColors.background,
+        topBar = {
+            if (pagerState.currentPage > 0) {
+                LinearProgressIndicator(
+                    progress = { pagerState.currentPage.toFloat() / (totalPages - 1).coerceAtLeast(1).toFloat() },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 12.dp)
+                        .height(5.dp)
+                        .clip(CircleShape),
+                    color = hyperColors.brand,
+                    trackColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.4f else 0.7f),
+                    strokeCap = StrokeCap.Round
+                )
+            }
+        },
         bottomBar = {
             Row(
                 modifier = Modifier
@@ -196,8 +200,11 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(56.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                        shape = RoundedCornerShape(18.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = hyperColors.brand,
+                            contentColor = HyperColors.HyperWhite
+                        )
                     ) {
                         Text(
                             stringResource(R.string.get_started),
@@ -236,13 +243,15 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                             modifier = Modifier
                                 .weight(1f)
                                 .height(56.dp),
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(18.dp),
+                            border = BorderStroke(1.dp, hyperColors.divider),
                             contentPadding = PaddingValues(0.dp),
                         ) {
                             Text(
                                 text = stringResource(R.string.back),
                                 style = MaterialTheme.typography.labelLarge,
-                                fontSize = 16.sp
+                                fontSize = 16.sp,
+                                color = hyperColors.primaryText
                             )
                         }
                     } else {
@@ -258,13 +267,17 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                             .weight(1f)
                             .height(56.dp),
                         enabled = canProceed,
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(18.dp),
                         contentPadding = PaddingValues(0.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (isLastPage) hyperColors.brand else hyperColors.blue,
+                            contentColor = HyperColors.HyperWhite
+                        )
                     ) {
                         Text(
                             text = stringResource(if (isLastPage) R.string.finish else R.string.next),
                             style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
                             fontSize = 16.sp
                         )
                     }
@@ -315,6 +328,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
 
 @Composable
 fun DndConfigPage(prefs: AppPreferences) {
+    val hyperColors = HyperUiTheme.colors
     val autoDetect by prefs.autoDetectDndFlow.collectAsState(initial = false)
     val isDndEnabled by prefs.isDndModeEnabledFlow.collectAsState(initial = false)
     val scope = rememberCoroutineScope()
@@ -322,14 +336,15 @@ fun DndConfigPage(prefs: AppPreferences) {
     OnboardingPageLayout(
         title = stringResource(R.string.dnd_mode_title),
         description = stringResource(R.string.dnd_mode_desc),
-        icon = Icons.Default.Notifications,
-        iconColor = MaterialTheme.colorScheme.primary
+        icon = HyperIcons.DndMoon,
+        iconColor = hyperColors.purple
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             ListOptionCard(
                 title = stringResource(R.string.dnd_auto_detect),
                 subtitle = stringResource(R.string.dnd_auto_detect_desc),
-                icon = Icons.Default.Settings,
+                icon = HyperIcons.SettingsGear,
+                iconTint = hyperColors.blue,
                 shape = RoundedCornerShape(24.dp, 24.dp, 4.dp, 4.dp),
                 onClick = { scope.launch { prefs.setAutoDetectDnd(!autoDetect) } },
                 trailingContent = {
@@ -340,7 +355,8 @@ fun DndConfigPage(prefs: AppPreferences) {
             ListOptionCard(
                 title = stringResource(R.string.dnd_manual_toggle),
                 subtitle = stringResource(R.string.dnd_manual_toggle_desc),
-                icon = Icons.Default.Notifications,
+                icon = HyperIcons.Notifications,
+                iconTint = hyperColors.purple,
                 shape = RoundedCornerShape(4.dp, 4.dp, 24.dp, 24.dp),
                 onClick = { scope.launch { prefs.setDndModeEnabled(!isDndEnabled) } },
                 trailingContent = {
@@ -357,11 +373,7 @@ fun DndConfigPage(prefs: AppPreferences) {
 
 @Composable
 fun WelcomePage() {
-    val context = LocalContext.current
-    val appIconBitmap = remember(context) {
-        try { context.packageManager.getApplicationIcon(context.packageName).toBitmap().asImageBitmap() }
-        catch (_: Exception) { null }
-    }
+    val hyperColors = HyperUiTheme.colors
 
     Column(
         modifier = Modifier
@@ -370,38 +382,46 @@ fun WelcomePage() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Spacer(modifier = Modifier.weight(1f))
+        Spacer(modifier = Modifier.weight(0.6f))
 
-        if (appIconBitmap != null) {
-            Image(
-                bitmap = appIconBitmap,
-                contentDescription = stringResource(R.string.logo_desc),
-                modifier = Modifier.size(140.dp)
-            )
-        } else {
-            Image(
-                painter = androidx.compose.ui.res.painterResource(id = R.drawable.ic_logo_foreground),
-                contentDescription = stringResource(R.string.logo_desc),
-                modifier = Modifier.size(140.dp)
-            )
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(176.dp),
+            shape = RoundedCornerShape(28.dp),
+            color = Color.Black,
+            border = BorderStroke(1.dp, hyperColors.brand.copy(alpha = 0.25f))
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                HyperCoverImage(
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+                Image(
+                    painter = painterResource(id = R.drawable.ic_logo_foreground),
+                    contentDescription = stringResource(R.string.logo_desc),
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(84.dp)
+                )
+            }
         }
 
-        Spacer(modifier = Modifier.height(48.dp))
+        Spacer(modifier = Modifier.height(36.dp))
 
         Text(
             text = stringResource(R.string.welcome_title),
             style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold),
-            color = MaterialTheme.colorScheme.onBackground,
+            color = hyperColors.primaryText,
             textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
         Text(
             text = stringResource(R.string.welcome_subtitle),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = hyperColors.secondaryText,
             modifier = Modifier.padding(horizontal = 16.dp)
         )
 
@@ -411,6 +431,7 @@ fun WelcomePage() {
 
 @Composable
 fun ExplanationPage() {
+    val hyperColors = HyperUiTheme.colors
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -424,7 +445,7 @@ fun ExplanationPage() {
             text = stringResource(R.string.how_it_works),
             style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
             textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onBackground
+            color = hyperColors.primaryText
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -437,53 +458,72 @@ fun ExplanationPage() {
             text = stringResource(R.string.how_it_works_desc),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = hyperColors.secondaryText,
             lineHeight = 24.sp
         )
 
         Spacer(modifier = Modifier.height(24.dp))
 
         Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-            shape = RoundedCornerShape(24.dp)
+            colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+            border = BorderStroke(0.8.dp, hyperColors.blue.copy(alpha = 0.35f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            shape = RoundedCornerShape(24.dp),
+            modifier = Modifier.fillMaxWidth()
         ) {
             Row(
                 modifier = Modifier.padding(20.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Default.Notifications, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                HyperIconBadge(
+                    icon = HyperIcons.Notifications,
+                    tint = hyperColors.blue,
+                    size = 42.dp,
+                    iconSize = 20.dp,
+                    cornerRadius = 13.dp
+                )
                 Spacer(modifier = Modifier.width(16.dp))
                 Column {
                     Text(
                         stringResource(R.string.floating_setup_onboarding_title),
                         style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        fontWeight = FontWeight.SemiBold,
+                        color = hyperColors.primaryText
                     )
                     Text(
                         stringResource(R.string.floating_setup_onboarding_desc),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        color = hyperColors.secondaryText
                     )
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
         Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-            shape = RoundedCornerShape(24.dp)
+            colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+            border = BorderStroke(0.8.dp, hyperColors.orange.copy(alpha = 0.35f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            shape = RoundedCornerShape(24.dp),
+            modifier = Modifier.fillMaxWidth()
         ) {
             Row(
                 modifier = Modifier.padding(20.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Default.Construction, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                HyperIconBadge(
+                    icon = HyperIcons.Tune,
+                    tint = hyperColors.orange,
+                    size = 42.dp,
+                    iconSize = 20.dp,
+                    cornerRadius = 13.dp
+                )
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     stringResource(R.string.beta_warning),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                    color = hyperColors.primaryText
                 )
             }
         }
@@ -495,6 +535,7 @@ fun ExplanationPage() {
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun TriggersConfigPage(prefs: AppPreferences) {
+    val hyperColors = HyperUiTheme.colors
     val activeTypes by prefs.globalNotificationTypesFlow.collectAsState(initial = emptySet())
     val scope = rememberCoroutineScope()
     var showSheet by remember { mutableStateOf(false) }
@@ -503,19 +544,23 @@ fun TriggersConfigPage(prefs: AppPreferences) {
     OnboardingPageLayout(
         title = stringResource(R.string.active_triggers),
         description = stringResource(R.string.active_triggers_global_desc),
-        icon = Icons.Default.NotificationAdd,
-        iconColor = MaterialTheme.colorScheme.primary
+        icon = HyperIcons.Notifications,
+        iconColor = hyperColors.blue
     ) {
         Button(
             onClick = { showSheet = true },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-            shape = RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape(18.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = hyperColors.blue,
+                contentColor = HyperColors.HyperWhite
+            )
         ) {
-            Icon(Icons.Default.Settings, null)
+            Icon(HyperIcons.SettingsGear, null, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(12.dp))
-            Text(stringResource(R.string.configure), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.configure), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -523,7 +568,7 @@ fun TriggersConfigPage(prefs: AppPreferences) {
         Text(
             text = stringResource(R.string.onboarding_can_be_changed),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = hyperColors.secondaryText,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 16.dp)
         )
@@ -531,19 +576,21 @@ fun TriggersConfigPage(prefs: AppPreferences) {
         if (showSheet) {
             ModalBottomSheet(
                 onDismissRequest = { showSheet = false },
-                sheetState = sheetState
+                sheetState = sheetState,
+                containerColor = hyperColors.surface
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp)
                         .padding(bottom = 32.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
                         stringResource(R.string.active_triggers),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
+                        color = hyperColors.primaryText,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
 
@@ -553,10 +600,16 @@ fun TriggersConfigPage(prefs: AppPreferences) {
                             onClick = {
                                 scope.launch { prefs.updateGlobalNotificationType(type, !isEnabled) }
                             },
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(18.dp),
                             colors = CardDefaults.cardColors(
-                                containerColor = if (isEnabled) MaterialTheme.colorScheme.primaryContainer.copy(0.3f) else MaterialTheme.colorScheme.surfaceContainerLow
+                                containerColor = if (isEnabled) hyperColors.blue.copy(alpha = 0.08f) else hyperColors.surface
                             ),
+                            border = BorderStroke(
+                                1.dp,
+                                if (isEnabled) hyperColors.blue.copy(alpha = 0.45f)
+                                else hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.5f else 0.7f)
+                            ),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -566,7 +619,11 @@ fun TriggersConfigPage(prefs: AppPreferences) {
                                 Checkbox(checked = isEnabled, onCheckedChange = null)
                                 Spacer(Modifier.width(12.dp))
                                 Column {
-                                    Text(stringResource(type.labelRes), fontWeight = FontWeight.Bold)
+                                    Text(
+                                        stringResource(type.labelRes),
+                                        fontWeight = FontWeight.Bold,
+                                        color = hyperColors.primaryText
+                                    )
                                     val descRes = when (type) {
                                         NotificationType.STANDARD -> R.string.type_standard_desc
                                         NotificationType.PROGRESS -> R.string.type_progress_desc
@@ -581,7 +638,7 @@ fun TriggersConfigPage(prefs: AppPreferences) {
                                     Text(
                                         stringResource(descRes),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = hyperColors.secondaryText
                                     )
                                 }
                             }
@@ -596,6 +653,7 @@ fun TriggersConfigPage(prefs: AppPreferences) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PriorityEducationPage(prefs: AppPreferences) {
+    val hyperColors = HyperUiTheme.colors
     val currentMode by prefs.limitModeFlow.collectAsState(initial = IslandLimitMode.MOST_RECENT)
     val scope = rememberCoroutineScope()
     var showSheet by remember { mutableStateOf(false) }
@@ -604,19 +662,23 @@ fun PriorityEducationPage(prefs: AppPreferences) {
     OnboardingPageLayout(
         title = stringResource(R.string.priority_edu_title),
         description = stringResource(R.string.priority_edu_desc),
-        icon = Icons.Default.LowPriority,
-        iconColor = MaterialTheme.colorScheme.primary
+        icon = HyperIcons.LowPriority,
+        iconColor = hyperColors.teal
     ) {
         Button(
             onClick = { showSheet = true },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-            shape = RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape(18.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = hyperColors.teal,
+                contentColor = HyperColors.HyperWhite
+            )
         ) {
-            Icon(Icons.Default.Settings, null)
+            Icon(HyperIcons.SettingsGear, null, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(12.dp))
-            Text(stringResource(R.string.configure), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.configure), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -624,7 +686,7 @@ fun PriorityEducationPage(prefs: AppPreferences) {
         Text(
             text = stringResource(R.string.onboarding_can_be_changed),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = hyperColors.secondaryText,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 16.dp)
         )
@@ -632,7 +694,8 @@ fun PriorityEducationPage(prefs: AppPreferences) {
         if (showSheet) {
             ModalBottomSheet(
                 onDismissRequest = { showSheet = false },
-                sheetState = sheetState
+                sheetState = sheetState,
+                containerColor = hyperColors.surface
             ) {
                 Column(
                     modifier = Modifier
@@ -645,6 +708,7 @@ fun PriorityEducationPage(prefs: AppPreferences) {
                         stringResource(R.string.island_behavior_title),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
+                        color = hyperColors.primaryText,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
 
@@ -672,19 +736,23 @@ fun BehaviorOptionCard(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
+    val hyperColors = HyperUiTheme.colors
     val borderColor by animateColorAsState(
-        if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent, label = "border"
+        if (isSelected) hyperColors.blue else hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f),
+        label = "border"
     )
-    val containerColor = if (isSelected)
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
-    else
-        MaterialTheme.colorScheme.surfaceContainerLow
+    val containerColor = if (isSelected) {
+        hyperColors.blue.copy(alpha = 0.08f)
+    } else {
+        hyperColors.surface
+    }
 
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        border = if (isSelected) BorderStroke(2.dp, borderColor) else null,
+        border = BorderStroke(if (isSelected) 1.5.dp else 0.8.dp, borderColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -697,12 +765,13 @@ fun BehaviorOptionCard(
                 Text(
                     stringResource(mode.titleRes),
                     fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium,
+                    color = hyperColors.primaryText
                 )
                 Text(
                     stringResource(mode.descRes),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = hyperColors.secondaryText
                 )
             }
         }
@@ -711,22 +780,24 @@ fun BehaviorOptionCard(
 
 @Composable
 fun BehaviorConfigPage(prefs: AppPreferences) {
+    val hyperColors = HyperUiTheme.colors
     val config by prefs.globalConfigFlow.collectAsState(initial = IslandConfig())
     val scope = rememberCoroutineScope()
 
     OnboardingPageLayout(
         title = stringResource(R.string.island_behavior_title),
         description = stringResource(R.string.behavior_desc_glob_config),
-        icon = Icons.Default.Settings,
-        iconColor = MaterialTheme.colorScheme.primary
+        icon = HyperIcons.SettingsGear,
+        iconColor = hyperColors.blue
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             val removeOriginalOn = config.removeOriginalNotification == true
-            
+
             ListOptionCard(
                 title = stringResource(R.string.remove_original_notification),
                 subtitle = stringResource(R.string.remove_original_notification_desc),
-                icon = Icons.Default.Notifications,
+                icon = HyperIcons.Notifications,
+                iconTint = hyperColors.blue,
                 shape = RoundedCornerShape(24.dp, 24.dp, 4.dp, 4.dp),
                 onClick = {
                     scope.launch {
@@ -746,7 +817,7 @@ fun BehaviorConfigPage(prefs: AppPreferences) {
                 Text(
                     text = stringResource(R.string.remove_original_notification_hidden_warning),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
+                    color = hyperColors.alert,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
                 )
             }
@@ -756,11 +827,12 @@ fun BehaviorConfigPage(prefs: AppPreferences) {
                 enter = expandVertically(),
                 exit = shrinkVertically()
             ) {
-                Column {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     ListOptionCard(
                         title = stringResource(R.string.dismiss_with_original),
                         subtitle = stringResource(R.string.dismiss_with_original_desc),
-                        icon = Icons.Default.DeleteSweep,
+                        icon = HyperIcons.DeleteSweep,
+                        iconTint = hyperColors.orange,
                         shape = RoundedCornerShape(4.dp),
                         onClick = {
                             scope.launch {
@@ -778,7 +850,8 @@ fun BehaviorConfigPage(prefs: AppPreferences) {
                     ListOptionCard(
                         title = stringResource(R.string.enable_inline_reply),
                         subtitle = stringResource(R.string.enable_inline_reply_desc),
-                        icon = Icons.AutoMirrored.Filled.Reply,
+                        icon = HyperIcons.ReplyArrow,
+                        iconTint = hyperColors.green,
                         shape = RoundedCornerShape(4.dp),
                         onClick = {
                             scope.launch {
@@ -798,7 +871,8 @@ fun BehaviorConfigPage(prefs: AppPreferences) {
             ListOptionCard(
                 title = stringResource(R.string.config_shade_title),
                 subtitle = stringResource(R.string.config_shade_desc),
-                icon = Icons.Default.Info,
+                icon = HyperIcons.Info,
+                iconTint = hyperColors.teal,
                 shape = RoundedCornerShape(4.dp, 4.dp, 24.dp, 24.dp),
                 onClick = {
                     scope.launch {
@@ -815,7 +889,7 @@ fun BehaviorConfigPage(prefs: AppPreferences) {
             Text(
                 text = stringResource(R.string.onboarding_can_be_changed),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = hyperColors.secondaryText,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
@@ -825,6 +899,7 @@ fun BehaviorConfigPage(prefs: AppPreferences) {
 
 @Composable
 fun AutoHideConfigPage(prefs: AppPreferences) {
+    val hyperColors = HyperUiTheme.colors
     val config by prefs.globalConfigFlow.collectAsState(initial = IslandConfig())
     val scope = rememberCoroutineScope()
     // Timeout is "Enabled" if it's > 0
@@ -834,27 +909,40 @@ fun AutoHideConfigPage(prefs: AppPreferences) {
     OnboardingPageLayout(
         title = stringResource(R.string.island_behavior_title),
         description = stringResource(R.string.behavior_desc_hide_long),
-        icon = Icons.Rounded.Timer,
-        iconColor = MaterialTheme.colorScheme.primary
+        icon = HyperIcons.TimerWatch,
+        iconColor = hyperColors.orange
     ) {
         Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+            border = BorderStroke(0.8.dp, hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             shape = RoundedCornerShape(24.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
                 // Header with Switch
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.AccessTime, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.width(20.dp))
+                    HyperIconBadge(
+                        icon = HyperIcons.Clock,
+                        tint = hyperColors.orange,
+                        size = 40.dp,
+                        iconSize = 20.dp,
+                        cornerRadius = 12.dp
+                    )
+                    Spacer(Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.auto_hide_island), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                        Text(
+                            stringResource(R.string.auto_hide_island),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = hyperColors.primaryText
+                        )
                         Text(
                             text = if (isTimeoutEnabled) stringResource(R.string.hides_after_a_set_time) else stringResource(
                                 R.string.behavior_hide_desc
                             ),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = hyperColors.secondaryText
                         )
                     }
                     Switch(
@@ -862,7 +950,7 @@ fun AutoHideConfigPage(prefs: AppPreferences) {
                         onCheckedChange = { enabled ->
                             // When changing this, we also ensure isFloat is set to track the override
                             val newTimeout = if (enabled) 5 else 0
-                            val currentIsFloat = config.isFloat ?:  true
+                            val currentIsFloat = config.isFloat ?: true
                             scope.launch { prefs.updateGlobalConfig(config.copy(timeout = newTimeout, isFloat = currentIsFloat)) }
                         }
                     )
@@ -881,7 +969,7 @@ fun AutoHideConfigPage(prefs: AppPreferences) {
                         Text(
                             text = formatSeconds(currentTimeout),
                             style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = hyperColors.orange,
                             fontWeight = FontWeight.Bold
                         )
 
@@ -893,7 +981,7 @@ fun AutoHideConfigPage(prefs: AppPreferences) {
                             onValueChange = { index ->
                                 val selectedSeconds = timeoutSteps[index.toInt()]
                                 val currentIsFloat = config.isFloat ?: true
-                                scope.launch { prefs.updateGlobalConfig(config.copy(timeout = selectedSeconds, isFloat = currentIsFloat))}
+                                scope.launch { prefs.updateGlobalConfig(config.copy(timeout = selectedSeconds, isFloat = currentIsFloat)) }
                             },
                             valueRange = 0f..(timeoutSteps.size - 1).toFloat(),
                             steps = timeoutSteps.size - 2
@@ -907,17 +995,19 @@ fun AutoHideConfigPage(prefs: AppPreferences) {
 
 @Composable
 fun CustomizationPage() {
+    val hyperColors = HyperUiTheme.colors
     OnboardingPageLayout(
         title = stringResource(R.string.design),
         description = stringResource(R.string.onboard_design_desc),
-        icon = Icons.Default.Palette,
-        iconColor = MaterialTheme.colorScheme.secondary
+        icon = HyperIcons.ThemePalette,
+        iconColor = hyperColors.purple
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             ListOptionCard(
                 title = stringResource(R.string.design_section_themes),
                 subtitle = stringResource(R.string.onboard_theme_desc),
-                icon = Icons.Default.Palette,
+                icon = HyperIcons.ThemePalette,
+                iconTint = hyperColors.purple,
                 shape = RoundedCornerShape(24.dp, 24.dp, 4.dp, 4.dp),
                 onClick = {},
                 trailingContent = {}
@@ -925,7 +1015,8 @@ fun CustomizationPage() {
             ListOptionCard(
                 title = stringResource(R.string.design_section_widgets),
                 subtitle = stringResource(R.string.onboarding_widget_desc),
-                icon = Icons.Default.Architecture,
+                icon = HyperIcons.WidgetBlocks,
+                iconTint = hyperColors.blue,
                 shape = RoundedCornerShape(4.dp, 4.dp, 24.dp, 24.dp),
                 onClick = {},
                 trailingContent = {}
@@ -940,9 +1031,10 @@ fun OnboardingPageLayout(
     title: String,
     description: String,
     icon: ImageVector? = null,
-    iconColor: Color = MaterialTheme.colorScheme.primary,
+    iconColor: Color = HyperUiTheme.colors.blue,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val hyperColors = HyperUiTheme.colors
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -952,38 +1044,32 @@ fun OnboardingPageLayout(
     ) {
         Spacer(modifier = Modifier.weight(0.5f))
 
-        // Expressive Icon Container
+        // HyperOS Squircle Icon Badge
         if (icon != null) {
-            Box(
-                modifier = Modifier
-                    .size(120.dp)
-                    .background(iconColor.copy(alpha = 0.1f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(56.dp),
-                    tint = iconColor
-                )
-            }
-            Spacer(modifier = Modifier.height(40.dp))
+            HyperIconBadge(
+                icon = icon,
+                tint = iconColor,
+                size = 104.dp,
+                iconSize = 48.dp,
+                cornerRadius = 30.dp
+            )
+            Spacer(modifier = Modifier.height(36.dp))
         }
 
         Text(
             text = title,
             style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
             textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onBackground
+            color = hyperColors.primaryText
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
         Text(
             text = description,
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = hyperColors.secondaryText,
             lineHeight = 24.sp
         )
 
@@ -1046,14 +1132,17 @@ fun EngineConfigPage(prefs: AppPreferences) {
 
 @Composable
 fun PrivacyPage() {
+    val hyperColors = HyperUiTheme.colors
     OnboardingPageLayout(
         title = stringResource(R.string.privacy_title),
         description = stringResource(R.string.privacy_desc),
-        icon = Icons.Default.Security,
-        iconColor = MaterialTheme.colorScheme.primary
+        icon = HyperIcons.ShieldCheck,
+        iconColor = hyperColors.green
     ) {
         Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+            colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+            border = BorderStroke(0.8.dp, hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             shape = RoundedCornerShape(24.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -1061,11 +1150,26 @@ fun PrivacyPage() {
                 modifier = Modifier.padding(20.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Default.WifiOff, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                HyperIconBadge(
+                    icon = HyperIcons.WifiOff,
+                    tint = hyperColors.teal,
+                    size = 42.dp,
+                    iconSize = 20.dp,
+                    cornerRadius = 13.dp
+                )
                 Spacer(modifier = Modifier.width(16.dp))
                 Column {
-                    Text(stringResource(R.string.privacy_card_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                    Text(stringResource(R.string.privacy_card_desc), style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        stringResource(R.string.privacy_card_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = hyperColors.primaryText
+                    )
+                    Text(
+                        stringResource(R.string.privacy_card_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = hyperColors.secondaryText
+                    )
                 }
             }
         }
@@ -1074,6 +1178,7 @@ fun PrivacyPage() {
 
 @Composable
 fun CompatibilityPage() {
+    val hyperColors = HyperUiTheme.colors
     val isXiaomi = DeviceUtils.isXiaomi
     val isCompatibleOS = DeviceUtils.isCompatibleOS()
     val isCN = DeviceUtils.isCNRom
@@ -1081,9 +1186,9 @@ fun CompatibilityPage() {
     val deviceName = DeviceUtils.getDeviceMarketName()
 
     val (icon, color, titleRes, descRes) = when {
-        !isXiaomi -> Quad(Icons.Rounded.Devices, MaterialTheme.colorScheme.error, R.string.unsupported_device, R.string.req_xiaomi)
-        !isCompatibleOS -> Quad(Icons.Rounded.Devices, MaterialTheme.colorScheme.error, R.string.unsupported_device, R.string.req_hyperos)
-        else -> Quad(Icons.Rounded.Devices, Color(0xFF34C759), R.string.device_compatible, R.string.compatible_msg)
+        !isXiaomi -> Quad(HyperIcons.PhoneDevice, hyperColors.alert, R.string.unsupported_device, R.string.req_xiaomi)
+        !isCompatibleOS -> Quad(HyperIcons.PhoneDevice, hyperColors.alert, R.string.unsupported_device, R.string.req_hyperos)
+        else -> Quad(HyperIcons.PhoneDevice, hyperColors.success, R.string.device_compatible, R.string.compatible_msg)
     }
 
     OnboardingPageLayout(
@@ -1096,7 +1201,8 @@ fun CompatibilityPage() {
             ListOptionCard(
                 title = Build.MANUFACTURER.uppercase(),
                 subtitle = deviceName,
-                icon = Icons.Default.Smartphone,
+                icon = HyperIcons.Smartphone,
+                iconTint = color,
                 shape = RoundedCornerShape(24.dp, 24.dp, 4.dp, 4.dp),
                 onClick = {},
                 trailingContent = {}
@@ -1104,25 +1210,29 @@ fun CompatibilityPage() {
             ListOptionCard(
                 title = stringResource(R.string.system_version),
                 subtitle = osVersion,
-                icon = Icons.Default.Info,
+                icon = HyperIcons.Info,
+                iconTint = hyperColors.blue,
                 shape = RoundedCornerShape(4.dp, 4.dp, 24.dp, 24.dp),
                 onClick = {},
                 trailingContent = {}
             )
 
             if (isCN && isXiaomi) {
+                Spacer(modifier = Modifier.height(10.dp))
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                    colors = CardDefaults.cardColors(containerColor = hyperColors.alertContainer),
+                    border = BorderStroke(0.8.dp, hyperColors.alert.copy(alpha = 0.35f)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                     shape = RoundedCornerShape(24.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Warning, null, tint = MaterialTheme.colorScheme.error)
+                        Icon(HyperIcons.Warning, null, tint = hyperColors.alert)
                         Spacer(Modifier.width(12.dp))
                         Text(
                             stringResource(R.string.warning_cn_rom_title),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            color = hyperColors.primaryText,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -1135,8 +1245,9 @@ fun CompatibilityPage() {
 @Composable
 fun ShizukuPage(prefs: AppPreferences) {
     val context = LocalContext.current
+    val hyperColors = HyperUiTheme.colors
     val scope = rememberCoroutineScope()
-    
+
     val isShizukuInstalled = remember { com.aakash.Xiaomihyperisland.util.ShizukuManager.isShizukuInstalled(context) }
     val isShizukuRunning by com.aakash.Xiaomihyperisland.util.ShizukuManager.isShizukuRunning.collectAsState()
     val isPermissionGranted by com.aakash.Xiaomihyperisland.util.ShizukuManager.isPermissionGranted.collectAsState()
@@ -1145,18 +1256,21 @@ fun ShizukuPage(prefs: AppPreferences) {
     OnboardingPageLayout(
         title = stringResource(R.string.shizuku_workaround_title),
         description = stringResource(R.string.shizuku_workaround_desc),
-        icon = Icons.Default.Construction,
-        iconColor = MaterialTheme.colorScheme.primary
+        icon = HyperIcons.Tune,
+        iconColor = hyperColors.orange
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
                 text = stringResource(R.string.shizuku_enable_workaround),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = hyperColors.primaryText
             )
             Switch(
                 checked = isWorkaroundEnabled,
@@ -1169,17 +1283,19 @@ fun ShizukuPage(prefs: AppPreferences) {
 
         if (!isShizukuInstalled) {
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = hyperColors.alertContainer),
+                border = BorderStroke(0.8.dp, hyperColors.alert.copy(alpha = 0.35f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                shape = RoundedCornerShape(18.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Warning, null, tint = MaterialTheme.colorScheme.error)
+                    Icon(HyperIcons.Warning, null, tint = hyperColors.alert)
                     Spacer(Modifier.width(12.dp))
                     Text(
                         stringResource(R.string.shizuku_not_installed),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        color = hyperColors.primaryText
                     )
                 }
             }
@@ -1187,7 +1303,8 @@ fun ShizukuPage(prefs: AppPreferences) {
             ListOptionCard(
                 title = stringResource(if (isPermissionGranted) R.string.perm_granted else R.string.shizuku_status_running),
                 subtitle = stringResource(if (isPermissionGranted) R.string.shizuku_status_running else R.string.shizuku_permission_denied),
-                icon = if (isPermissionGranted) Icons.Default.Security else Icons.Default.Warning,
+                icon = if (isPermissionGranted) HyperIcons.ShieldCheck else HyperIcons.Warning,
+                iconTint = if (isPermissionGranted) hyperColors.success else hyperColors.alert,
                 shape = RoundedCornerShape(24.dp),
                 onClick = {},
                 trailingContent = {}
@@ -1197,7 +1314,7 @@ fun ShizukuPage(prefs: AppPreferences) {
         if (isShizukuInstalled && isWorkaroundEnabled) {
             Spacer(modifier = Modifier.height(24.dp))
             Button(
-                onClick = { 
+                onClick = {
                     if (!isPermissionGranted) {
                         com.aakash.Xiaomihyperisland.util.ShizukuManager.requestPermission(context, 1)
                     }
@@ -1206,9 +1323,10 @@ fun ShizukuPage(prefs: AppPreferences) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
+                    containerColor = hyperColors.blue,
+                    contentColor = HyperColors.HyperWhite
                 )
             ) {
                 Text(
@@ -1227,29 +1345,40 @@ fun ListOptionCard(
     icon: ImageVector,
     shape: Shape,
     onClick: () -> Unit,
+    iconTint: Color = HyperUiTheme.colors.blue,
     trailingContent: (@Composable () -> Unit)? = null
 ) {
+    val hyperColors = HyperUiTheme.colors
     Card(
         onClick = onClick,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+        border = BorderStroke(0.8.dp, hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         shape = shape,
         modifier = Modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = 88.dp)
+            .defaultMinSize(minHeight = 84.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
+                .padding(horizontal = 18.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.width(20.dp))
+            HyperIconBadge(
+                icon = icon,
+                tint = iconTint,
+                size = 40.dp,
+                iconSize = 20.dp,
+                cornerRadius = 12.dp
+            )
+            Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, color = hyperColors.primaryText)
+                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = hyperColors.secondaryText)
             }
             if (trailingContent != null) {
+                Spacer(Modifier.width(8.dp))
                 trailingContent()
             }
         }
@@ -1262,11 +1391,12 @@ data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourt
 // --- 5. POST PERMISSION PAGE ---
 @Composable
 fun PostPermissionPage(isGranted: Boolean, onRequest: () -> Unit) {
+    val hyperColors = HyperUiTheme.colors
     OnboardingPageLayout(
         title = stringResource(R.string.show_island),
         description = stringResource(R.string.perm_post_desc),
-        icon = Icons.Rounded.Notifications,
-        iconColor = MaterialTheme.colorScheme.primary
+        icon = HyperIcons.Notifications,
+        iconColor = if (isGranted) hyperColors.success else hyperColors.blue
     ) {
         // FIX: Standard Button, Disabled when granted, Text changes, No Icon
         Button(
@@ -1275,9 +1405,10 @@ fun PostPermissionPage(isGranted: Boolean, onRequest: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(18.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
+                containerColor = hyperColors.blue,
+                contentColor = HyperColors.HyperWhite
             )
         ) {
             Text(
@@ -1291,11 +1422,12 @@ fun PostPermissionPage(isGranted: Boolean, onRequest: () -> Unit) {
 // --- 6. LISTENER PERMISSION PAGE ---
 @Composable
 fun ListenerPermissionPage(context: Context, isGranted: Boolean) {
+    val hyperColors = HyperUiTheme.colors
     OnboardingPageLayout(
         title = stringResource(R.string.read_data),
         description = stringResource(R.string.perm_listener_desc),
-        icon = Icons.Default.NotificationsActive,
-        iconColor = MaterialTheme.colorScheme.secondary
+        icon = HyperIcons.Notifications,
+        iconColor = if (isGranted) hyperColors.success else hyperColors.purple
     ) {
         // FIX: Standard Button, Disabled when granted, Text changes, No Icon
         Button(
@@ -1308,9 +1440,10 @@ fun ListenerPermissionPage(context: Context, isGranted: Boolean) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(18.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
+                containerColor = hyperColors.purple,
+                contentColor = HyperColors.HyperWhite
             )
         ) {
             Text(
@@ -1323,12 +1456,14 @@ fun ListenerPermissionPage(context: Context, isGranted: Boolean) {
 
 @Composable
 fun FeaturedNotificationCheckPage(context: Context) {
+    val hyperColors = HyperUiTheme.colors
     val isSupported = remember { com.aakash.Xiaomihyperisland.util.XiaomiNotificationHelper.isSupportIsland() }
-    
+
     // We want to re-check when returning to this page, so we use a LaunchedEffect
     var isGranted by remember { mutableStateOf(false) }
-    
-    androidx.compose.runtime.LaunchedEffect(Unit) {
+
+    androidx.compose.runtime.LaunchedEffect(isSupported) {
+        if (!isSupported) return@LaunchedEffect
         while (true) {
             isGranted = com.aakash.Xiaomihyperisland.util.XiaomiNotificationHelper.hasFocusPermission(context)
             kotlinx.coroutines.delay(1000.milliseconds)
@@ -1338,13 +1473,13 @@ fun FeaturedNotificationCheckPage(context: Context) {
     OnboardingPageLayout(
         title = stringResource(R.string.featured_notifications_check),
         description = stringResource(R.string.featured_notifications_check_desc),
-        icon = Icons.Default.Info,
-        iconColor = MaterialTheme.colorScheme.tertiary
+        icon = HyperIcons.Info,
+        iconColor = if (isGranted) hyperColors.success else hyperColors.teal
     ) {
         if (!isSupported) {
             Text(
                 stringResource(R.string.featured_notifications_not_supported),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = hyperColors.secondaryText,
                 style = MaterialTheme.typography.titleMedium
             )
         } else {
@@ -1361,9 +1496,10 @@ fun FeaturedNotificationCheckPage(context: Context) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
+                    containerColor = hyperColors.teal,
+                    contentColor = HyperColors.HyperWhite
                 )
             ) {
                 Text(
@@ -1376,17 +1512,28 @@ fun FeaturedNotificationCheckPage(context: Context) {
                 Spacer(modifier = Modifier.height(16.dp))
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                    shape = RoundedCornerShape(12.dp)
+                    colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                    border = BorderStroke(0.8.dp, hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                    shape = RoundedCornerShape(18.dp)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Architecture, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Icon(HyperIcons.WidgetBlocks, contentDescription = null, tint = hyperColors.blue, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.featured_notifications_shizuku_alternative), style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                stringResource(R.string.featured_notifications_shizuku_alternative),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = hyperColors.primaryText
+                            )
                         }
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text(stringResource(R.string.featured_notifications_shizuku_desc), style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            stringResource(R.string.featured_notifications_shizuku_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = hyperColors.secondaryText
+                        )
                     }
                 }
             }
@@ -1398,11 +1545,12 @@ fun FeaturedNotificationCheckPage(context: Context) {
 @SuppressLint("BatteryLife")
 @Composable
 fun OptimizationPage(context: Context) {
+    val hyperColors = HyperUiTheme.colors
     OnboardingPageLayout(
         title = stringResource(R.string.device_optimization),
         description = stringResource(R.string.optimization_desc),
-        icon = Icons.Default.BatteryStd,
-        iconColor = MaterialTheme.colorScheme.secondary
+        icon = HyperIcons.BatteryAlert,
+        iconColor = hyperColors.batteryWarning
     ) {
         Button(
             onClick = {
@@ -1418,14 +1566,18 @@ fun OptimizationPage(context: Context) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-            shape = RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape(18.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = hyperColors.blue,
+                contentColor = HyperColors.HyperWhite
+            )
         ) {
-            Text(stringResource(R.string.enable_autostart), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.enable_autostart), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
         }
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        Button(
+        OutlinedButton(
             onClick = {
                 try {
                     val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
@@ -1437,9 +1589,14 @@ fun OptimizationPage(context: Context) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-            shape = RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape(18.dp),
+            border = BorderStroke(1.dp, hyperColors.divider)
         ) {
-            Text(stringResource(R.string.set_battery_no_restrictions), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(R.string.set_battery_no_restrictions),
+                style = MaterialTheme.typography.bodyLarge,
+                color = hyperColors.primaryText
+            )
         }
     }
 }
@@ -1558,9 +1715,10 @@ fun AutoHidePagePreview(){
 
 @Composable
 fun PermanentIslandConfigPage(prefs: AppPreferences) {
+    val hyperColors = HyperUiTheme.colors
     val isEnabled by prefs.isPermanentIslandEnabledFlow.collectAsState(initial = false)
     val islandWidth by prefs.permanentIslandWidthFlow.collectAsState(initial = 0)
-    
+
     var sliderValue by androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     var isDragging by androidx.compose.runtime.remember { mutableStateOf(false) }
 
@@ -1569,28 +1727,34 @@ fun PermanentIslandConfigPage(prefs: AppPreferences) {
             sliderValue = islandWidth.toFloat()
         }
     }
-    
+
     val scope = rememberCoroutineScope()
 
     OnboardingPageLayout(
         title = stringResource(R.string.permanent_island_title),
         description = stringResource(R.string.permanent_island_desc),
-        iconColor = MaterialTheme.colorScheme.primary
+        iconColor = hyperColors.blue
     ) {
         PermanentIslandPreview(islandWidthValue = if (isDragging) sliderValue.toInt() else islandWidth)
 
         Spacer(Modifier.height(24.dp))
-        
+
         Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+            border = BorderStroke(0.8.dp, hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             shape = RoundedCornerShape(24.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.permanent_island_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                        Text(
+                            stringResource(R.string.permanent_island_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = hyperColors.primaryText
+                        )
                     }
                     Switch(
                         checked = isEnabled,
@@ -1599,13 +1763,14 @@ fun PermanentIslandConfigPage(prefs: AppPreferences) {
                         }
                     )
                 }
-                
+
                 if (isEnabled) {
                     Spacer(Modifier.height(16.dp))
                     Text(
                         text = stringResource(R.string.permanent_island_width),
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Medium,
+                        color = hyperColors.primaryText
                     )
                     androidx.compose.material3.Slider(
                         value = sliderValue,
@@ -1638,11 +1803,12 @@ fun PermanentIslandConfigPagePreview() {
 // --- 8. OVERLAY PERMISSION PAGE ---
 @Composable
 fun OverlayPermissionPage(context: Context, isGranted: Boolean) {
+    val hyperColors = HyperUiTheme.colors
     OnboardingPageLayout(
         title = stringResource(R.string.perm_display_title),
         description = stringResource(R.string.perm_display_onboard_desc),
-        icon = Icons.Default.Layers,
-        iconColor = MaterialTheme.colorScheme.tertiary
+        icon = HyperIcons.Layers,
+        iconColor = if (isGranted) hyperColors.success else hyperColors.blue
     ) {
         Button(
             onClick = {
@@ -1657,9 +1823,10 @@ fun OverlayPermissionPage(context: Context, isGranted: Boolean) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(18.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
+                containerColor = hyperColors.blue,
+                contentColor = HyperColors.HyperWhite
             )
         ) {
             Text(

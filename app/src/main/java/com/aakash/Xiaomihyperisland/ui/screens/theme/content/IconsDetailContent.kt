@@ -26,14 +26,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Circle
-import androidx.compose.material.icons.outlined.FormatPaint
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Flag
-import androidx.compose.material.icons.rounded.Navigation
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -65,6 +58,8 @@ import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.ui.screens.design.ToolbarOption
 import com.aakash.Xiaomihyperisland.ui.screens.theme.ThemeViewModel
 import com.aakash.Xiaomihyperisland.ui.screens.theme.getShapeFromId
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -91,23 +86,21 @@ fun IconsDetailContent(
                     ) {
                         ToolbarOption(
                             selected = tabIndex == 0,
-                            icon = Icons.Outlined.FormatPaint,
+                            icon = HyperIcons.ThemePalette,
                             text = stringResource(R.string.icons_tab_style),
                             onClick = { tabIndex = 0 }
                         )
 
                         ToolbarOption(
                             selected = tabIndex == 1,
-                            icon = Icons.Outlined.Image,
+                            icon = HyperIcons.ImageGlyph,
                             text = stringResource(R.string.icons_tab_assets),
                             onClick = { tabIndex = 1 }
                         )
 
-                        // [FIX] Removed incompatible shapeIcon param
-                        // Replaced with a generic placeholder icon for "Shape" since ToolbarOption expects an ImageVector
                         ToolbarOption(
                             selected = tabIndex == 2,
-                            icon = Icons.Outlined.Circle, // Or another suitable icon
+                            icon = HyperIcons.ShapeGlyph,
                             text = stringResource(R.string.icons_tab_shape),
                             onClick = { tabIndex = 2 }
                         )
@@ -124,12 +117,14 @@ fun IconsDetailContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Bottom
         ) {
+            val colors = HyperUiTheme.colors
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
                 shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f))
             ) {
                 AnimatedContent(
                     targetState = tabIndex,
@@ -221,7 +216,7 @@ private fun IconsAssetsTab(onStageAsset: (String, Uri) -> Unit) {
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.filledTonalButtonColors()
                 ) {
-                    Icon(Icons.Rounded.Navigation, null, modifier = Modifier.size(18.dp))
+                    Icon(HyperIcons.NavigationArrow, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.icons_btn_start))
                 }
@@ -234,7 +229,7 @@ private fun IconsAssetsTab(onStageAsset: (String, Uri) -> Unit) {
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.filledTonalButtonColors()
                 ) {
-                    Icon(Icons.Rounded.Flag, null, modifier = Modifier.size(18.dp))
+                    Icon(HyperIcons.Flag, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.icons_btn_end))
                 }
@@ -254,7 +249,7 @@ private fun IconsAssetsTab(onStageAsset: (String, Uri) -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.filledTonalButtonColors()
             ) {
-                Icon(Icons.Rounded.CheckCircle, null, modifier = Modifier.size(18.dp))
+                Icon(HyperIcons.CheckCircle, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.icons_btn_success))
             }
@@ -302,7 +297,7 @@ private fun IconsShapeTab(
                 ) {
                     if (isSelected) {
                         Icon(
-                            Icons.Rounded.Check,
+                            HyperIcons.Check,
                             null,
                             tint = MaterialTheme.colorScheme.onPrimaryContainer
                         )

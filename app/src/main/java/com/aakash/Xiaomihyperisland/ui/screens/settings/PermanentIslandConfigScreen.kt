@@ -1,5 +1,6 @@
 package com.aakash.Xiaomihyperisland.ui.screens.settings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,20 +8,18 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -30,12 +29,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.data.AppPreferences
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.components.PermanentIslandPreview
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlinx.coroutines.launch
 
 @Composable
@@ -84,6 +87,7 @@ fun PermanentIslandConfigContent(
     onHideInLandscapeChange: (Boolean) -> Unit,
     onBack: () -> Unit
 ) {
+    val hyperColors = HyperUiTheme.colors
     var sliderValue by androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     var isDragging by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
 
@@ -94,20 +98,30 @@ fun PermanentIslandConfigContent(
     }
 
     Scaffold(
+        containerColor = hyperColors.background,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.permanent_island_title)) },
+                title = {
+                    Text(
+                        text = stringResource(R.string.permanent_island_title),
+                        fontWeight = FontWeight.Bold
+                    )
+                },
                 navigationIcon = {
-                    FilledTonalIconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                    }
-                }
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back),
+                        onClick = onBack
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = hyperColors.background)
             )
         }
     ) { padding ->
         Column(
             modifier = Modifier
                 .padding(padding)
+                .navigationBarsPadding()
                 .padding(16.dp)
                 .fillMaxSize()
         ) {
@@ -116,8 +130,13 @@ fun PermanentIslandConfigContent(
             Spacer(Modifier.height(24.dp))
 
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+                border = BorderStroke(
+                    width = 0.8.dp,
+                    color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
@@ -130,7 +149,8 @@ fun PermanentIslandConfigContent(
                             Text(
                                 text = stringResource(R.string.permanent_island_title),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.Medium
+                                fontWeight = FontWeight.SemiBold,
+                                color = hyperColors.primaryText
                             )
                         }
                         Switch(
@@ -138,13 +158,14 @@ fun PermanentIslandConfigContent(
                             onCheckedChange = onEnabledChange
                         )
                     }
-                    
+
                     if (isEnabled) {
                         Spacer(Modifier.height(16.dp))
                         Text(
                             text = stringResource(R.string.permanent_island_width),
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium
+                            fontWeight = FontWeight.Medium,
+                            color = hyperColors.primaryText
                         )
                         Slider(
                             value = sliderValue,
@@ -168,7 +189,8 @@ fun PermanentIslandConfigContent(
                                 Text(
                                     text = stringResource(R.string.permanent_island_hide_landscape),
                                     style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Medium
+                                    fontWeight = FontWeight.Medium,
+                                    color = hyperColors.primaryText
                                 )
                             }
                             Switch(
@@ -183,7 +205,7 @@ fun PermanentIslandConfigContent(
             Text(
                 text = stringResource(R.string.permanent_island_screen_desc),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = hyperColors.secondaryText
             )
         }
     }

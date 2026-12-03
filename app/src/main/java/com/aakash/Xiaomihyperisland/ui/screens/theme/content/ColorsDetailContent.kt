@@ -29,11 +29,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Colorize
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Check
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FabPosition
@@ -72,6 +68,9 @@ import com.aakash.Xiaomihyperisland.models.theme.ColorMode
 import com.aakash.Xiaomihyperisland.ui.components.CustomColorBottomSheet
 import com.aakash.Xiaomihyperisland.ui.components.GradientSlider
 import com.aakash.Xiaomihyperisland.ui.screens.design.ToolbarOption
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -97,14 +96,14 @@ fun ColorsDetailContent(
                     ) {
                         ToolbarOption(
                             selected = tabIndex == 0,
-                            icon = Icons.Outlined.Palette,
+                            icon = HyperIcons.ThemePalette,
                             text = stringResource(R.string.colors_tab_presets),
                             onClick = { tabIndex = 0 }
                         )
 
                         ToolbarOption(
                             selected = tabIndex == 1,
-                            icon = Icons.Outlined.Colorize,
+                            icon = HyperIcons.ColorDropper,
                             text = stringResource(R.string.colors_tab_custom),
                             onClick = { tabIndex = 1 }
                         )
@@ -121,13 +120,15 @@ fun ColorsDetailContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Bottom
         ) {
+            val colors = HyperUiTheme.colors
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
                     .padding(bottom = 100.dp),
                 shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f))
             ) {
                 AnimatedContent(
                     targetState = tabIndex,
@@ -153,7 +154,7 @@ private fun ColorsPresetsTab(
     onColorSelected: (String) -> Unit,
     onColorModeChanged: (ColorMode) -> Unit
 ) {
-    val presets = listOf("#3DDA82", "#FF3B30", "#007AFF", "#FF9500", "#9333ea", "#e11d48", "#2563eb", "#FFFFFF")
+    val presets = listOf("#3488F5", "#27B875", "#9877E8", "#FF9E42", "#E75C65", "#F2C34E", "#26B9BD", "#FF6900", "#FFFFFF")
 
     var activePresetBase by remember {
         mutableStateOf(presets.find { it.equals(selectedColorHex, ignoreCase = true) })
@@ -206,7 +207,7 @@ private fun ColorsPresetsTab(
                     contentAlignment = Alignment.Center
                 ) {
                     if (isSelected) {
-                        Icon(Icons.Rounded.Check, null, tint = if (color == Color.White) Color.Black else Color.White)
+                        Icon(HyperIcons.Check, null, tint = if (color == HyperColors.HyperWhite) HyperColors.HyperBlack else HyperColors.HyperWhite)
                     }
                 }
             }
@@ -226,7 +227,7 @@ private fun ColorsPresetsTab(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    Icons.Outlined.Palette,
+                    HyperIcons.ThemePalette,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(24.dp)
@@ -371,7 +372,7 @@ private fun ColorsCustomTab(
                 modifier = Modifier.size(56.dp)
             ) {
                 Icon(
-                    Icons.Rounded.Add,
+                    HyperIcons.Add,
                     contentDescription = stringResource(R.string.colors_cd_add_custom)
                 )
             }
@@ -415,9 +416,9 @@ private fun ColorsCustomTab(
                     ) {
                         if (isSelected) {
                             Icon(
-                                Icons.Rounded.Check,
+                                HyperIcons.Check,
                                 null,
-                                tint = if (color == Color.White) Color.Black else Color.White
+                                tint = if (color == HyperColors.HyperWhite) HyperColors.HyperBlack else HyperColors.HyperWhite
                             )
                         }
                     }
@@ -444,10 +445,10 @@ private fun ColorsCustomTab(
 }
 
 fun safeParseColor(hex: String?): Color {
-    if (hex.isNullOrEmpty()) return Color.Gray
+    if (hex.isNullOrEmpty()) return HyperColors.HyperGray
     return try {
         Color(hex.toColorInt())
     } catch (_: Exception) {
-        Color.Gray
+        HyperColors.HyperGray
     }
 }

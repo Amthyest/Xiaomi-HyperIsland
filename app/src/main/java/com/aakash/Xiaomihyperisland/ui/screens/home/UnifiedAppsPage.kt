@@ -3,6 +3,7 @@ package com.aakash.Xiaomihyperisland.ui.screens.home
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -13,6 +14,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -39,47 +41,22 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Android
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SearchOff
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material.icons.outlined.Android
-import androidx.compose.material.icons.outlined.Apps
-import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.outlined.MusicNote
-import androidx.compose.material.icons.outlined.NotificationsOff
-import androidx.compose.material.icons.outlined.Place
-import androidx.compose.material.icons.outlined.SystemUpdate
-import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.outlined.Videocam
-import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBar
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonDefaults
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -95,6 +72,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
@@ -104,6 +84,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
@@ -116,22 +97,20 @@ import com.aakash.Xiaomihyperisland.ui.SystemIntegrationId
 import com.aakash.Xiaomihyperisland.ui.SystemIntegrationInfo
 import com.aakash.Xiaomihyperisland.ui.components.AllAppsConfigBottomSheet
 import com.aakash.Xiaomihyperisland.ui.components.EmptyState
+import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
 import com.aakash.Xiaomihyperisland.ui.components.FeaturedNotificationWarningBanner
 import com.aakash.Xiaomihyperisland.ui.screens.settings.AppConfigScreen
 import com.aakash.Xiaomihyperisland.ui.screens.settings.ChargingSettingsScreen
 import com.aakash.Xiaomihyperisland.ui.screens.settings.ScreenRecordingSettingsScreen
 import com.aakash.Xiaomihyperisland.ui.screens.settings.SystemUpdateSettingsScreen
 import com.aakash.Xiaomihyperisland.ui.screens.settings.VpnSettingsScreen
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperMonoTextStyle
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 
 private val SIDE_BY_SIDE_DETAIL_MIN_WIDTH = 720.dp
 
-/**
- * Adaptive Tablet & Foldable layout for Active Apps and Library pages.
- *
- * Uses a single persistent composition tree and a single synchronized `detailProgress` spring
- * so opening/closing the detail panel never snaps in two stages, and optimizes `LazyVerticalGrid`
- * with pre-cached `ImageBitmap`s and `contentType` recycling for butter-smooth scrolling.
- */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AdaptiveAppsPage(
@@ -147,35 +126,17 @@ fun AdaptiveAppsPage(
     onCreateTranslator: (String) -> Unit = {},
     onEditTranslator: (String) -> Unit = {}
 ) {
-    val searchQuery = if (isLibraryPage) {
-        viewModel.librarySearch.collectAsState().value
-    } else {
-        viewModel.activeSearch.collectAsState().value
-    }
-    val selectedCategory = if (isLibraryPage) {
-        viewModel.libraryCategory.collectAsState().value
-    } else {
-        viewModel.activeCategory.collectAsState().value
-    }
-    val sortOption = if (isLibraryPage) {
-        viewModel.librarySort.collectAsState().value
-    } else {
-        viewModel.activeSort.collectAsState().value
-    }
-    val systemSelected = if (isLibraryPage) {
-        viewModel.librarySystemSelected.collectAsState().value
-    } else {
-        viewModel.activeSystemSelected.collectAsState().value
-    }
+    val searchQuery = if (isLibraryPage) viewModel.librarySearch.collectAsState().value else viewModel.activeSearch.collectAsState().value
+    val selectedCategory = if (isLibraryPage) viewModel.libraryCategory.collectAsState().value else viewModel.activeCategory.collectAsState().value
+    val sortOption = if (isLibraryPage) viewModel.librarySort.collectAsState().value else viewModel.activeSort.collectAsState().value
+    val systemSelected = if (isLibraryPage) viewModel.librarySystemSelected.collectAsState().value else viewModel.activeSystemSelected.collectAsState().value
 
     val areAllAppsBridged by viewModel.areAllLibraryAppsBridged.collectAsState()
     var showAllAppsConfigSheet by remember { mutableStateOf(false) }
 
-    // Detail selection state preserved per page
     var selectedAppPackage by rememberSaveable(isLibraryPage) { mutableStateOf<String?>(null) }
     var selectedSystemIdName by rememberSaveable(isLibraryPage) { mutableStateOf<String?>(null) }
 
-    // Remember last non-null target so exit animations continue rendering content smoothly
     var lastRenderedAppPackage by remember(isLibraryPage) { mutableStateOf<String?>(null) }
     var lastRenderedSystemIdName by remember(isLibraryPage) { mutableStateOf<String?>(null) }
 
@@ -200,45 +161,27 @@ fun AdaptiveAppsPage(
     }
 
     val onSearchQueryChange: (String) -> Unit = { query ->
-        if (isLibraryPage) {
-            viewModel.librarySearch.value = query
-        } else {
-            viewModel.activeSearch.value = query
-        }
+        if (isLibraryPage) viewModel.librarySearch.value = query else viewModel.activeSearch.value = query
     }
     val onCategoryChange: (AppCategory) -> Unit = { category ->
-        if (isLibraryPage) {
-            viewModel.selectLibraryAppCategory(category)
-        } else {
-            viewModel.selectActiveAppCategory(category)
-        }
+        if (isLibraryPage) viewModel.selectLibraryAppCategory(category) else viewModel.selectActiveAppCategory(category)
     }
     val onSortChange: (SortOption) -> Unit = { sort ->
-        if (isLibraryPage) {
-            viewModel.librarySort.value = sort
-        } else {
-            viewModel.activeSort.value = sort
-        }
+        if (isLibraryPage) viewModel.librarySort.value = sort else viewModel.activeSort.value = sort
     }
     val onSystemSelectedChange: (Boolean) -> Unit = { selected ->
-        if (isLibraryPage) {
-            viewModel.selectLibrarySystem(selected)
-        } else {
-            viewModel.selectActiveSystem(selected)
-        }
+        if (isLibraryPage) viewModel.selectLibrarySystem(selected) else viewModel.selectActiveSystem(selected)
     }
 
     val pageTitle = stringResource(if (isLibraryPage) R.string.tab_library else R.string.tab_active)
     val isRefreshing = isLoading && apps.isNotEmpty()
     val pullState = rememberPullToRefreshState()
     val gridState = rememberLazyGridState()
+    val colors = HyperUiTheme.colors
 
     val detailProgress by animateFloatAsState(
         targetValue = if (hasDetailSelection) 1f else 0f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
+        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium),
         label = "AppsDetailProgress"
     )
 
@@ -256,21 +199,9 @@ fun AdaptiveAppsPage(
         val targetLeftSplitWidth = (innerAvailableWidth - splitGap) * 0.45f
         val targetRightSplitWidth = (innerAvailableWidth - splitGap) * 0.55f
 
-        val currentLeftWidth = if (canShowSideBySideDetail) {
-            lerp(innerAvailableWidth, targetLeftSplitWidth, detailProgress)
-        } else {
-            innerAvailableWidth
-        }
-        val currentGapWidth = if (canShowSideBySideDetail) {
-            lerp(0.dp, splitGap, detailProgress)
-        } else {
-            0.dp
-        }
-        val currentRightBoxWidth = if (canShowSideBySideDetail) {
-            (innerAvailableWidth - currentLeftWidth - currentGapWidth).coerceAtLeast(0.dp)
-        } else {
-            innerAvailableWidth
-        }
+        val currentLeftWidth = if (canShowSideBySideDetail) lerp(innerAvailableWidth, targetLeftSplitWidth, detailProgress) else innerAvailableWidth
+        val currentGapWidth = if (canShowSideBySideDetail) lerp(0.dp, splitGap, detailProgress) else 0.dp
+        val currentRightBoxWidth = if (canShowSideBySideDetail) (innerAvailableWidth - currentLeftWidth - currentGapWidth).coerceAtLeast(0.dp) else innerAvailableWidth
 
         Box(
             modifier = Modifier
@@ -278,7 +209,6 @@ fun AdaptiveAppsPage(
                 .padding(horizontal = 20.dp, vertical = 12.dp)
         ) {
             Row(modifier = Modifier.fillMaxSize()) {
-                // PERSISTENT LEFT / MAIN PANE (stays mounted so LazyVerticalGrid & ScrollState never reset!)
                 if (canShowSideBySideDetail || detailProgress < 0.999f) {
                     Column(
                         modifier = Modifier
@@ -292,7 +222,6 @@ fun AdaptiveAppsPage(
                             },
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        // Adaptive Header: Inline SearchBar when wide overview, Stacked when Detail Panel is open or narrow
                         val useInlineHeader = canShowSideBySideDetail && !hasDetailSelection
                         if (useInlineHeader) {
                             Row(
@@ -327,7 +256,6 @@ fun AdaptiveAppsPage(
                             )
                         }
 
-                        // Filter & Category Pills + Bridge All Apps pill (on Library page)
                         UnifiedAppsFilterRow(
                             selectedCategory = selectedCategory,
                             onCategoryChange = onCategoryChange,
@@ -375,29 +303,15 @@ fun AdaptiveAppsPage(
                                 } else if (apps.isEmpty() && !showInlineSystem) {
                                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                         EmptyState(
-                                            title = stringResource(
-                                                if (!isLibraryPage) R.string.no_active_bridges else R.string.no_apps_found
-                                            ),
-                                            description = if (!isLibraryPage) {
-                                                stringResource(R.string.no_active_bridges_desc)
-                                            } else {
-                                                ""
-                                            },
-                                            icon = if (!isLibraryPage) {
-                                                Icons.Outlined.NotificationsOff
-                                            } else {
-                                                Icons.Default.SearchOff
-                                            }
+                                            title = stringResource(if (!isLibraryPage) R.string.no_active_bridges else R.string.no_apps_found),
+                                            description = if (!isLibraryPage) stringResource(R.string.no_active_bridges_desc) else "",
+                                            icon = if (!isLibraryPage) HyperIcons.NotificationsOff else HyperIcons.Search
                                         )
                                     }
                                 } else {
                                     LazyVerticalGrid(
                                         state = gridState,
-                                        columns = if (hasDetailSelection) {
-                                            GridCells.Fixed(1)
-                                        } else {
-                                            GridCells.Adaptive(minSize = 260.dp)
-                                        },
+                                        columns = if (hasDetailSelection) GridCells.Fixed(1) else GridCells.Adaptive(minSize = 260.dp),
                                         modifier = Modifier.fillMaxSize(),
                                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                                         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -409,12 +323,9 @@ fun AdaptiveAppsPage(
                                                 span = { GridItemSpan(maxLineSpan) },
                                                 contentType = "section_header"
                                             ) {
-                                                Text(
+                                                ExpressiveSectionTitle(
                                                     text = stringResource(R.string.system_integrations),
-                                                    style = MaterialTheme.typography.titleSmall,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
+                                                    accentColor = colors.teal
                                                 )
                                             }
                                             items(
@@ -446,12 +357,9 @@ fun AdaptiveAppsPage(
                                                 span = { GridItemSpan(maxLineSpan) },
                                                 contentType = "section_header"
                                             ) {
-                                                Text(
+                                                ExpressiveSectionTitle(
                                                     text = stringResource(R.string.apps_section_header),
-                                                    style = MaterialTheme.typography.titleSmall,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
+                                                    accentColor = colors.blue
                                                 )
                                             }
                                         }
@@ -464,9 +372,7 @@ fun AdaptiveAppsPage(
                                             ExpressiveAppGridCard(
                                                 app = app,
                                                 isSelected = selectedAppPackage == app.packageName,
-                                                onToggle = { enabled ->
-                                                    viewModel.toggleApp(app.packageName, enabled)
-                                                },
+                                                onToggle = { enabled -> viewModel.toggleApp(app.packageName, enabled) },
                                                 onSelect = {
                                                     if (app.isInstalled) {
                                                         if (selectedAppPackage == app.packageName) {
@@ -489,7 +395,6 @@ fun AdaptiveAppsPage(
                 if (canShowSideBySideDetail && detailProgress > 0.001f) {
                     Spacer(modifier = Modifier.width(currentGapWidth))
 
-                    // SYNCHRONIZED SINGLE-STAGE DETAIL PANEL (Right side on >= 720.dp)
                     Box(
                         modifier = Modifier
                             .width(currentRightBoxWidth)
@@ -498,11 +403,14 @@ fun AdaptiveAppsPage(
                         contentAlignment = Alignment.CenterStart
                     ) {
                         val baseColorScheme = MaterialTheme.colorScheme
-                        val detailColorScheme = remember(baseColorScheme) {
+                        val isDark = colors.isDark
+                        val detailCardSurface = if (!isDark) baseColorScheme.surfaceContainerLowest else baseColorScheme.surfaceContainer
+                        val detailColorScheme = remember(baseColorScheme, isDark) {
                             baseColorScheme.copy(
                                 background = baseColorScheme.surfaceContainerLow,
                                 surface = baseColorScheme.surfaceContainerLow,
-                                surfaceContainerLow = baseColorScheme.surfaceContainer
+                                surfaceContainer = detailCardSurface,
+                                surfaceContainerLow = detailCardSurface
                             )
                         }
                         MaterialTheme(colorScheme = detailColorScheme) {
@@ -547,14 +455,16 @@ fun AdaptiveAppsPage(
                 }
             }
 
-            // FULL-WIDTH OVERLAY DETAIL PANEL FOR NARROWER SCREENS (< 720.dp)
             if (!canShowSideBySideDetail && detailProgress > 0.001f) {
                 val baseColorScheme = MaterialTheme.colorScheme
-                val detailColorScheme = remember(baseColorScheme) {
+                val isDark = colors.isDark
+                val detailCardSurface = if (!isDark) baseColorScheme.surfaceContainerLowest else baseColorScheme.surfaceContainer
+                val detailColorScheme = remember(baseColorScheme, isDark) {
                     baseColorScheme.copy(
                         background = baseColorScheme.surfaceContainerLow,
                         surface = baseColorScheme.surfaceContainerLow,
-                        surfaceContainerLow = baseColorScheme.surfaceContainer
+                        surfaceContainer = detailCardSurface,
+                        surfaceContainerLow = detailCardSurface
                     )
                 }
                 MaterialTheme(colorScheme = detailColorScheme) {
@@ -634,7 +544,6 @@ private fun UnifiedAppsDetailContent(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CompactInlineSearchBar(
     searchQuery: String,
@@ -642,25 +551,69 @@ private fun CompactInlineSearchBar(
     modifier: Modifier = Modifier
 ) {
     val focusManager = LocalFocusManager.current
-    SearchBar(
-        query = searchQuery,
-        onQueryChange = onSearchChange,
-        onSearch = { focusManager.clearFocus() },
-        active = false,
-        onActiveChange = {},
-        placeholder = { Text(stringResource(R.string.search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-        trailingIcon = {
+    val colors = HyperUiTheme.colors
+    Surface(
+        modifier = modifier.height(46.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(
+            0.8.dp,
+            if (searchQuery.isNotEmpty()) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
+            else colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.8f)
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = HyperIcons.Search,
+                contentDescription = null,
+                tint = if (searchQuery.isNotEmpty()) MaterialTheme.colorScheme.primary else colors.secondaryText,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(Modifier.width(10.dp))
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                if (searchQuery.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.search_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.secondaryText,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                BasicTextField(
+                    value = searchQuery,
+                    onValueChange = onSearchChange,
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
             if (searchQuery.isNotEmpty()) {
-                IconButton(onClick = { onSearchChange("") }) {
-                    Icon(Icons.Default.Clear, stringResource(R.string.clear))
+                IconButton(
+                    onClick = { onSearchChange("") },
+                    modifier = Modifier.size(30.dp)
+                ) {
+                    Icon(
+                        imageVector = HyperIcons.Close,
+                        contentDescription = stringResource(R.string.clear),
+                        tint = colors.secondaryText,
+                        modifier = Modifier.size(16.dp)
+                    )
                 }
             }
-        },
-        windowInsets = WindowInsets(0, 0, 0, 0),
-        modifier = modifier,
-        content = {}
-    )
+        }
+    }
 }
 
 @Composable
@@ -679,112 +632,101 @@ private fun UnifiedAppsFilterRow(
 ) {
     val scrollState = rememberScrollState()
     val categories = AppCategory.entries.toTypedArray()
+    val colors = HyperUiTheme.colors
+    val isZa = sortOption == SortOption.NAME_ZA
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(scrollState),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        IconToggleButton(
-            checked = sortOption == SortOption.NAME_ZA,
-            onCheckedChange = { isChecked ->
-                onSortChange(if (isChecked) SortOption.NAME_ZA else SortOption.NAME_AZ)
-            },
-            colors = IconButtonDefaults.iconToggleButtonColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer
+        Surface(
+            onClick = { onSortChange(if (isZa) SortOption.NAME_AZ else SortOption.NAME_ZA) },
+            modifier = Modifier.size(38.dp),
+            shape = RoundedCornerShape(13.dp),
+            color = if (isZa) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+            border = BorderStroke(
+                0.8.dp,
+                if (isZa) MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                else colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.8f)
             )
         ) {
-            Icon(
-                imageVector = if (sortOption == SortOption.NAME_AZ) Icons.Default.ArrowDownward else Icons.Default.ArrowUpward,
-                contentDescription = stringResource(R.string.sort_order)
-            )
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = HyperIcons.Sort,
+                    contentDescription = stringResource(R.string.sort_order),
+                    tint = if (isZa) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .size(18.dp)
+                        .graphicsLayer { scaleY = if (isZa) -1f else 1f }
+                )
+            }
         }
-
-        VerticalDivider(
-            modifier = Modifier.height(28.dp),
-            color = MaterialTheme.colorScheme.outlineVariant
-        )
 
         if (showSystemCategory) {
-            ToggleButton(
-                checked = systemSelected,
-                onCheckedChange = { onSystemSelected(!systemSelected) },
-                modifier = Modifier.semantics { role = Role.RadioButton },
-                colors = ToggleButtonDefaults.colors(),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
-            ) {
-                Icon(
-                    imageVector = if (systemSelected) Icons.Filled.Android else Icons.Outlined.Android,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.system_integrations))
-            }
+            UnifiedFilterPill(
+                label = stringResource(R.string.system_integrations),
+                icon = HyperIcons.AndroidBot,
+                selected = systemSelected,
+                accentColor = colors.teal,
+                onClick = { onSystemSelected(!systemSelected) }
+            )
         }
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
-        ) {
-            categories.forEachIndexed { index, category ->
-                val isSelected = !systemSelected && selectedCategory == category
-                val shape = when (index) {
-                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    categories.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                }
-
-                ToggleButton(
-                    checked = isSelected,
-                    onCheckedChange = { onCategoryChange(category) },
-                    shapes = shape,
-                    modifier = Modifier.semantics { role = Role.RadioButton },
-                    colors = ToggleButtonDefaults.colors(),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
-                ) {
-                    Icon(
-                        imageVector = getUnifiedCategoryIcon(category, isSelected),
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(getUnifiedCategoryLabelRes(category)))
-                }
+        categories.forEach { category ->
+            val isSelected = !systemSelected && selectedCategory == category
+            val accent = when (category) {
+                AppCategory.ALL -> colors.blue
+                AppCategory.MUSIC -> colors.purple
+                AppCategory.MAPS -> colors.green
+                AppCategory.TIMER -> colors.orange
+                AppCategory.OTHER -> colors.teal
             }
+            UnifiedFilterPill(
+                label = stringResource(getUnifiedCategoryLabelRes(category)),
+                icon = getUnifiedCategoryIcon(category, isSelected),
+                selected = isSelected,
+                accentColor = accent,
+                onClick = { onCategoryChange(category) }
+            )
         }
 
         if (isAllAppsMode) {
             Spacer(Modifier.width(4.dp))
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                border = BorderStroke(0.8.dp, colors.blue.copy(alpha = 0.35f))
             ) {
                 Row(
                     modifier = Modifier
                         .clickable { onToggleAllApps(!areAllAppsBridged) }
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.bridge_all_apps),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                        color = MaterialTheme.colorScheme.onSurface
                     )
-                    IconButton(
+                    Surface(
                         onClick = onOpenAllAppsConfig,
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(30.dp),
+                        shape = RoundedCornerShape(9.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Settings,
-                            contentDescription = stringResource(R.string.auto_add_new_apps_title),
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp)
-                        )
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = HyperIcons.Tune,
+                                contentDescription = stringResource(R.string.auto_add_new_apps_title),
+                                tint = colors.blue,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
                     }
                     Switch(
                         checked = areAllAppsBridged,
@@ -797,23 +739,78 @@ private fun UnifiedAppsFilterRow(
 }
 
 @Composable
+private fun UnifiedFilterPill(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    accentColor: Color,
+    onClick: () -> Unit
+) {
+    val colors = HyperUiTheme.colors
+    val containerColor by animateColorAsState(
+        targetValue = if (selected) accentColor.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceContainer,
+        animationSpec = tween(180),
+        label = "UnifiedPillBg"
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (selected) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = tween(180),
+        label = "UnifiedPillFg"
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (selected) accentColor.copy(alpha = 0.45f) else colors.divider.copy(alpha = if (colors.isDark) 0.5f else 0.75f),
+        animationSpec = tween(180),
+        label = "UnifiedPillBorder"
+    )
+
+    Surface(
+        modifier = Modifier
+            .height(38.dp)
+            .clip(RoundedCornerShape(13.dp))
+            .clickable(onClick = onClick)
+            .semantics { role = Role.RadioButton },
+        shape = RoundedCornerShape(13.dp),
+        color = containerColor,
+        border = BorderStroke(0.9.dp, borderColor)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(icon, null, tint = contentColor, modifier = Modifier.size(16.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                color = if (selected) accentColor else MaterialTheme.colorScheme.onSurface
+            )
+        }
+    }
+}
+
+@Composable
 private fun ExpressiveAppGridCard(
     app: AppInfo,
     isSelected: Boolean,
     onToggle: (Boolean) -> Unit,
     onSelect: () -> Unit
 ) {
+    val colors = HyperUiTheme.colors
     val containerColor = if (isSelected) {
         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
     } else {
-        MaterialTheme.colorScheme.surfaceContainerLow
+        MaterialTheme.colorScheme.surfaceContainer
     }
 
     Card(
         onClick = onSelect,
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+        border = BorderStroke(
+            width = if (isSelected) 1.5.dp else 0.8.dp,
+            color = if (isSelected) MaterialTheme.colorScheme.primary else if (app.isBridged) colors.blue.copy(alpha = 0.35f) else colors.divider.copy(alpha = if (colors.isDark) 0.45f else 0.7f)
+        ),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -822,28 +819,35 @@ private fun ExpressiveAppGridCard(
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (app.iconBitmap != null) {
-                Image(
-                    bitmap = app.iconBitmap,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(46.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                )
-            } else {
-                Surface(
-                    modifier = Modifier.size(46.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Default.Android,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
+            Box {
+                if (app.iconBitmap != null) {
+                    Image(
+                        bitmap = app.iconBitmap,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(46.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                    )
+                } else {
+                    HyperIconBadge(
+                        icon = HyperIcons.AndroidBot,
+                        tint = if (app.isBridged) colors.blue else colors.secondaryText,
+                        size = 46.dp,
+                        iconSize = 24.dp,
+                        cornerRadius = 14.dp
+                    )
+                }
+                if (app.isBridged) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .size(12.dp)
+                            .clip(CircleShape)
+                            .background(containerColor)
+                            .padding(2.dp)
+                            .clip(CircleShape)
+                            .background(colors.success)
+                    )
                 }
             }
 
@@ -858,11 +862,7 @@ private fun ExpressiveAppGridCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
-                        color = if (app.isInstalled) {
-                            MaterialTheme.colorScheme.onSurface
-                        } else {
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                        }
+                        color = if (app.isInstalled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
 
                     if (!app.isInstalled) {
@@ -883,21 +883,30 @@ private fun ExpressiveAppGridCard(
 
                 Text(
                     text = app.packageName,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = HyperMonoTextStyle,
+                    color = colors.secondaryText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
 
             if (app.isInstalled) {
-                IconButton(onClick = onSelect) {
-                    Icon(
-                        imageVector = Icons.Default.Settings,
-                        contentDescription = stringResource(R.string.settings),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
+                Surface(
+                    onClick = onSelect,
+                    modifier = Modifier.size(36.dp),
+                    shape = RoundedCornerShape(11.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = HyperIcons.Tune,
+                            contentDescription = stringResource(R.string.settings),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(17.dp)
+                        )
+                    }
                 }
+                Spacer(Modifier.width(8.dp))
             }
 
             Switch(
@@ -915,7 +924,16 @@ private fun ExpressiveSystemIntegrationCard(
     onToggle: (Boolean) -> Unit,
     onSelect: (() -> Unit)?
 ) {
+    val colors = HyperUiTheme.colors
     val settingsAction = if (integration.id.hasSettings) onSelect else null
+    val semanticTint = when (integration.id) {
+        SystemIntegrationId.SCREEN_RECORDER -> colors.recording
+        SystemIntegrationId.SYSTEM_UPDATER -> colors.blue
+        SystemIntegrationId.VPN -> colors.connectivityActive
+        SystemIntegrationId.CHARGING -> colors.success
+        SystemIntegrationId.DEBUGGING -> colors.smartDevice
+        SystemIntegrationId.PRIVACY_INDICATORS -> colors.warmHighlight
+    }
     val containerColor = if (isSelected) {
         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
     } else {
@@ -926,7 +944,10 @@ private fun ExpressiveSystemIntegrationCard(
         onClick = { settingsAction?.invoke() ?: onToggle(!integration.enabled) },
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+        border = BorderStroke(
+            width = if (isSelected) 1.5.dp else 0.8.dp,
+            color = if (isSelected) MaterialTheme.colorScheme.primary else if (integration.enabled) semanticTint.copy(alpha = 0.35f) else colors.divider.copy(alpha = if (colors.isDark) 0.45f else 0.7f)
+        ),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -937,17 +958,25 @@ private fun ExpressiveSystemIntegrationCard(
         ) {
             Surface(
                 modifier = Modifier.size(42.dp),
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHighest
+                shape = RoundedCornerShape(13.dp),
+                color = Color.Transparent,
+                border = BorderStroke(0.8.dp, semanticTint.copy(alpha = 0.25f))
             ) {
-                Box(contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier.background(
+                        Brush.verticalGradient(
+                            listOf(semanticTint.copy(alpha = 0.17f), semanticTint.copy(alpha = 0.06f))
+                        )
+                    ),
+                    contentAlignment = Alignment.Center
+                ) {
                     if (integration.iconBitmap != null) {
                         Image(
                             bitmap = integration.iconBitmap,
                             contentDescription = null,
                             modifier = Modifier
                                 .size(42.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(13.dp))
                         )
                     } else if (
                         integration.id == SystemIntegrationId.VPN ||
@@ -965,18 +994,18 @@ private fun ExpressiveSystemIntegrationCard(
                                 }
                             ),
                             contentDescription = null,
-                            modifier = Modifier.size(22.dp),
-                            tint = MaterialTheme.colorScheme.primary
+                            modifier = Modifier.size(21.dp),
+                            tint = semanticTint
                         )
                     } else {
                         Icon(
                             imageVector = when (integration.id) {
-                                SystemIntegrationId.SCREEN_RECORDER -> Icons.Outlined.Videocam
-                                SystemIntegrationId.SYSTEM_UPDATER -> Icons.Outlined.SystemUpdate
+                                SystemIntegrationId.SCREEN_RECORDER -> HyperIcons.Videocam
+                                SystemIntegrationId.SYSTEM_UPDATER -> HyperIcons.SystemUpdate
                             },
                             contentDescription = null,
-                            modifier = Modifier.size(22.dp),
-                            tint = MaterialTheme.colorScheme.primary
+                            modifier = Modifier.size(21.dp),
+                            tint = semanticTint
                         )
                     }
                 }
@@ -1008,24 +1037,29 @@ private fun ExpressiveSystemIntegrationCard(
                         else -> stringResource(R.string.system_integration_disabled)
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (integration.enabled) semanticTint else colors.secondaryText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
 
             if (settingsAction != null) {
-                IconButton(
+                Surface(
                     onClick = settingsAction,
-                    modifier = Modifier.size(34.dp)
+                    modifier = Modifier.size(34.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Settings,
-                        contentDescription = stringResource(R.string.settings),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp)
-                    )
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = HyperIcons.Tune,
+                            contentDescription = stringResource(R.string.settings),
+                            tint = semanticTint,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                 }
+                Spacer(Modifier.width(6.dp))
             }
 
             Switch(
@@ -1049,21 +1083,11 @@ private fun getUnifiedCategoryLabelRes(category: AppCategory): Int {
 }
 
 private fun getUnifiedCategoryIcon(category: AppCategory, isSelected: Boolean): ImageVector {
-    return if (isSelected) {
-        when (category) {
-            AppCategory.ALL -> Icons.Filled.Apps
-            AppCategory.MUSIC -> Icons.Filled.MusicNote
-            AppCategory.MAPS -> Icons.Filled.Place
-            AppCategory.TIMER -> Icons.Filled.Timer
-            AppCategory.OTHER -> Icons.Filled.Category
-        }
-    } else {
-        when (category) {
-            AppCategory.ALL -> Icons.Outlined.Apps
-            AppCategory.MUSIC -> Icons.Outlined.MusicNote
-            AppCategory.MAPS -> Icons.Outlined.Place
-            AppCategory.TIMER -> Icons.Outlined.Timer
-            AppCategory.OTHER -> Icons.Outlined.Category
-        }
+    return when (category) {
+        AppCategory.ALL -> if (isSelected) HyperIcons.AppLibraryFilled else HyperIcons.AppLibrary
+        AppCategory.MUSIC -> HyperIcons.MusicNote
+        AppCategory.MAPS -> HyperIcons.MapPin
+        AppCategory.TIMER -> HyperIcons.TimerWatch
+        AppCategory.OTHER -> HyperIcons.CategoryGrid
     }
 }

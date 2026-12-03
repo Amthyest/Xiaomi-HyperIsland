@@ -9,19 +9,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
@@ -49,6 +46,8 @@ import com.aakash.Xiaomihyperisland.models.colorscheme.ColorSchemeRole
 import com.aakash.Xiaomihyperisland.models.colorscheme.DynamicColorSchemeResolver
 import com.aakash.Xiaomihyperisland.models.widget.CustomWidgetGlobals
 import com.aakash.Xiaomihyperisland.ui.screens.theme.safeParseColor
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperMonoTextStyle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,7 +83,6 @@ fun SchemeOrCustomColorBottomSheet(
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    // Extract initial HSL for custom picker
     val hsl = FloatArray(3)
     ColorUtils.colorToHSL(initialColor.toArgb(), hsl)
     var hue by remember { mutableFloatStateOf(hsl[0]) }
@@ -98,28 +96,36 @@ fun SchemeOrCustomColorBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            // Header
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 16.dp)
             ) {
-                IconButton(
+                Surface(
                     onClick = onDismiss,
-                    modifier = Modifier.align(Alignment.CenterStart)
+                    modifier = Modifier
+                        .size(40.dp)
+                        .align(Alignment.CenterStart),
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh
                 ) {
-                    Icon(
-                        Icons.Default.Close,
-                        contentDescription = stringResource(R.string.close)
-                    )
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            HyperIcons.Close,
+                            contentDescription = stringResource(R.string.close),
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
 
                 Text(
@@ -153,7 +159,7 @@ fun SchemeOrCustomColorBottomSheet(
                                 onSelectToken("@scheme:${role.tokenKey}")
                                 onDismiss()
                             },
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(16.dp),
                             color = if (isSelected) MaterialTheme.colorScheme.primaryContainer
                             else MaterialTheme.colorScheme.surfaceContainerHigh,
                             modifier = Modifier.fillMaxWidth()
@@ -173,9 +179,9 @@ fun SchemeOrCustomColorBottomSheet(
                                     Box(
                                         modifier = Modifier
                                             .size(28.dp)
-                                            .clip(CircleShape)
+                                            .clip(RoundedCornerShape(9.dp))
                                             .background(parsed)
-                                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(9.dp))
                                     )
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
@@ -187,7 +193,7 @@ fun SchemeOrCustomColorBottomSheet(
                                         )
                                         Text(
                                             text = "@scheme:${role.tokenKey} ($hex)",
-                                            style = MaterialTheme.typography.bodySmall,
+                                            style = HyperMonoTextStyle,
                                             color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                                             else MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -202,7 +208,6 @@ fun SchemeOrCustomColorBottomSheet(
                     }
                 }
             } else {
-                // Custom Color Slider Pickers
                 Text(
                     text = stringResource(R.string.colors_label_hue),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -265,9 +270,9 @@ fun SchemeOrCustomColorBottomSheet(
                     Box(
                         modifier = Modifier
                             .size(48.dp)
-                            .clip(CircleShape)
+                            .clip(RoundedCornerShape(15.dp))
                             .background(customPreviewColor)
-                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(15.dp))
                     )
 
                     Spacer(modifier = Modifier.width(16.dp))
@@ -277,14 +282,17 @@ fun SchemeOrCustomColorBottomSheet(
                             onColorAdded(customPreviewColor)
                             onDismiss()
                         },
-                        modifier = Modifier.weight(1f).height(50.dp)
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(50.dp)
                     ) {
-                        Text(stringResource(R.string.done))
+                        Text(stringResource(R.string.done), fontWeight = FontWeight.Bold)
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(28.dp))
         }
     }
 }

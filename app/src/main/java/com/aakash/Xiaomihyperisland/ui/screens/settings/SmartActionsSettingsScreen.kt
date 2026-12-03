@@ -1,6 +1,7 @@
 package com.aakash.Xiaomihyperisland.ui.screens.settings
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,23 +24,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Android
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Call
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Directions
-import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.LocalShipping
-import androidx.compose.material.icons.outlined.Password
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -51,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -69,8 +58,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
@@ -82,7 +69,11 @@ import com.aakash.Xiaomihyperisland.models.SmartActionType
 import com.aakash.Xiaomihyperisland.models.SmartActionsConfig
 import com.aakash.Xiaomihyperisland.ui.AppInfo
 import com.aakash.Xiaomihyperisland.ui.AppListViewModel
+import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlinx.coroutines.launch
 
 @Composable
@@ -121,108 +112,127 @@ fun SmartActionsSettingsContent(
     onExcludedChange: (String, Boolean) -> Unit,
     onBack: () -> Unit
 ) {
+    val hyperColors = HyperUiTheme.colors
     var showAppPicker by remember { mutableStateOf(false) }
 
     Scaffold(
+        containerColor = hyperColors.background,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.smart_actions_title)) },
+                title = { Text(stringResource(R.string.smart_actions_title), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    FilledTonalIconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                    }
-                }
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back),
+                        onClick = onBack
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = hyperColors.background)
             )
         }
     ) { padding ->
         Column(
             modifier = Modifier
                 .padding(padding)
+                .navigationBarsPadding()
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
             SettingsCard {
                 SettingsSwitchItem(
-                    icon = Icons.Outlined.AutoAwesome,
+                    icon = HyperIcons.SmartSpark,
                     title = stringResource(R.string.setting_smart_actions),
                     subtitle = stringResource(R.string.setting_smart_actions_desc),
                     checked = config.enabled,
-                    onCheckedChange = onEnabledChange
+                    onCheckedChange = onEnabledChange,
+                    tint = hyperColors.purple
                 )
             }
 
             Spacer(Modifier.height(24.dp))
-            SectionTitle(stringResource(R.string.smart_actions_group_detect))
-            Spacer(Modifier.height(12.dp))
+            ExpressiveSectionTitle(
+                text = stringResource(R.string.smart_actions_group_detect),
+                accentColor = hyperColors.blue
+            )
 
             // The type toggles stay editable while the master switch is off; they are just dimmed
             // so it is obvious nothing happens until Smart Actions are enabled.
             SettingsCard(modifier = Modifier.alpha(if (config.enabled) 1f else 0.55f)) {
                 SettingsSwitchItem(
-                    icon = Icons.Outlined.Password,
+                    icon = HyperIcons.VpnKey,
                     title = stringResource(R.string.setting_smart_actions_otp),
                     subtitle = stringResource(R.string.setting_smart_actions_otp_desc),
                     checked = config.otp,
-                    onCheckedChange = { onTypeChange(SmartActionType.OTP, it) }
+                    onCheckedChange = { onTypeChange(SmartActionType.OTP, it) },
+                    tint = hyperColors.blue
                 )
                 SettingsDivider()
                 SettingsSwitchItem(
-                    icon = Icons.Outlined.Link,
+                    icon = HyperIcons.LinkChain,
                     title = stringResource(R.string.setting_smart_actions_url),
                     subtitle = stringResource(R.string.setting_smart_actions_url_desc),
                     checked = config.url,
-                    onCheckedChange = { onTypeChange(SmartActionType.URL, it) }
+                    onCheckedChange = { onTypeChange(SmartActionType.URL, it) },
+                    tint = hyperColors.blue
                 )
                 SettingsDivider()
                 SettingsSwitchItem(
-                    icon = Icons.Outlined.Call,
+                    icon = HyperIcons.CallPhone,
                     title = stringResource(R.string.setting_smart_actions_phone),
                     subtitle = stringResource(R.string.setting_smart_actions_phone_desc),
                     checked = config.phone,
-                    onCheckedChange = { onTypeChange(SmartActionType.PHONE, it) }
+                    onCheckedChange = { onTypeChange(SmartActionType.PHONE, it) },
+                    tint = hyperColors.green
                 )
                 SettingsDivider()
                 SettingsSwitchItem(
-                    icon = Icons.Outlined.LocalShipping,
+                    icon = HyperIcons.DeliveryBox,
                     title = stringResource(R.string.setting_smart_actions_tracking),
                     subtitle = stringResource(R.string.setting_smart_actions_tracking_desc),
                     checked = config.tracking,
-                    onCheckedChange = { onTypeChange(SmartActionType.TRACKING, it) }
+                    onCheckedChange = { onTypeChange(SmartActionType.TRACKING, it) },
+                    tint = hyperColors.orange
                 )
                 SettingsDivider()
                 SettingsSwitchItem(
-                    icon = Icons.Outlined.Directions,
+                    icon = HyperIcons.Directions,
                     title = stringResource(R.string.smart_action_directions),
                     subtitle = stringResource(R.string.setting_smart_actions_navigation_desc),
                     checked = config.navigation,
-                    onCheckedChange = { onTypeChange(SmartActionType.NAVIGATION, it) }
+                    onCheckedChange = { onTypeChange(SmartActionType.NAVIGATION, it) },
+                    tint = hyperColors.blue
                 )
             }
 
             Spacer(Modifier.height(24.dp))
-            SectionTitle(stringResource(R.string.smart_actions_group_privacy))
-            Spacer(Modifier.height(12.dp))
+            ExpressiveSectionTitle(
+                text = stringResource(R.string.smart_actions_group_privacy),
+                accentColor = hyperColors.teal
+            )
 
             // Hiding the OTP code only matters once Smart Actions (and detection of codes) can
             // actually surface a button, so it follows the same dimmed treatment as Detect above.
             SettingsCard(modifier = Modifier.alpha(if (config.enabled) 1f else 0.55f)) {
                 SettingsSwitchItem(
-                    icon = Icons.Outlined.VisibilityOff,
+                    icon = HyperIcons.EyeOff,
                     title = stringResource(R.string.setting_smart_actions_hide_otp),
                     subtitle = stringResource(R.string.setting_smart_actions_hide_otp_desc),
                     checked = config.hideOtpCode,
-                    onCheckedChange = onHideOtpChange
+                    onCheckedChange = onHideOtpChange,
+                    tint = hyperColors.teal
                 )
             }
 
             Spacer(Modifier.height(24.dp))
-            SectionTitle(stringResource(R.string.smart_actions_group_excluded))
-            Spacer(Modifier.height(4.dp))
+            ExpressiveSectionTitle(
+                text = stringResource(R.string.smart_actions_group_excluded),
+                accentColor = hyperColors.red
+            )
             Text(
                 text = stringResource(R.string.smart_actions_excluded_desc),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = hyperColors.secondaryText
             )
             Spacer(Modifier.height(12.dp))
 
@@ -235,7 +245,7 @@ fun SmartActionsSettingsContent(
                     Text(
                         text = stringResource(R.string.smart_actions_excluded_empty),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = hyperColors.secondaryText,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)
                     )
                 } else {
@@ -253,11 +263,19 @@ fun SmartActionsSettingsContent(
             Spacer(Modifier.height(12.dp))
             OutlinedButton(
                 onClick = { showAppPicker = true },
-                modifier = Modifier.fillMaxWidth()
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, hyperColors.divider),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
             ) {
-                Icon(Icons.Outlined.Add, contentDescription = null)
+                Icon(HyperIcons.Add, contentDescription = null, tint = hyperColors.blue)
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.smart_actions_add_excluded_app))
+                Text(
+                    text = stringResource(R.string.smart_actions_add_excluded_app),
+                    color = hyperColors.blue,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
 
             Spacer(Modifier.height(16.dp))
@@ -301,17 +319,19 @@ private fun ExcludeAppPickerSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = HyperUiTheme.colors.surface,
         dragHandle = null
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .navigationBarsPadding()
                 .padding(top = 24.dp)
         ) {
             Text(
                 text = stringResource(R.string.smart_actions_pick_app_title),
                 style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(horizontal = 24.dp)
             )
 
@@ -322,9 +342,9 @@ private fun ExcludeAppPickerSheet(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     placeholder = { Text(stringResource(R.string.smart_actions_pick_app_search)) },
-                    leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                    leadingIcon = { Icon(HyperIcons.Search, contentDescription = null) },
                     trailingIcon = if (searchQuery.isNotEmpty()) {
-                        { IconButton(onClick = { searchQuery = "" }) { Icon(Icons.Outlined.Close, contentDescription = null) } }
+                        { IconButton(onClick = { searchQuery = "" }) { Icon(HyperIcons.Close, contentDescription = null) } }
                     } else null,
                     singleLine = true,
                     shape = RoundedCornerShape(28.dp),
@@ -335,8 +355,8 @@ private fun ExcludeAppPickerSheet(
                         unfocusedIndicatorColor = Color.Transparent,
                         disabledIndicatorColor = Color.Transparent,
                         errorIndicatorColor = Color.Transparent,
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                        focusedContainerColor = HyperUiTheme.colors.inactiveSurface,
+                        unfocusedContainerColor = HyperUiTheme.colors.inactiveSurface
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -394,10 +414,16 @@ private fun PickableAppCard(
     app: AppInfo,
     onClick: () -> Unit
 ) {
+    val hyperColors = HyperUiTheme.colors
     Card(
         onClick = onClick,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
         shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(
+            width = 0.8.dp,
+            color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 72.dp)
@@ -416,19 +442,20 @@ private fun PickableAppCard(
                 Text(
                     text = app.name,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.Medium,
+                    color = hyperColors.primaryText
                 )
                 Text(
                     text = app.packageName,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = hyperColors.secondaryText
                 )
             }
 
             Icon(
-                Icons.Outlined.Add,
+                HyperIcons.Add,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
+                tint = hyperColors.blue
             )
         }
     }
@@ -439,9 +466,15 @@ private fun SettingsCard(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
+    val hyperColors = HyperUiTheme.colors
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
         shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(
+            width = 0.8.dp,
+            color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(vertical = 4.dp)) { content() }
@@ -449,20 +482,11 @@ private fun SettingsCard(
 }
 
 @Composable
-private fun SectionTitle(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.semantics { heading() }
-    )
-}
-
-@Composable
 private fun SettingsDivider() {
+    val hyperColors = HyperUiTheme.colors
     HorizontalDivider(
         modifier = Modifier.padding(horizontal = 20.dp),
-        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+        color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.45f else 0.7f)
     )
 }
 
@@ -472,6 +496,7 @@ private fun ExcludedAppRow(
     app: AppInfo?,
     onRemove: () -> Unit
 ) {
+    val hyperColors = HyperUiTheme.colors
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -485,19 +510,19 @@ private fun ExcludedAppRow(
                 text = app?.name ?: packageName,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
+                color = hyperColors.primaryText
             )
             Text(
                 text = packageName,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = hyperColors.secondaryText
             )
         }
         IconButton(onClick = onRemove) {
             Icon(
-                Icons.Outlined.Close,
+                HyperIcons.Close,
                 contentDescription = stringResource(R.string.cd_smart_actions_remove_excluded),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = hyperColors.secondaryText
             )
         }
     }
@@ -518,12 +543,12 @@ private fun AppIcon(bitmap: Bitmap?, modifier: Modifier = Modifier) {
         Surface(
             modifier = modifier.size(40.dp),
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest
+            color = HyperUiTheme.colors.inactiveSurface
         ) {
             Icon(
-                Icons.Default.Android,
+                HyperIcons.AndroidBot,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = HyperUiTheme.colors.secondaryText,
                 modifier = Modifier.padding(8.dp)
             )
         }

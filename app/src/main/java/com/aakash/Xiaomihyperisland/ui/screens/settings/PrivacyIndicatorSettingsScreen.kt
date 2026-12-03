@@ -3,6 +3,7 @@ package com.aakash.Xiaomihyperisland.ui.screens.settings
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,14 +21,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -40,6 +36,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -57,8 +54,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -67,7 +62,13 @@ import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.data.AppPreferences
 import com.aakash.Xiaomihyperisland.models.PrivacyIndicatorStyle
 import com.aakash.Xiaomihyperisland.service.privacy.PrivacyIndicatorKind
+import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlinx.coroutines.launch
 
 @Composable
@@ -112,16 +113,34 @@ fun PrivacyIndicatorSettingsContent(
 ) {
     var showStyleSheet by remember { mutableStateOf(false) }
     var previewKind by remember { mutableStateOf(PrivacyIndicatorKind.MICROPHONE) }
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
 
     Scaffold(
+        containerColor = hyperColors.background,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.privacy_island_title)) },
+                title = {
+                    Text(
+                        text = stringResource(R.string.privacy_island_title),
+                        fontWeight = FontWeight.Bold,
+                        color = hyperColors.primaryText
+                    )
+                },
                 navigationIcon = {
-                    FilledTonalIconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                    }
-                }
+                    HyperHeaderActionButton(
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back),
+                        onClick = onBack,
+                        modifier = Modifier.padding(start = 8.dp),
+                        tint = hyperColors.primaryText,
+                        containerColor = hyperColors.surface
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = hyperColors.background,
+                    scrolledContainerColor = hyperColors.background
+                )
             )
         }
     ) { padding ->
@@ -130,14 +149,12 @@ fun PrivacyIndicatorSettingsContent(
                 .padding(padding)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp)
+                .padding(horizontal = 16.dp)
         ) {
-            Text(
-                stringResource(R.string.preview),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+            ExpressiveSectionTitle(
+                text = stringResource(R.string.preview),
+                accentColor = hyperColors.teal
             )
-            Spacer(modifier = Modifier.height(16.dp))
 
             PrivacyIslandPreview(
                 kind = previewKind,
@@ -152,46 +169,75 @@ fun PrivacyIndicatorSettingsContent(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center
             ) {
+                val isMic = previewKind == PrivacyIndicatorKind.MICROPHONE
+                val isCam = previewKind == PrivacyIndicatorKind.CAMERA
+                val isBoth = previewKind == PrivacyIndicatorKind.MICROPHONE_AND_CAMERA
+
                 FilterChip(
-                    selected = previewKind == PrivacyIndicatorKind.MICROPHONE,
+                    selected = isMic,
                     onClick = { previewKind = PrivacyIndicatorKind.MICROPHONE },
                     label = { Text(stringResource(R.string.privacy_island_mic_in_use)) },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = Color(0xFFFF9500).copy(alpha = 0.2f),
-                        selectedLabelColor = Color(0xFFFF9500)
+                        containerColor = hyperColors.surface,
+                        labelColor = hyperColors.secondaryText,
+                        selectedContainerColor = hyperColors.orange.copy(alpha = 0.14f),
+                        selectedLabelColor = hyperColors.orange
+                    ),
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = isMic,
+                        borderColor = dividerColor,
+                        selectedBorderColor = hyperColors.orange.copy(alpha = 0.45f)
                     )
                 )
                 Spacer(Modifier.width(8.dp))
                 FilterChip(
-                    selected = previewKind == PrivacyIndicatorKind.CAMERA,
+                    selected = isCam,
                     onClick = { previewKind = PrivacyIndicatorKind.CAMERA },
                     label = { Text(stringResource(R.string.privacy_island_camera_in_use)) },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = Color(0xFF34C759).copy(alpha = 0.2f),
-                        selectedLabelColor = Color(0xFF34C759)
+                        containerColor = hyperColors.surface,
+                        labelColor = hyperColors.secondaryText,
+                        selectedContainerColor = hyperColors.green.copy(alpha = 0.14f),
+                        selectedLabelColor = hyperColors.green
+                    ),
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = isCam,
+                        borderColor = dividerColor,
+                        selectedBorderColor = hyperColors.green.copy(alpha = 0.45f)
                     )
                 )
                 Spacer(Modifier.width(8.dp))
                 FilterChip(
-                    selected = previewKind == PrivacyIndicatorKind.MICROPHONE_AND_CAMERA,
+                    selected = isBoth,
                     onClick = { previewKind = PrivacyIndicatorKind.MICROPHONE_AND_CAMERA },
-                    label = { Text(stringResource(R.string.privacy_island_mic_and_camera)) }
+                    label = { Text(stringResource(R.string.privacy_island_mic_and_camera)) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = hyperColors.surface,
+                        labelColor = hyperColors.secondaryText,
+                        selectedContainerColor = hyperColors.teal.copy(alpha = 0.14f),
+                        selectedLabelColor = hyperColors.teal
+                    ),
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = isBoth,
+                        borderColor = dividerColor,
+                        selectedBorderColor = hyperColors.teal.copy(alpha = 0.45f)
+                    )
                 )
             }
 
-            Spacer(modifier = Modifier.height(28.dp))
-
-            Text(
-                stringResource(R.string.group_configuration),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.semantics { heading() }
+            ExpressiveSectionTitle(
+                text = stringResource(R.string.group_configuration),
+                accentColor = hyperColors.blue
             )
-            Spacer(modifier = Modifier.height(16.dp))
 
             // Configuration Options Card
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                border = BorderStroke(0.8.dp, dividerColor),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -208,7 +254,8 @@ fun PrivacyIndicatorSettingsContent(
                             Text(
                                 text = stringResource(R.string.privacy_island_indicator_style),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium
+                                fontWeight = FontWeight.SemiBold,
+                                color = hyperColors.primaryText
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
@@ -217,19 +264,28 @@ fun PrivacyIndicatorSettingsContent(
                                     PrivacyIndicatorStyle.DOT -> stringResource(R.string.privacy_island_style_dot)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary
+                                color = hyperColors.teal
                             )
                         }
-                        Icon(
-                            imageVector = Icons.Default.ChevronRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Surface(
+                            modifier = Modifier.size(28.dp),
+                            shape = RoundedCornerShape(9.dp),
+                            color = hyperColors.background
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = HyperIcons.ChevronRight,
+                                    contentDescription = null,
+                                    tint = hyperColors.secondaryText,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
                     }
 
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 20.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                        color = dividerColor
                     )
 
                     // Show Text Toggle Row
@@ -243,13 +299,14 @@ fun PrivacyIndicatorSettingsContent(
                             Text(
                                 text = stringResource(R.string.privacy_island_show_text),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium
+                                fontWeight = FontWeight.SemiBold,
+                                color = hyperColors.primaryText
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
                                 text = stringResource(R.string.privacy_island_show_text_desc),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = hyperColors.secondaryText
                             )
                         }
                         Switch(
@@ -260,11 +317,13 @@ fun PrivacyIndicatorSettingsContent(
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             // Always Show Card
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+                border = BorderStroke(0.8.dp, dividerColor),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -272,23 +331,26 @@ fun PrivacyIndicatorSettingsContent(
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Visibility,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    HyperIconBadge(
+                        icon = HyperIcons.Eye,
+                        tint = hyperColors.teal,
+                        size = 40.dp,
+                        iconSize = 20.dp,
+                        cornerRadius = 13.dp
                     )
-                    Spacer(Modifier.width(20.dp))
-                    Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+                    Spacer(Modifier.width(14.dp))
+                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                         Text(
                             text = stringResource(R.string.privacy_island_always_show),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Medium
+                            fontWeight = FontWeight.SemiBold,
+                            color = hyperColors.primaryText
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
                             text = stringResource(R.string.privacy_island_always_show_desc),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = hyperColors.secondaryText
                         )
                     }
                     Switch(
@@ -297,6 +359,8 @@ fun PrivacyIndicatorSettingsContent(
                     )
                 }
             }
+
+            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 
@@ -304,7 +368,8 @@ fun PrivacyIndicatorSettingsContent(
         ModalBottomSheet(
             onDismissRequest = { showStyleSheet = false },
             sheetState = rememberModalBottomSheetState(),
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+            containerColor = hyperColors.surface
         ) {
             Column(
                 modifier = Modifier
@@ -316,6 +381,7 @@ fun PrivacyIndicatorSettingsContent(
                     text = stringResource(R.string.privacy_island_indicator_style),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
+                    color = hyperColors.primaryText,
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
 
@@ -352,10 +418,12 @@ private fun StyleOptionItem(
     selected: Boolean,
     onClick: () -> Unit
 ) {
+    val hyperColors = HyperUiTheme.colors
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
-        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+        color = if (selected) hyperColors.teal.copy(alpha = 0.14f) else Color.Transparent,
+        border = if (selected) BorderStroke(0.8.dp, hyperColors.teal.copy(alpha = 0.45f)) else null,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -367,13 +435,13 @@ private fun StyleOptionItem(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface
+                    color = if (selected) hyperColors.teal else hyperColors.primaryText
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
+                    color = hyperColors.secondaryText
                 )
             }
             RadioButton(
@@ -390,8 +458,12 @@ fun PrivacyIslandPreview(
     style: PrivacyIndicatorStyle,
     showText: Boolean
 ) {
+    val hyperColors = HyperUiTheme.colors
+    val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.cardColors(containerColor = hyperColors.surface),
+        border = BorderStroke(0.8.dp, dividerColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         shape = RoundedCornerShape(24.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -404,7 +476,7 @@ fun PrivacyIslandPreview(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(Color.Black)
+                    .background(HyperColors.IslandSurface)
                     .animateContentSize(
                         animationSpec = spring(
                             dampingRatio = Spring.DampingRatioMediumBouncy,
@@ -448,7 +520,7 @@ private fun SymmetricalPrivacyIslandLayout(
                                     Icon(
                                         painter = painterResource(R.drawable.ic_privacy_mic),
                                         contentDescription = null,
-                                        tint = Color(0xFFFF9500),
+                                        tint = HyperColors.HyperOrange,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
@@ -456,7 +528,7 @@ private fun SymmetricalPrivacyIslandLayout(
                                     Icon(
                                         painter = painterResource(R.drawable.ic_privacy_camera),
                                         contentDescription = null,
-                                        tint = Color(0xFF34C759),
+                                        tint = HyperColors.HyperGreen,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
@@ -477,7 +549,7 @@ private fun SymmetricalPrivacyIslandLayout(
                                         modifier = Modifier
                                             .size(10.dp)
                                             .clip(CircleShape)
-                                            .background(Color(0xFFFF9500))
+                                            .background(HyperColors.HyperOrange)
                                     )
                                 }
                                 PrivacyIndicatorKind.CAMERA -> {
@@ -485,7 +557,7 @@ private fun SymmetricalPrivacyIslandLayout(
                                         modifier = Modifier
                                             .size(10.dp)
                                             .clip(CircleShape)
-                                            .background(Color(0xFF34C759))
+                                            .background(HyperColors.HyperGreen)
                                     )
                                 }
                                 PrivacyIndicatorKind.MICROPHONE_AND_CAMERA -> {
@@ -497,13 +569,13 @@ private fun SymmetricalPrivacyIslandLayout(
                                             modifier = Modifier
                                                 .size(8.dp)
                                                 .clip(CircleShape)
-                                                .background(Color(0xFFFF9500))
+                                                .background(HyperColors.HyperOrange)
                                         )
                                         Box(
                                             modifier = Modifier
                                                 .size(8.dp)
                                                 .clip(CircleShape)
-                                                .background(Color(0xFF34C759))
+                                                .background(HyperColors.HyperGreen)
                                         )
                                     }
                                 }
@@ -519,7 +591,7 @@ private fun SymmetricalPrivacyIslandLayout(
                                 PrivacyIndicatorKind.CAMERA -> stringResource(R.string.privacy_island_camera_in_use)
                                 PrivacyIndicatorKind.MICROPHONE_AND_CAMERA -> stringResource(R.string.privacy_island_mic_and_camera)
                             },
-                            color = Color.White,
+                            color = HyperColors.IslandPrimaryContent,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
                             maxLines = 1
@@ -533,14 +605,14 @@ private fun SymmetricalPrivacyIslandLayout(
                 modifier = Modifier
                     .size(24.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF1E1E1E)),
+                    .background(HyperColors.IslandCard),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
                     modifier = Modifier
                         .size(10.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF0F0F0F))
+                        .background(HyperColors.IslandSurface)
                 )
             }
 

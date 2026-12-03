@@ -25,21 +25,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.Call
-import androidx.compose.material.icons.outlined.ColorLens
-import androidx.compose.material.icons.outlined.DisplaySettings
-import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.TouchApp
-import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -62,6 +50,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.models.NotificationType
+import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.components.SettingsToggleCard
 import com.aakash.Xiaomihyperisland.ui.screens.settings.NavCustomizationScreen
 import com.aakash.Xiaomihyperisland.ui.screens.theme.content.ActionConfigSheet
@@ -75,6 +64,7 @@ import com.aakash.Xiaomihyperisland.ui.screens.theme.content.NotificationTypesCo
 import com.aakash.Xiaomihyperisland.ui.screens.theme.content.ThemeBehaviourContent
 import com.aakash.Xiaomihyperisland.ui.screens.theme.content.safeParseColor
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 
 enum class AppEditorRoute {
     MENU, BEHAVIOR_MENU, BEHAVIOR_ENGINE, BEHAVIOR_ISLAND, BEHAVIOR_TYPES, COLORS, ICONS, CALLS, NAVIGATION, REPLY, ACTIONS
@@ -141,14 +131,11 @@ fun AppThemeEditor(viewModel: ThemeViewModel) {
                     }
                 },
                 navigationIcon = {
-                    FilledTonalIconButton(
-                        onClick = { handleBack() }, // Use the unified back logic
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                        )
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
+                    HyperHeaderActionButton(
+                        onClick = { handleBack() },
+                        icon = HyperIcons.BackArrow,
+                        contentDescription = stringResource(R.string.back)
+                    )
                 },
                 actions = {
                     if (currentRoute == AppEditorRoute.MENU) {
@@ -344,7 +331,7 @@ fun AppEditorMenu(
                     AppEditorRoute.BEHAVIOR_MENU -> CreatorOptionCard(
                         title = stringResource(R.string.engine),
                         subtitle = stringResource(R.string.engine_timeouts_triggers),
-                        icon = Icons.Outlined.DisplaySettings,
+                        icon = HyperIcons.PhoneDevice,
                         shape = shape,
                         selected = isSelected,
                         onClick = { onNavigate(route) }
@@ -352,7 +339,7 @@ fun AppEditorMenu(
                     AppEditorRoute.COLORS -> CreatorOptionCard(
                         title = stringResource(R.string.creator_nav_colors),
                         subtitle = if (viewModel.appHighlightColor != null) stringResource(R.string.creator_sub_colors_custom) else stringResource(R.string.creator_sub_colors_default),
-                        icon = Icons.Outlined.ColorLens,
+                        icon = HyperIcons.ThemePalette,
                         shape = shape,
                         selected = isSelected,
                         onClick = { onNavigate(route) },
@@ -367,7 +354,7 @@ fun AppEditorMenu(
                     AppEditorRoute.ICONS -> CreatorOptionCard(
                         title = stringResource(R.string.creator_nav_icons),
                         subtitle = if (viewModel.appShapeId != null || viewModel.appPaddingPercent != null) stringResource(R.string.creator_sub_icons_custom) else stringResource(R.string.creator_sub_icons_default),
-                        icon = Icons.Outlined.Widgets,
+                        icon = HyperIcons.WidgetBlocks,
                         shape = shape,
                         selected = isSelected,
                         onClick = { onNavigate(route) }
@@ -375,7 +362,7 @@ fun AppEditorMenu(
                     AppEditorRoute.CALLS -> CreatorOptionCard(
                         title = stringResource(R.string.creator_nav_calls),
                         subtitle = stringResource(R.string.creator_sub_calls),
-                        icon = Icons.Outlined.Call,
+                        icon = HyperIcons.CallPhone,
                         shape = shape,
                         selected = isSelected,
                         onClick = { onNavigate(route) }
@@ -383,7 +370,7 @@ fun AppEditorMenu(
                     AppEditorRoute.NAVIGATION -> CreatorOptionCard(
                         title = stringResource(R.string.nav_layout_title),
                         subtitle = stringResource(R.string.nav_layout_desc),
-                        icon = Icons.Outlined.Map,
+                        icon = HyperIcons.MapGrid,
                         shape = shape,
                         selected = isSelected,
                         onClick = { onNavigate(route) }
@@ -391,7 +378,7 @@ fun AppEditorMenu(
                     AppEditorRoute.REPLY -> CreatorOptionCard(
                         title = stringResource(R.string.inline_reply_title),
                         subtitle = stringResource(R.string.customize_inline_reply),
-                        icon = Icons.Outlined.Call,
+                        icon = HyperIcons.ReplyArrow,
                         shape = shape,
                         selected = isSelected,
                         onClick = { onNavigate(route) }
@@ -403,7 +390,7 @@ fun AppEditorMenu(
                             count = viewModel.appActions.size,
                             viewModel.appActions.size
                         ),
-                        icon = Icons.Outlined.TouchApp,
+                        icon = HyperIcons.TouchTap,
                         shape = shape,
                         selected = isSelected,
                         onClick = { onNavigate(route) }
@@ -505,7 +492,7 @@ fun AppNotificationTypesEditor(viewModel: ThemeViewModel) {
         SettingsToggleCard(
             title = stringResource(R.string.override_global_triggers),
             subtitle = stringResource(R.string.override_global_trigger_desc),
-            icon = Icons.Outlined.NotificationsActive,
+            icon = HyperIcons.Notifications,
             checked = isOverride,
             onCheckedChange = { checked ->
                 isOverride = checked
@@ -534,7 +521,7 @@ fun AppNotificationTypesEditor(viewModel: ThemeViewModel) {
                     SettingsToggleCard(
                         title = stringResource(type.labelRes),
                         subtitle = stringResource(R.string.enable_triggers),
-                        icon = Icons.Outlined.TouchApp, // Update this with your specific type icons if desired
+                        icon = HyperIcons.TouchTap, // Update this with your specific type icons if desired
                         checked = activeTypes.contains(type.name),
                         onCheckedChange = { isChecked ->
                             val newSet = if (isChecked) activeTypes + type.name else activeTypes - type.name

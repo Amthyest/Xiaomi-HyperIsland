@@ -13,9 +13,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -34,6 +33,9 @@ import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.models.translator.IslandTemplate
 import com.aakash.Xiaomihyperisland.models.translator.IslandTemplateCatalog
 import com.aakash.Xiaomihyperisland.ui.screens.translators.getTranslatorOutlinedIcon
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
+import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 
 /**
  * The ten official island templates, each previewed by the same [HyperOsIslandPreview] the
@@ -69,16 +71,21 @@ fun IslandTemplateCard(
     modifier: Modifier = Modifier
 ) {
     val sample = rememberIslandTemplateSample(template)
+    val colors = HyperUiTheme.colors
 
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (isSelected) {
-                MaterialTheme.colorScheme.primaryContainer
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
             } else {
                 MaterialTheme.colorScheme.surfaceContainer
             }
+        ),
+        border = BorderStroke(
+            width = if (isSelected) 1.5.dp else 0.8.dp,
+            color = if (isSelected) MaterialTheme.colorScheme.primary else colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)
         ),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -89,20 +96,12 @@ fun IslandTemplateCard(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    modifier = Modifier.size(36.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = getTranslatorOutlinedIcon(template.iconName),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
+                HyperIconBadge(
+                    icon = getTranslatorOutlinedIcon(template.iconName),
+                    tint = if (isSelected) MaterialTheme.colorScheme.primary else colors.purple,
+                    size = 40.dp,
+                    iconSize = 20.dp
+                )
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -119,9 +118,10 @@ fun IslandTemplateCard(
                 if (isSelected) {
                     Spacer(Modifier.width(8.dp))
                     Icon(
-                        Icons.Default.Check,
+                        HyperIcons.CheckCircle,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
