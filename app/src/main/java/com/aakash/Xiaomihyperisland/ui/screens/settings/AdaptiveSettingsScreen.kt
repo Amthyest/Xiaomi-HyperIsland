@@ -3,15 +3,19 @@ package com.aakash.Xiaomihyperisland.ui.screens.settings
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -57,6 +61,7 @@ import kotlinx.coroutines.launch
 enum class SettingsDestination {
     ROOT,
     // Level 1 (opened from InfoScreen)
+    APPEARANCE,
     GLOBAL_SETTINGS,
     FLOATING_SETUP,
     BEHAVIOR,
@@ -96,7 +101,8 @@ private val SETTINGS_SIDE_BY_SIDE_MIN_WIDTH = 720.dp
 fun AdaptiveSettingsScreen(
     showRootBackButton: Boolean = true,
     onExit: () -> Unit = {},
-    onDetailVisibilityChange: (Boolean) -> Unit = {}
+    onDetailVisibilityChange: (Boolean) -> Unit = {},
+    scrollToTopTrigger: Int = 0
 ) {
     val context = LocalContext.current
     val backupManager = remember(context) {
@@ -241,7 +247,10 @@ fun AdaptiveSettingsScreen(
                                 .graphicsLayer {
                                     if (!canShowSideBySideDetail) {
                                         alpha = 1f - detailProgress
-                                        translationX = -detailProgress * size.width * 0.15f
+                                        translationX = -detailProgress * size.width * 0.22f
+                                        val bgScale = 1f - detailProgress * 0.045f
+                                        scaleX = bgScale
+                                        scaleY = bgScale
                                     }
                                 }
                         ) {
@@ -292,7 +301,8 @@ fun AdaptiveSettingsScreen(
                                             destination = SettingsDestination.ROOT,
                                             selectedChild = selectedChildOfLeft,
                                             showRootBackButton = showRootBackButton,
-                                            rootBottomPadding = if (!showRootBackButton && !isExpanded) 104.dp else 32.dp,
+                                            rootBottomPadding = if (!showRootBackButton && !isExpanded) 120.dp else 32.dp,
+                                            rootScrollToTopTrigger = scrollToTopTrigger,
                                             backupManager = backupManager,
                                             pendingBackupData = pendingBackupData,
                                             onBackupLoaded = { backup ->
@@ -427,7 +437,10 @@ fun AdaptiveSettingsScreen(
                             .fillMaxSize()
                             .graphicsLayer {
                                 alpha = detailProgress
-                                translationX = (1f - detailProgress) * size.width * 0.2f
+                                translationX = (1f - detailProgress) * size.width * 0.35f
+                                val fgScale = 0.96f + detailProgress * 0.04f
+                                scaleX = fgScale
+                                scaleY = fgScale
                             }
                     ) {
                         SettingsDetailPaneSurface(useRoundedCorners = isExpanded) {
@@ -435,11 +448,22 @@ fun AdaptiveSettingsScreen(
                                 targetState = renderedRightDestination,
                                 transitionSpec = {
                                     if (isMovingForward) {
-                                        (fadeIn(tween(200)) + slideInHorizontally(tween(220)) { it / 3 })
-                                            .togetherWith(fadeOut(tween(140)) + slideOutHorizontally(tween(180)) { -it / 4 })
+                                        (fadeIn(tween(260, easing = FastOutSlowInEasing)) +
+                                            slideInHorizontally(tween(300, easing = FastOutSlowInEasing)) { it / 2 } +
+                                            scaleIn(initialScale = 0.96f, animationSpec = tween(300, easing = FastOutSlowInEasing)))
+                                            .togetherWith(
+                                                fadeOut(tween(180)) +
+                                                    slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { -it / 4 } +
+                                                    scaleOut(targetScale = 0.96f, animationSpec = tween(260))
+                                            )
                                     } else {
-                                        (fadeIn(tween(200)) + slideInHorizontally(tween(220)) { -it / 4 })
-                                            .togetherWith(fadeOut(tween(140)) + slideOutHorizontally(tween(180)) { it / 3 })
+                                        (fadeIn(tween(260, easing = FastOutSlowInEasing)) +
+                                            slideInHorizontally(tween(300, easing = FastOutSlowInEasing)) { -it / 4 } +
+                                            scaleIn(initialScale = 0.96f, animationSpec = tween(300, easing = FastOutSlowInEasing)))
+                                            .togetherWith(
+                                                fadeOut(tween(180)) +
+                                                    slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { it / 2 }
+                                            )
                                     }
                                 },
                                 label = "SettingsCompactDetailTransition"
@@ -500,7 +524,13 @@ private fun SettingsDetailPaneSurface(
                 .fillMaxSize()
                 .clip(shape),
             shape = shape,
-            color = baseColorScheme.surfaceContainerLow
+            color = baseColorScheme.surfaceContainerLow,
+            border = if (useRoundedCorners) {
+                BorderStroke(
+                    0.8.dp,
+                    HyperUiTheme.colors.divider.copy(alpha = if (isDark) 0.4f else 0.75f)
+                )
+            } else null
         ) {
             content()
         }
@@ -513,6 +543,7 @@ private fun RenderSettingsDestination(
     selectedChild: SettingsDestination?,
     showRootBackButton: Boolean,
     rootBottomPadding: androidx.compose.ui.unit.Dp = 32.dp,
+    rootScrollToTopTrigger: Int = 0,
     backupManager: BackupManager,
     pendingBackupData: HyperBridgeBackup?,
     onBackupLoaded: (HyperBridgeBackup) -> Unit,
@@ -530,6 +561,8 @@ private fun RenderSettingsDestination(
                 showBackButton = showRootBackButton,
                 selectedItemKey = selectedChild?.name,
                 bottomContentPadding = rootBottomPadding,
+                scrollToTopTrigger = rootScrollToTopTrigger,
+                onAppearanceClick = { onNavigate(SettingsDestination.APPEARANCE) },
                 onGlobalSettingsClick = { onNavigate(SettingsDestination.GLOBAL_SETTINGS) },
                 onFloatingSetupClick = { onNavigate(SettingsDestination.FLOATING_SETUP) },
                 onBehaviorClick = { onNavigate(SettingsDestination.BEHAVIOR) },
@@ -540,6 +573,10 @@ private fun RenderSettingsDestination(
                 onBugReportClick = { onNavigate(SettingsDestination.BUG_REPORT) },
                 onHistoryClick = { onNavigate(SettingsDestination.HISTORY) }
             )
+        }
+
+        SettingsDestination.APPEARANCE -> {
+            AppearanceSettingsScreen(onBack = onBack)
         }
 
         SettingsDestination.GLOBAL_SETTINGS -> {

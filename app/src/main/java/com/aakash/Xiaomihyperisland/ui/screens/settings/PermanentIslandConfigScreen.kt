@@ -15,14 +15,16 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -35,11 +37,13 @@ import androidx.compose.ui.unit.dp
 import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.data.AppPreferences
 import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
+import com.aakash.Xiaomihyperisland.ui.components.HyperSlider
 import com.aakash.Xiaomihyperisland.ui.components.PermanentIslandPreview
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @Composable
 fun PermanentIslandConfigScreen(
@@ -88,13 +92,10 @@ fun PermanentIslandConfigContent(
     onBack: () -> Unit
 ) {
     val hyperColors = HyperUiTheme.colors
-    var sliderValue by androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
-    var isDragging by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var previewWidth by remember { mutableIntStateOf(islandWidth) }
 
-    androidx.compose.runtime.LaunchedEffect(islandWidth) {
-        if (!isDragging) {
-            sliderValue = islandWidth.toFloat()
-        }
+    LaunchedEffect(islandWidth) {
+        previewWidth = islandWidth
     }
 
     Scaffold(
@@ -125,7 +126,7 @@ fun PermanentIslandConfigContent(
                 .padding(16.dp)
                 .fillMaxSize()
         ) {
-            PermanentIslandPreview(islandWidthValue = if (isDragging) sliderValue.toInt() else islandWidth)
+            PermanentIslandPreview(islandWidthValue = previewWidth)
 
             Spacer(Modifier.height(24.dp))
 
@@ -167,17 +168,15 @@ fun PermanentIslandConfigContent(
                             fontWeight = FontWeight.Medium,
                             color = hyperColors.primaryText
                         )
-                        Slider(
-                            value = sliderValue,
+                        HyperSlider(
+                            value = islandWidth.toFloat(),
                             onValueChange = { value ->
-                                isDragging = true
-                                sliderValue = value
-                                onWidthChange(value.toInt())
+                                val rounded = value.roundToInt().coerceIn(0, 20)
+                                previewWidth = rounded
+                                onWidthChange(rounded)
                             },
-                            onValueChangeFinished = {
-                                isDragging = false
-                            },
-                            valueRange = 0f..20f
+                            valueRange = 0f..20f,
+                            hapticStep = 1f
                         )
                         Spacer(Modifier.height(16.dp))
                         Row(

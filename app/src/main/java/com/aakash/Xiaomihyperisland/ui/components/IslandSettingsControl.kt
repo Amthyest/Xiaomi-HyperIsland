@@ -22,6 +22,7 @@ import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
+import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics
 
 val timeoutSteps = listOf(
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 45,
@@ -38,6 +39,7 @@ fun IslandSettingsControl(
     onUpdate: (IslandConfig) -> Unit
 ) {
     val colors = HyperUiTheme.colors
+    val haptics = LocalHyperHaptics.current
     val isOverridden = config.isFloat != null
     val displayConfig = if (isOverridden) config else (defaultConfig ?: config)
 
@@ -78,6 +80,7 @@ fun IslandSettingsControl(
                     Switch(
                         checked = isTimeoutEnabled,
                         onCheckedChange = { enabled ->
+                            haptics.toggle(enabled)
                             val newTimeout = if (enabled) 5 else 0
                             val currentIsFloat = config.isFloat ?: defaultConfig?.isFloat ?: true
                             onUpdate(config.copy(timeout = newTimeout, isFloat = currentIsFloat))
@@ -105,17 +108,14 @@ fun IslandSettingsControl(
                             )
                         }
 
-                        val currentIndex = timeoutSteps.indexOf(currentTimeout).coerceAtLeast(0).toFloat()
-
-                        Slider(
-                            value = currentIndex,
-                            onValueChange = { index ->
-                                val selectedSeconds = timeoutSteps[index.toInt()]
+                        HyperSteppedSlider(
+                            values = timeoutSteps,
+                            selectedValue = currentTimeout,
+                            fallbackIndex = 0,
+                            onValueSelected = { selectedSeconds ->
                                 val currentIsFloat = config.isFloat ?: defaultConfig?.isFloat ?: true
                                 onUpdate(config.copy(timeout = selectedSeconds, isFloat = currentIsFloat))
-                            },
-                            valueRange = 0f..(timeoutSteps.size - 1).toFloat(),
-                            steps = timeoutSteps.size - 2
+                            }
                         )
 
                         Text(
@@ -159,7 +159,10 @@ fun IslandSettingsControl(
                     Spacer(Modifier.width(12.dp))
                     Switch(
                         checked = isFloatEnabled,
-                        onCheckedChange = { onUpdate(config.copy(isFloat = it)) }
+                        onCheckedChange = {
+                            haptics.toggle(it)
+                            onUpdate(config.copy(isFloat = it))
+                        }
                     )
                 }
 
@@ -183,16 +186,13 @@ fun IslandSettingsControl(
                             )
                         }
 
-                        val currentIndexPop = timePopUpSteps.indexOf(currentFloatTimeout).coerceAtLeast(1).toFloat()
-
-                        Slider(
-                            value = currentIndexPop,
-                            onValueChange = { index ->
-                                val selectedSeconds = timePopUpSteps[index.toInt()]
+                        HyperSteppedSlider(
+                            values = timePopUpSteps,
+                            selectedValue = currentFloatTimeout,
+                            fallbackIndex = 1,
+                            onValueSelected = { selectedSeconds ->
                                 onUpdate(config.copy(floatTimeout = selectedSeconds))
-                            },
-                            valueRange = 0f..(timePopUpSteps.size - 1).toFloat(),
-                            steps = timePopUpSteps.size - 2
+                            }
                         )
                         Text(
                             text = stringResource(R.string.setting_float_timeout_desc),
@@ -320,9 +320,15 @@ fun SettingsToggleCard(
     onCheckedChange: (Boolean) -> Unit
 ) {
     val colors = HyperUiTheme.colors
+    val haptics = LocalHyperHaptics.current
     val tint = if (checked && enabled) MaterialTheme.colorScheme.primary else colors.secondaryText
     Card(
-        onClick = { if (enabled) onCheckedChange(!checked) },
+        onClick = {
+            if (enabled) {
+                haptics.toggle(!checked)
+                onCheckedChange(!checked)
+            }
+        },
         enabled = enabled,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)),
@@ -345,7 +351,14 @@ fun SettingsToggleCard(
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.width(12.dp))
-            Switch(checked = checked, enabled = enabled, onCheckedChange = onCheckedChange)
+            Switch(
+                checked = checked,
+                enabled = enabled,
+                onCheckedChange = { next ->
+                    haptics.toggle(next)
+                    onCheckedChange(next)
+                }
+            )
         }
     }
 }

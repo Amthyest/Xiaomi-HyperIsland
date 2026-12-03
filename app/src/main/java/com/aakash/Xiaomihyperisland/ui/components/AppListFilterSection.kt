@@ -51,6 +51,7 @@ import com.aakash.Xiaomihyperisland.ui.AppCategory
 import com.aakash.Xiaomihyperisland.ui.SortOption
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
+import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics
 
 @Composable
 fun AppListFilterSection(
@@ -68,6 +69,7 @@ fun AppListFilterSection(
     val focusManager = LocalFocusManager.current
     val categories = AppCategory.entries.toTypedArray()
     val colors = HyperUiTheme.colors
+    val haptics = LocalHyperHaptics.current
 
     Column(modifier = Modifier.fillMaxWidth()) {
         // 1. Sleek Capsule Search & Sort Bar
@@ -132,7 +134,10 @@ fun AppListFilterSection(
                     }
                     if (searchQuery.isNotEmpty()) {
                         IconButton(
-                            onClick = { onSearchChange("") },
+                            onClick = {
+                                haptics.tap()
+                                onSearchChange("")
+                            },
                             modifier = Modifier.size(32.dp)
                         ) {
                             Icon(
@@ -150,6 +155,7 @@ fun AppListFilterSection(
             val isZa = sortOption == SortOption.NAME_ZA
             Surface(
                 onClick = {
+                    haptics.tap()
                     onSortChange(if (isZa) SortOption.NAME_AZ else SortOption.NAME_ZA)
                 },
                 modifier = Modifier.size(48.dp),
@@ -228,6 +234,7 @@ private fun HyperCategoryPill(
     onClick: () -> Unit
 ) {
     val colors = HyperUiTheme.colors
+    val haptics = LocalHyperHaptics.current
     val containerColor by animateColorAsState(
         targetValue = if (selected) accentColor.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceContainer,
         animationSpec = tween(180),
@@ -239,7 +246,7 @@ private fun HyperCategoryPill(
         label = "PillFg"
     )
     val borderColor by animateColorAsState(
-        targetValue = if (selected) accentColor.copy(alpha = 0.45f) else colors.divider.copy(alpha = if (colors.isDark) 0.5f else 0.75f),
+        targetValue = if (selected) accentColor.copy(alpha = 0.45f) else colors.divider.copy(alpha = if (colors.isDark) 0.5f else 0.85f),
         animationSpec = tween(180),
         label = "PillBorder"
     )
@@ -248,7 +255,10 @@ private fun HyperCategoryPill(
         modifier = Modifier
             .height(38.dp)
             .clip(RoundedCornerShape(13.dp))
-            .clickable(onClick = onClick)
+            .clickable(onClick = {
+                haptics.tap()
+                onClick()
+            })
             .semantics { role = Role.RadioButton },
         shape = RoundedCornerShape(13.dp),
         color = containerColor,

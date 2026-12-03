@@ -1,5 +1,10 @@
 package com.aakash.Xiaomihyperisland.ui.screens.home
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -19,9 +24,11 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +42,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,13 +63,16 @@ import com.aakash.Xiaomihyperisland.ui.SystemIntegrationInfo
 import com.aakash.Xiaomihyperisland.ui.components.AllAppsConfigBottomSheet
 import com.aakash.Xiaomihyperisland.ui.components.AppListFilterSection
 import com.aakash.Xiaomihyperisland.ui.components.AppListItem
+import com.aakash.Xiaomihyperisland.ui.components.HyperAppLogo
 import com.aakash.Xiaomihyperisland.ui.components.EmptyState
 import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
 import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.components.SystemIntegrationListItem
+import com.aakash.Xiaomihyperisland.ui.components.rememberHyperFlingBehavior
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
+import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -73,9 +84,11 @@ fun LibraryPage(
     onConfig: (AppInfo) -> Unit,
     onSystemConfig: (SystemIntegrationInfo) -> Unit,
     onSettingsClick: () -> Unit = {},
-    showSettingsButton: Boolean = false
+    showSettingsButton: Boolean = false,
+    scrollToTopTrigger: Int = 0
 ) {
     val colors = HyperUiTheme.colors
+    val haptics = LocalHyperHaptics.current
     val searchQuery = viewModel.librarySearch.collectAsState().value
     val selectedCategory = viewModel.libraryCategory.collectAsState().value
     val sortOption = viewModel.librarySort.collectAsState().value
@@ -85,6 +98,14 @@ fun LibraryPage(
 
     val isRefreshing = isLoading && apps.isNotEmpty()
     val pullState = rememberPullToRefreshState()
+    val listState = rememberLazyListState()
+    val flingBehavior = rememberHyperFlingBehavior()
+
+    LaunchedEffect(scrollToTopTrigger) {
+        if (scrollToTopTrigger > 0) {
+            listState.animateScrollToItem(0)
+        }
+    }
 
     var showAllAppsConfigSheet by remember { mutableStateOf(false) }
     val areAllAppsBridged by viewModel.areAllLibraryAppsBridged.collectAsState()
@@ -99,10 +120,9 @@ fun LibraryPage(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_logo_foreground),
-                            contentDescription = null,
-                            modifier = Modifier.size(34.dp)
+                        HyperAppLogo(
+                            size = 34.dp,
+                            cornerRadius = 10.dp
                         )
                         Text(
                             text = stringResource(R.string.tab_library),
@@ -158,6 +178,17 @@ fun LibraryPage(
                 onSystemSelected = viewModel::selectLibrarySystem
             )
 
+            AnimatedVisibility(
+                visible = listState.canScrollBackward,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                HorizontalDivider(
+                    thickness = 0.8.dp,
+                    color = colors.divider.copy(alpha = if (colors.isDark) 0.4f else 0.7f)
+                )
+            }
+
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -196,19 +227,31 @@ fun LibraryPage(
                             )
                         }
                     } else {
+                        val itemPlacementSpec = remember {
+                            spring<androidx.compose.ui.unit.IntOffset>(
+                                stiffness = Spring.StiffnessMediumLow,
+                                dampingRatio = Spring.DampingRatioNoBouncy
+                            )
+                        }
                         LazyColumn(
+                            state = listState,
+                            flingBehavior = flingBehavior,
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(bottom = 112.dp)
+                            contentPadding = PaddingValues(bottom = 128.dp)
                         ) {
                             if (apps.isNotEmpty()) {
-                                item(key = "toggle_all_apps") {
+                                item(key = "toggle_all_apps", contentType = "toggle_all") {
                                     Surface(
                                         modifier = Modifier
-                                            .animateItem()
+                                            .animateItem(placementSpec = itemPlacementSpec)
                                             .fillMaxWidth()
                                             .padding(horizontal = 16.dp, vertical = 6.dp)
                                             .clip(RoundedCornerShape(22.dp))
-                                            .clickable { viewModel.toggleAllLibraryApps(!areAllAppsBridged) },
+                                            .clickable {
+                                                val next = !areAllAppsBridged
+                                                haptics.toggle(next)
+                                                viewModel.toggleAllLibraryApps(next)
+                                            },
                                         shape = RoundedCornerShape(22.dp),
                                         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
                                         border = BorderStroke(0.9.dp, colors.blue.copy(alpha = 0.35f))
@@ -247,7 +290,10 @@ fun LibraryPage(
                                             }
 
                                             Surface(
-                                                onClick = { showAllAppsConfigSheet = true },
+                                                onClick = {
+                                                    haptics.tap()
+                                                    showAllAppsConfigSheet = true
+                                                },
                                                 modifier = Modifier.size(38.dp),
                                                 shape = RoundedCornerShape(12.dp),
                                                 color = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -267,6 +313,7 @@ fun LibraryPage(
                                             Switch(
                                                 checked = areAllAppsBridged,
                                                 onCheckedChange = { isChecked ->
+                                                    haptics.toggle(isChecked)
                                                     viewModel.toggleAllLibraryApps(isChecked)
                                                 }
                                             )
@@ -275,7 +322,7 @@ fun LibraryPage(
                                 }
                             }
                             if (hasSystemContent) {
-                                item(key = "system_header") {
+                                item(key = "system_header", contentType = "section_header") {
                                     Box(modifier = Modifier.padding(horizontal = 16.dp)) {
                                         ExpressiveSectionTitle(
                                             text = stringResource(R.string.system_integrations),
@@ -283,8 +330,12 @@ fun LibraryPage(
                                         )
                                     }
                                 }
-                                items(systemIntegrations, key = { "system_${it.id.name}" }) { integration ->
-                                    Box(modifier = Modifier.animateItem()) {
+                                items(
+                                    items = systemIntegrations,
+                                    key = { "system_${it.id.name}" },
+                                    contentType = { "system_item" }
+                                ) { integration ->
+                                    Box(modifier = Modifier.animateItem(placementSpec = itemPlacementSpec)) {
                                         SystemIntegrationListItem(
                                             integration = integration,
                                             onToggle = { viewModel.toggleSystemIntegration(integration.id, it) },
@@ -296,7 +347,7 @@ fun LibraryPage(
                                 }
                             }
                             if (hasSystemContent && apps.isNotEmpty()) {
-                                item(key = "apps_header") {
+                                item(key = "apps_header", contentType = "section_header") {
                                     Box(modifier = Modifier.padding(horizontal = 16.dp)) {
                                         ExpressiveSectionTitle(
                                             text = stringResource(R.string.apps_section_header),
@@ -305,8 +356,12 @@ fun LibraryPage(
                                     }
                                 }
                             }
-                            items(apps, key = { it.packageName }) { app ->
-                                Box(modifier = Modifier.animateItem()) {
+                            items(
+                                items = apps,
+                                key = { it.packageName },
+                                contentType = { "app_item" }
+                            ) { app ->
+                                Box(modifier = Modifier.animateItem(placementSpec = itemPlacementSpec)) {
                                     AppListItem(
                                         app = app,
                                         onToggle = { viewModel.toggleApp(app.packageName, it) },

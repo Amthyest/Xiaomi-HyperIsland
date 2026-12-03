@@ -34,6 +34,7 @@ import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperMonoTextStyle
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
+import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics
 
 @Composable
 fun AppListItem(
@@ -42,10 +43,11 @@ fun AppListItem(
     onSettingsClick: () -> Unit
 ) {
     val colors = HyperUiTheme.colors
+    val haptics = LocalHyperHaptics.current
     val cardBorder = if (app.isBridged) {
-        colors.blue.copy(alpha = 0.35f)
+        colors.blue.copy(alpha = 0.38f)
     } else {
-        colors.divider.copy(alpha = if (colors.isDark) 0.45f else 0.7f)
+        colors.divider.copy(alpha = if (colors.isDark) 0.45f else 0.85f)
     }
 
     Surface(
@@ -53,7 +55,10 @@ fun AppListItem(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
             .clip(RoundedCornerShape(20.dp))
-            .clickable { onSettingsClick() },
+            .clickable {
+                haptics.tap()
+                onSettingsClick()
+            },
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         border = BorderStroke(0.8.dp, cardBorder)
@@ -147,7 +152,10 @@ fun AppListItem(
 
             if (app.isInstalled) {
                 Surface(
-                    onClick = onSettingsClick,
+                    onClick = {
+                        haptics.tap()
+                        onSettingsClick()
+                    },
                     modifier = Modifier.size(38.dp),
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -166,7 +174,10 @@ fun AppListItem(
 
             Switch(
                 checked = app.isBridged,
-                onCheckedChange = onToggle
+                onCheckedChange = { checked ->
+                    haptics.toggle(checked)
+                    onToggle(checked)
+                }
             )
         }
     }

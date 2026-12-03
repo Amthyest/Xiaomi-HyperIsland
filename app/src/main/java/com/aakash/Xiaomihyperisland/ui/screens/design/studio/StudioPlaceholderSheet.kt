@@ -58,7 +58,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
@@ -96,6 +95,7 @@ import com.aakash.Xiaomihyperisland.models.widget.PreviewPlaceholderConfig
 import com.aakash.Xiaomihyperisland.ui.screens.theme.safeParseColor
 import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
 import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
+import com.aakash.Xiaomihyperisland.ui.components.HyperSlider
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlin.math.roundToInt
@@ -1472,10 +1472,11 @@ private fun PlaceholderInlineSlider(
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold
         )
-        Slider(
+        HyperSlider(
             value = value.toFloat(),
             onValueChange = { onValueChange(it.roundToInt().coerceIn(0, 100)) },
-            valueRange = 0f..100f
+            valueRange = 0f..100f,
+            hapticStep = 5f
         )
     }
 }

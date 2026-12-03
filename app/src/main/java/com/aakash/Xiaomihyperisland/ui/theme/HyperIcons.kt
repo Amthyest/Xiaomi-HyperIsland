@@ -2254,6 +2254,19 @@ object HyperIcons {
             })
         }
     }
+
+    val Favorite: ImageVector by lazy {
+        vector("HyperFavorite") {
+            strokePath({
+                moveTo(12f, 20f)
+                curveTo(12f, 20f, 4.2f, 14.6f, 4.2f, 9.2f)
+                arcTo(4.3f, 4.3f, 0f, false, true, 12f, 6.7f)
+                arcTo(4.3f, 4.3f, 0f, false, true, 19.8f, 9.2f)
+                curveTo(19.8f, 14.6f, 12f, 20f, 12f, 20f)
+                close()
+            })
+        }
+    }
 }
 
 /**

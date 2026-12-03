@@ -11,12 +11,23 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +42,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -39,6 +51,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.Button
@@ -54,7 +73,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -92,19 +110,29 @@ import com.aakash.Xiaomihyperisland.models.IslandLimitMode
 import com.aakash.Xiaomihyperisland.models.NotificationType
 import com.aakash.Xiaomihyperisland.ui.components.EngineOptionCard
 import com.aakash.Xiaomihyperisland.ui.components.EnginePreview
+import com.aakash.Xiaomihyperisland.ui.components.HyperAppLogo
 import com.aakash.Xiaomihyperisland.ui.components.HyperCoverImage
+import com.aakash.Xiaomihyperisland.ui.components.HyperSlider
+import com.aakash.Xiaomihyperisland.ui.components.HyperSteppedSlider
 import com.aakash.Xiaomihyperisland.ui.components.PermanentIslandPreview
 import com.aakash.Xiaomihyperisland.ui.components.formatSeconds
+import com.aakash.Xiaomihyperisland.ui.components.splashLogoTarget
 import com.aakash.Xiaomihyperisland.ui.components.timeoutSteps
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
 import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
+import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics
 import com.aakash.Xiaomihyperisland.util.DeviceUtils
 import com.aakash.Xiaomihyperisland.util.isNotificationServiceEnabled
 import com.aakash.Xiaomihyperisland.util.isPostNotificationsEnabled
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -126,9 +154,10 @@ fun OnboardingScreen(onFinish: () -> Unit) {
     val totalPages = if (needsShizuku) 18 else 17
     val pagerState = rememberPagerState(pageCount = { totalPages })
     val scope = rememberCoroutineScope()
+    var isCompletingSetup by remember { mutableStateOf(false) }
 
     // Handle Hardware Back Button
-    BackHandler(enabled = pagerState.currentPage > 1) {
+    BackHandler(enabled = pagerState.currentPage > 1 && !isCompletingSetup) {
         scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) }
     }
 
@@ -164,24 +193,92 @@ fun OnboardingScreen(onFinish: () -> Unit) {
     }
 
     val hyperColors = HyperUiTheme.colors
+    val haptics = LocalHyperHaptics.current
 
-    Scaffold(
-        containerColor = hyperColors.background,
-        topBar = {
-            if (pagerState.currentPage > 0) {
-                LinearProgressIndicator(
-                    progress = { pagerState.currentPage.toFloat() / (totalPages - 1).coerceAtLeast(1).toFloat() },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 12.dp)
-                        .height(5.dp)
-                        .clip(CircleShape),
-                    color = hyperColors.brand,
-                    trackColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.4f else 0.7f),
-                    strokeCap = StrokeCap.Round
-                )
-            }
-        },
+    val rawProgress = if (isCompletingSetup) {
+        1f
+    } else {
+        pagerState.currentPage.toFloat() / (totalPages - 1).coerceAtLeast(1).toFloat()
+    }
+    val animatedProgress by animateFloatAsState(
+        targetValue = rawProgress,
+        animationSpec = tween(durationMillis = 520, easing = FastOutSlowInEasing),
+        label = "OnboardingStepProgress"
+    )
+    val midLimeGreen = remember { Color(0xFF9CCC65) }
+    val targetBarColor = remember(rawProgress, hyperColors) {
+        if (rawProgress < 0.45f) {
+            lerp(hyperColors.brand, midLimeGreen, (rawProgress / 0.45f).coerceIn(0f, 1f))
+        } else {
+            lerp(midLimeGreen, hyperColors.success, ((rawProgress - 0.45f) / 0.55f).coerceIn(0f, 1f))
+        }
+    }
+    val animatedBarColor by animateColorAsState(
+        targetValue = targetBarColor,
+        animationSpec = tween(durationMillis = 760, easing = FastOutSlowInEasing),
+        label = "OnboardingProgressGreenShift"
+    )
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            containerColor = hyperColors.background,
+            topBar = {
+                if (pagerState.currentPage > 0) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .statusBarsPadding()
+                            .padding(horizontal = 24.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                HyperAppLogo(size = 24.dp, cornerRadius = 7.dp)
+                                Text(
+                                    text = stringResource(
+                                        R.string.onboarding_step_fmt,
+                                        pagerState.currentPage,
+                                        (totalPages - 1).coerceAtLeast(1)
+                                    ),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = hyperColors.primaryText
+                                )
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = animatedBarColor.copy(alpha = if (hyperColors.isDark) 0.18f else 0.14f)
+                            ) {
+                                Text(
+                                    text = "${(animatedProgress * 100f).roundToInt()}%",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = animatedBarColor,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+
+                        LinearProgressIndicator(
+                            progress = { animatedProgress },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(8.dp)
+                                .clip(CircleShape),
+                            color = animatedBarColor,
+                            trackColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.42f else 0.72f),
+                            strokeCap = StrokeCap.Round
+                        )
+                    }
+                }
+            },
         bottomBar = {
             Row(
                 modifier = Modifier
@@ -260,17 +357,24 @@ fun OnboardingScreen(onFinish: () -> Unit) {
 
                     Button(
                         onClick = {
-                            if (isLastPage) onFinish()
-                            else scope.launch { pagerState.animateScrollToPage(currentPage + 1) }
+                            if (isLastPage) {
+                                if (!isCompletingSetup) {
+                                    haptics.confirm()
+                                    isCompletingSetup = true
+                                }
+                            } else {
+                                haptics.tap()
+                                scope.launch { pagerState.animateScrollToPage(currentPage + 1) }
+                            }
                         },
                         modifier = Modifier
                             .weight(1f)
                             .height(56.dp),
-                        enabled = canProceed,
+                        enabled = canProceed && !isCompletingSetup,
                         shape = RoundedCornerShape(18.dp),
                         contentPadding = PaddingValues(0.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isLastPage) hyperColors.brand else hyperColors.blue,
+                            containerColor = if (isLastPage) animatedBarColor else hyperColors.blue,
                             contentColor = HyperColors.HyperWhite
                         )
                     ) {
@@ -321,6 +425,190 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     15 -> AutoHideConfigPage(prefs)
                     16 -> PermanentIslandConfigPage(prefs)
                 }
+            }
+        }
+    }
+
+        AnimatedVisibility(
+            visible = isCompletingSetup,
+            enter = fadeIn(tween(260)),
+            exit = fadeOut(tween(200))
+        ) {
+            OnboardingCompletionOverlay(onCompleted = onFinish)
+        }
+    }
+}
+
+@Composable
+private fun OnboardingCompletionOverlay(
+    onCompleted: () -> Unit
+) {
+    val hyperColors = HyperUiTheme.colors
+    val badgeScale = remember { Animatable(0f) }
+    val checkProgress = remember { Animatable(0f) }
+    val rippleProgress = remember { Animatable(0f) }
+    val textAlpha = remember { Animatable(0f) }
+
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        launch {
+            badgeScale.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                )
+            )
+        }
+        launch {
+            rippleProgress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = 950, easing = FastOutSlowInEasing)
+            )
+        }
+        delay(180L)
+        launch {
+            checkProgress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing)
+            )
+        }
+        delay(120L)
+        textAlpha.animateTo(
+            targetValue = 1f,
+            animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing)
+        )
+        delay(900L)
+        onCompleted()
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(hyperColors.background.copy(alpha = 0.96f))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = {}
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Box(
+                modifier = Modifier.size(196.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val center = Offset(size.width / 2f, size.height / 2f)
+                    val maxRadius = size.minDimension / 2f
+
+                    // Expanding celebratory rings
+                    val r1 = (0.35f + rippleProgress.value * 0.62f) * maxRadius
+                    val a1 = (1f - rippleProgress.value).coerceIn(0f, 1f) * 0.42f
+                    drawCircle(
+                        color = hyperColors.success.copy(alpha = a1),
+                        radius = r1,
+                        center = center,
+                        style = Stroke(width = 3.dp.toPx())
+                    )
+
+                    val secondProgress = ((rippleProgress.value - 0.18f) / 0.82f).coerceIn(0f, 1f)
+                    if (secondProgress > 0f) {
+                        val r2 = (0.35f + secondProgress * 0.48f) * maxRadius
+                        val a2 = (1f - secondProgress) * 0.28f
+                        drawCircle(
+                            color = hyperColors.success.copy(alpha = a2),
+                            radius = r2,
+                            center = center,
+                            style = Stroke(width = 2.dp.toPx())
+                        )
+                    }
+
+                    // Spark particles bursting outward
+                    val sparkCount = 10
+                    val sparkAlpha = (1f - rippleProgress.value).coerceIn(0f, 1f) * 0.9f
+                    if (sparkAlpha > 0.02f) {
+                        for (i in 0 until sparkCount) {
+                            val angle = (i * (360f / sparkCount)) * (PI / 180.0)
+                            val dist = (0.42f + rippleProgress.value * 0.52f) * maxRadius
+                            val sparkPos = Offset(
+                                x = center.x + (dist * cos(angle)).toFloat(),
+                                y = center.y + (dist * sin(angle)).toFloat()
+                            )
+                            val dotRadius = (4.5f - rippleProgress.value * 2.5f).dp.toPx()
+                            drawCircle(
+                                color = if (i % 2 == 0) hyperColors.success.copy(alpha = sparkAlpha)
+                                else Color(0xFF9CCC65).copy(alpha = sparkAlpha),
+                                radius = dotRadius,
+                                center = sparkPos
+                            )
+                        }
+                    }
+                }
+
+                // Emerald badge + animated stroke checkmark
+                Surface(
+                    modifier = Modifier
+                        .size(104.dp)
+                        .graphicsLayer {
+                            scaleX = badgeScale.value
+                            scaleY = badgeScale.value
+                        },
+                    shape = CircleShape,
+                    color = hyperColors.success,
+                    shadowElevation = 12.dp
+                ) {
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        val w = size.width
+                        val h = size.height
+                        val fullPath = Path().apply {
+                            moveTo(w * 0.29f, h * 0.52f)
+                            lineTo(w * 0.44f, h * 0.67f)
+                            lineTo(w * 0.72f, h * 0.36f)
+                        }
+                        val drawnPath = Path()
+                        val measure = PathMeasure()
+                        measure.setPath(fullPath, false)
+                        measure.getSegment(0f, measure.length * checkProgress.value, drawnPath, true)
+                        drawPath(
+                            path = drawnPath,
+                            color = Color.White,
+                            style = Stroke(
+                                width = 7.dp.toPx(),
+                                cap = StrokeCap.Round,
+                                join = StrokeJoin.Round
+                            )
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.graphicsLayer {
+                    alpha = textAlpha.value
+                    translationY = (1f - textAlpha.value) * 18.dp.toPx()
+                }
+            ) {
+                Text(
+                    text = stringResource(R.string.onboarding_done_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = hyperColors.primaryText,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.onboarding_done_subtitle),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = hyperColors.secondaryText,
+                    textAlign = TextAlign.Center
+                )
             }
         }
     }
@@ -378,11 +666,32 @@ fun WelcomePage() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .statusBarsPadding()
+            .padding(horizontal = 24.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(modifier = Modifier.weight(0.6f))
+        // Top-left app icon header so initial splash flight lands seamlessly on first launch too
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            HyperAppLogo(
+                size = 34.dp,
+                cornerRadius = 10.dp,
+                modifier = Modifier.splashLogoTarget(enabled = true, cornerRadiusDp = 10f)
+            )
+            Text(
+                text = stringResource(R.string.app_name),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = hyperColors.primaryText
+            )
+        }
+
+        Spacer(modifier = Modifier.weight(0.55f))
 
         Surface(
             modifier = Modifier
@@ -397,11 +706,10 @@ fun WelcomePage() {
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
                 )
-                Image(
-                    painter = painterResource(id = R.drawable.ic_logo_foreground),
-                    contentDescription = stringResource(R.string.logo_desc),
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(84.dp)
+                HyperAppLogo(
+                    size = 84.dp,
+                    cornerRadius = 24.dp,
+                    contentDescription = stringResource(R.string.logo_desc)
                 )
             }
         }
@@ -902,9 +1210,12 @@ fun AutoHideConfigPage(prefs: AppPreferences) {
     val hyperColors = HyperUiTheme.colors
     val config by prefs.globalConfigFlow.collectAsState(initial = IslandConfig())
     val scope = rememberCoroutineScope()
-    // Timeout is "Enabled" if it's > 0
     val currentTimeout = config.timeout ?: 10
     val isTimeoutEnabled = currentTimeout > 0
+    var displayedTimeout by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(currentTimeout) }
+    androidx.compose.runtime.LaunchedEffect(currentTimeout) {
+        displayedTimeout = currentTimeout
+    }
 
     OnboardingPageLayout(
         title = stringResource(R.string.island_behavior_title),
@@ -967,24 +1278,21 @@ fun AutoHideConfigPage(prefs: AppPreferences) {
 
                         // Time Display Label
                         Text(
-                            text = formatSeconds(currentTimeout),
+                            text = formatSeconds(displayedTimeout),
                             style = MaterialTheme.typography.titleMedium,
                             color = hyperColors.orange,
                             fontWeight = FontWeight.Bold
                         )
 
-                        // Slider mapping to our steps list
-                        val currentIndex = timeoutSteps.indexOf(currentTimeout).coerceAtLeast(0).toFloat()
-
-                        Slider(
-                            value = currentIndex,
-                            onValueChange = { index ->
-                                val selectedSeconds = timeoutSteps[index.toInt()]
+                        HyperSteppedSlider(
+                            values = timeoutSteps,
+                            selectedValue = displayedTimeout,
+                            fallbackIndex = 0,
+                            onValueSelected = { selectedSeconds ->
+                                displayedTimeout = selectedSeconds
                                 val currentIsFloat = config.isFloat ?: true
                                 scope.launch { prefs.updateGlobalConfig(config.copy(timeout = selectedSeconds, isFloat = currentIsFloat)) }
-                            },
-                            valueRange = 0f..(timeoutSteps.size - 1).toFloat(),
-                            steps = timeoutSteps.size - 2
+                            }
                         )
                     }
                 }
@@ -1719,13 +2027,10 @@ fun PermanentIslandConfigPage(prefs: AppPreferences) {
     val isEnabled by prefs.isPermanentIslandEnabledFlow.collectAsState(initial = false)
     val islandWidth by prefs.permanentIslandWidthFlow.collectAsState(initial = 0)
 
-    var sliderValue by androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
-    var isDragging by androidx.compose.runtime.remember { mutableStateOf(false) }
+    var previewWidth by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(islandWidth) }
 
     androidx.compose.runtime.LaunchedEffect(islandWidth) {
-        if (!isDragging) {
-            sliderValue = islandWidth.toFloat()
-        }
+        previewWidth = islandWidth
     }
 
     val scope = rememberCoroutineScope()
@@ -1735,7 +2040,7 @@ fun PermanentIslandConfigPage(prefs: AppPreferences) {
         description = stringResource(R.string.permanent_island_desc),
         iconColor = hyperColors.blue
     ) {
-        PermanentIslandPreview(islandWidthValue = if (isDragging) sliderValue.toInt() else islandWidth)
+        PermanentIslandPreview(islandWidthValue = previewWidth)
 
         Spacer(Modifier.height(24.dp))
 
@@ -1772,19 +2077,17 @@ fun PermanentIslandConfigPage(prefs: AppPreferences) {
                         fontWeight = FontWeight.Medium,
                         color = hyperColors.primaryText
                     )
-                    androidx.compose.material3.Slider(
-                        value = sliderValue,
+                    HyperSlider(
+                        value = islandWidth.toFloat(),
                         onValueChange = { value ->
-                            isDragging = true
-                            sliderValue = value
+                            val rounded = value.roundToInt().coerceIn(0, 20)
+                            previewWidth = rounded
                             scope.launch {
-                                prefs.setPermanentIslandWidth(value.toInt())
+                                prefs.setPermanentIslandWidth(rounded)
                             }
                         },
-                        onValueChangeFinished = {
-                            isDragging = false
-                        },
-                        valueRange = 0f..20f
+                        valueRange = 0f..20f,
+                        hapticStep = 1f
                     )
                 }
             }

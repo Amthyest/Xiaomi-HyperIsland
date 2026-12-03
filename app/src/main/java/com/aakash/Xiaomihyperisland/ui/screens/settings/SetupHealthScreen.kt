@@ -8,8 +8,16 @@ import android.content.res.Configuration
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -510,8 +518,41 @@ fun SystemHealthHeroBanner(
     modifier: Modifier = Modifier
 ) {
     val hyperColors = HyperUiTheme.colors
+    val haptics = LocalHyperHaptics.current
     val isAllPassed = grantedCount >= totalCount && totalCount > 0
-    val accentColor = if (isAllPassed) hyperColors.success else hyperColors.batteryWarning
+    val progress = if (totalCount > 0) grantedCount.toFloat() / totalCount.toFloat() else 0f
+    val animatedProgress by animateFloatAsState(
+        targetValue = progress,
+        animationSpec = tween(durationMillis = 550, easing = FastOutSlowInEasing),
+        label = "heroProgress"
+    )
+    val midLimeGreen = remember { Color(0xFF9CCC65) }
+    val targetBarColor = remember(progress, hyperColors) {
+        if (progress < 0.5f) {
+            lerp(hyperColors.batteryWarning, midLimeGreen, (progress / 0.5f).coerceIn(0f, 1f))
+        } else {
+            lerp(midLimeGreen, hyperColors.success, ((progress - 0.5f) / 0.5f).coerceIn(0f, 1f))
+        }
+    }
+    val accentColor by animateColorAsState(
+        targetValue = targetBarColor,
+        animationSpec = tween(durationMillis = 760, easing = FastOutSlowInEasing),
+        label = "heroBarGreenShift"
+    )
+    val doneScale = remember { Animatable(1f) }
+    androidx.compose.runtime.LaunchedEffect(isAllPassed) {
+        if (isAllPassed) {
+            haptics.confirm()
+            doneScale.animateTo(
+                targetValue = 1.18f,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                )
+            )
+            doneScale.animateTo(1f, animationSpec = tween(220))
+        }
+    }
     val containerColor by animateColorAsState(
         targetValue = if (isAllPassed) {
             hyperColors.successContainer.copy(alpha = if (hyperColors.isDark) 0.45f else 0.7f)
@@ -542,7 +583,11 @@ fun SystemHealthHeroBanner(
                     tint = accentColor,
                     size = 48.dp,
                     iconSize = 24.dp,
-                    cornerRadius = 15.dp
+                    cornerRadius = 15.dp,
+                    modifier = Modifier.graphicsLayer {
+                        scaleX = doneScale.value
+                        scaleY = doneScale.value
+                    }
                 )
 
                 Spacer(modifier = Modifier.width(16.dp))
@@ -576,13 +621,6 @@ fun SystemHealthHeroBanner(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val progress = if (totalCount > 0) grantedCount.toFloat() / totalCount.toFloat() else 0f
-                val animatedProgress by animateFloatAsState(
-                    targetValue = progress,
-                    animationSpec = tween(durationMillis = 500),
-                    label = "heroProgress"
-                )
-
                 LinearProgressIndicator(
                     progress = { animatedProgress },
                     modifier = Modifier

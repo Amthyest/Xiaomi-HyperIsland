@@ -34,6 +34,7 @@ import com.aakash.Xiaomihyperisland.ui.SystemIntegrationId
 import com.aakash.Xiaomihyperisland.ui.SystemIntegrationInfo
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
+import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics
 
 @Composable
 fun SystemIntegrationListItem(
@@ -42,6 +43,7 @@ fun SystemIntegrationListItem(
     onSettingsClick: (() -> Unit)?
 ) {
     val colors = HyperUiTheme.colors
+    val haptics = LocalHyperHaptics.current
     val settingsAction = if (integration.id.hasSettings) onSettingsClick else null
     val semanticTint = when (integration.id) {
         SystemIntegrationId.SCREEN_RECORDER -> colors.recording
@@ -57,7 +59,14 @@ fun SystemIntegrationListItem(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
             .clip(RoundedCornerShape(20.dp))
-            .then(if (settingsAction != null) Modifier.clickable(onClick = settingsAction) else Modifier),
+            .then(
+                if (settingsAction != null) {
+                    Modifier.clickable {
+                        haptics.tap()
+                        settingsAction()
+                    }
+                } else Modifier
+            ),
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         border = BorderStroke(
@@ -65,7 +74,7 @@ fun SystemIntegrationListItem(
             color = if (integration.enabled) {
                 semanticTint.copy(alpha = 0.35f)
             } else {
-                colors.divider.copy(alpha = if (colors.isDark) 0.45f else 0.7f)
+                colors.divider.copy(alpha = if (colors.isDark) 0.45f else 0.85f)
             }
         )
     ) {
@@ -176,7 +185,10 @@ fun SystemIntegrationListItem(
             if (settingsAction != null) {
                 Spacer(Modifier.width(8.dp))
                 Surface(
-                    onClick = settingsAction,
+                    onClick = {
+                        haptics.tap()
+                        settingsAction()
+                    },
                     modifier = Modifier.size(38.dp),
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -196,7 +208,10 @@ fun SystemIntegrationListItem(
 
             Switch(
                 checked = integration.enabled,
-                onCheckedChange = onToggle,
+                onCheckedChange = {
+                    haptics.toggle(it)
+                    onToggle(it)
+                },
                 enabled = integration.available
             )
         }

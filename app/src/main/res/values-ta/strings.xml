@@ -1,0 +1,589 @@
+<resources>
+    <string name="app_name">Xiaomi HyperIsland</string>
+
+    <string name="back">பின்</string>
+    <string name="next">அடுத்து</string>
+    <string name="finish">முடி</string>
+    <string name="done">முடிந்தது</string>
+    <string name="logo_desc">செயலி சின்னம்</string>
+    <string name="settings">அமைப்புகள்</string>
+    <string name="configure">உள்ளமை</string>
+    <string name="clear">அழி</string>
+    <string name="sort_order">வரிசைப்படுத்துதல்</string>
+
+    <string name="welcome_title">Xiaomi HyperIsland-க்கு\nநல்வரவு</string>
+    <string name="welcome_subtitle">உங்கள் HyperOS அனுபவத்துடன் HyperIsland-களை எளிதாக இணைத்திடுங்கள்.</string>
+    <string name="get_started">தொடங்கவும்</string>
+
+    <string name="how_it_works">எப்படி செயல்படுகிறது</string>
+    <string name="how_it_works_desc">உங்களுக்கு பிடித்த செயலிகளின் அறிவிப்புகளை ஊடாடும் HyperOS ஐலண்டுகளாக மாற்றுகிறது.</string>
+    <string name="beta_warning">பீட்டா வெளியீடு. சில பிழைகள் அல்லது காட்சிச் சிக்கல்கள் ஏற்படலாம்.</string>
+
+    <string name="device_compatible">சாதனம் இணக்கமானது</string>
+    <string name="unsupported_device">ஆதரிக்கப்படாத சாதனம்</string>
+    <string name="compatible_msg">HyperOS/MIUI கண்டறியப்பட்டது. சாதனம் ஆதரிக்கப்படுகிறது.</string>
+
+    <string name="show_island">ஐலண்டைக் காட்டு</string>
+    <string name="perm_post_desc">உங்கள் திரையில் ஐலண்ட் அறிவிப்புகளைக் காட்ட அனுமதி தேவை.</string>
+    <string name="perm_granted">அனுமதி வழங்கப்பட்டது</string>
+    <string name="allow_notifications">அறிவிப்புகளை அனுமதி</string>
+
+    <string name="read_data">அறிவிப்புகளைப் படி</string>
+    <string name="perm_listener_desc">இணைக்கப்பட்ட செயலிகளின் அறிவிப்பு நிகழ்வுகளைப் படிக்க அனுமதி தேவை.</string>
+    <string name="open_settings">அமைப்புகளைத் திற</string>
+
+    <string name="optimization_desc">தானியங்கித் தொடக்கத்தை (Autostart) இயக்கி, பேட்டரி சேமிப்பை கட்டுப்பாடற்றதாக அமைக்கவும்.</string>
+    <string name="enable_autostart">தானியங்கித் தொடக்கத்தை அனுமதி</string>
+    <string name="set_battery_no_restrictions">கட்டுப்பாடுகளை நீக்கு</string>
+
+    <string name="tab_active">செயலில்</string>
+    <string name="tab_library">நூலகம்</string>
+    <string name="search_hint">செயலிகளைத் தேடு…</string>
+
+    <string name="no_active_bridges">செயலில் உள்ள இணைப்புகள் இல்லை</string>
+    <string name="no_active_bridges_desc">செயலிகளை இயக்க நூலகத்திற்குச் செல்லவும்.</string>
+    <string name="no_apps_found">செயலிகள் எதுவும் கிடைக்கவில்லை</string>
+
+    <string name="version_template">பதிப்பு %s</string>
+
+    <string name="group_configuration">உள்ளமைவு</string>
+    <string name="system_setup">கணினி அமைவு</string>
+    <string name="system_setup_subtitle">அனுமதிகள் &amp; பேட்டரி சிக்கல்களைச் சரிசெய்யவும்</string>
+
+    <!-- Permanent Island -->
+    <string name="permanent_island_title">நிரந்தர ஐலண்ட்</string>
+    <string name="permanent_island_desc">அறிவிப்புகள் எதுவும் இல்லாதபோதும் நிலையான கேப்சூலைக் காட்டு.</string>
+    <string name="permanent_island_screen_desc">செயலில் உள்ள அறிவிப்புகள் இல்லாதபோது காலியான Dynamic Island கேப்சூலைத் தொடர்ந்து காண்பிக்கும்.</string>
+    <string name="permanent_island_width">ஐலண்ட் அகலம்</string>
+    <string name="permanent_island_hide_landscape">கிடைமட்ட நிலையில் மறை</string>
+
+    <string name="group_about">பற்றி</string>
+    <string name="special_thanks">சிறப்பு நன்றி</string>
+    <string name="developer">உருவாக்குநர்</string>
+    <string name="developer_subtitle">d4viddf.com தளத்தைப் பார்வையிடவும்</string>
+    <string name="source_code">மூலக் குறியீடு</string>
+    <string name="source_code_subtitle">GitHub களஞ்சியம்</string>
+    <string name="licenses">திறந்த மூல உரிமங்கள்</string>
+    <string name="licenses_subtitle">மூன்றாம் தரப்பு மென்பொருள்</string>
+    <string name="footer_made_with_love">அன்புடன் உருவாக்கப்பட்டது ❤️</string>
+
+    <string name="req_permissions">தேவையான அனுமதிகள்</string>
+    <string name="notif_access">அறிவிப்பு அணுகல்</string>
+    <string name="notif_access_desc">செயலி நிகழ்வுகளைப் படிக்கத் தேவை</string>
+    <string name="device_optimization">சாதன மேம்படுத்தல்</string>
+    <string name="xiaomi_autostart">Xiaomi தானியங்கித் தொடக்கம்</string>
+    <string name="battery_unrestricted">கட்டுப்பாடற்ற பேட்டரி</string>
+    <string name="battery_desc">கணினி செயலியை நிறுத்துவதைத் தடுக்கவும்</string>
+    <string name="recents_note">குறிப்பு: \'சமீபத்தியவை\' (Recents) பட்டியலிலும் இந்தச் செயலியைப் பூட்டி வைக்கவும்.</string>
+    <string name="status_active">செயலில்</string>
+
+    <string name="cat_music">இசை</string>
+    <string name="cat_nav">வழிசெலுத்தல்</string>
+    <string name="cat_timer">உற்பத்தித்திறன்</string>
+    <string name="cat_other">மற்றவை</string>
+
+    <string name="type_standard">பொது எச்சரிக்கைகள்</string>
+    <string name="type_message">செய்திகள் &amp; அரட்டைகள்</string>
+    <string name="type_progress">முன்னேற்றம் &amp; பணிகள்</string>
+    <string name="type_download">பதிவிறக்கங்கள்</string>
+    <string name="type_media">இசை &amp; ஊடகம்</string>
+    <string name="type_nav">வரைபடம் &amp; GPS</string>
+    <string name="type_call">அழைப்புகள்</string>
+    <string name="type_timer">நேரங்காட்டிகள் &amp; அலாரங்கள்</string>
+
+    <string name="download_complete">பதிவிறக்கம் முடிந்தது</string>
+    <string name="downloading">பதிவிறக்குகிறது</string>
+    <string name="maps_title">வரைபடம்</string>
+
+    <string name="status_now_playing">இப்போது ஒலிக்கிறது</string>
+    <string name="fallback_timer">நேரங்காட்டி</string>
+
+    <string name="whats_new_title">%s பதிப்பில் புதியவை</string>
+    <string name="awesome">அருமை!</string>
+
+    <string name="island_behavior">ஐலண்ட் நடத்தை</string>
+    <string name="limit_strategy">வரம்பு உத்தி</string>
+    <string name="limit_desc">9 ஐலண்டுகளை எட்டும்போது என்ன நடக்கும்?</string>
+    <string name="mode_fcfs_title">முதலில் வருபவருக்கு முன்னுரிமை</string>
+    <string name="mode_fcfs_desc">முதல் 9 செயலிகளை வைத்திருக்கும். இடம் கிடைக்கும் வரை புதியவை புறக்கணிக்கப்படும்.</string>
+    <string name="mode_recent_title">மிகச் சமீபத்தியவை (இயல்புநிலை)</string>
+    <string name="mode_recent_desc">புதிய அறிவிப்புகள் பழையவற்றை மாற்றும்.</string>
+    <string name="mode_priority_title">தனிப்பயன் முன்னுரிமை</string>
+    <string name="mode_priority_desc">எந்த வகைகள் (எ.கா. அழைப்புகள்) முக்கியமானவை என்பதை வரையறுக்கவும்.</string>
+    <string name="priority_order">முன்னுரிமை வரிசை</string>
+    <string name="priority_order_desc">உயர் முன்னுரிமை (மேலே) குறைந்த முன்னுரிமையை (கீழே) மாற்றும்.</string>
+    <string name="configure_order">செயலி வரிசையை அமை</string>
+
+    <string name="global_settings">பொது அமைப்புகள்</string>
+    <string name="global_settings_desc">நடத்தை, இயந்திரம், உடனடி பதில் &amp; ஸ்மார்ட் செயல்கள்</string>
+    <string name="island_appearance">ஐலண்ட் தோற்றம்</string>
+    <string name="setting_float">மிதக்கும் பாப்-அப்</string>
+    <string name="setting_float_desc">ஐலண்டாகச் சுருங்குவதற்கு முன் முழு அறிவிப்பு பேனரைச் சிறிது நேரம் காட்டு.</string>
+    <string name="setting_float_timeout_desc">மிதக்கும் பாப்-அப் எவ்வளவு நேரம் திரையில் இருக்கும்.</string>
+    <string name="setting_no_float_landscape">கிடைமட்ட நிலையில் குறை</string>
+    <string name="setting_no_float_landscape_desc">வீடியோக்கள் மற்றும் கேம்கள் மறைக்கப்படாமல் இருக்க கிடைமட்ட நிலையில் பாப்-அப்பைத் தவிர்க்கவும். அழைப்புகள் தொடர்ந்து காட்டப்படும்.</string>
+    <string name="setting_float_only_on_first">முதல் எச்சரிக்கையில் மட்டும் பாப்-அப்</string>
+    <string name="setting_float_only_on_first_desc">முதல் அறிவிப்பில் மட்டுமே பாப்-அப் காட்டி, பின்னணி புதுப்பிப்புகளில் மீண்டும் காட்டுவதைத் தவிர்க்கவும்.</string>
+
+    <string name="setting_shade">அறிவிப்புப் பலகை</string>
+    <string name="setting_shade_desc">ஐலண்டுடன் அறிவிப்புப் பலகையிலும் அறிவிப்பைத் தொடர்ந்து காட்டு.</string>
+
+    <string name="seconds_suffix">%dவி</string>
+    <string name="use_global_default">பொது இயல்புநிலைகளைப் பயன்படுத்து</string>
+
+    <string name="version_history">பதிப்பு வரலாறு</string>
+    <string name="title_0_2_0">தகவல் புதுப்பிப்பு</string>
+    <string name="title_0_1_0">வெளிப்பாட்டுப் புதுப்பிப்பு</string>
+
+    <string name="priority_edu_title">ஐலண்டைக் கட்டுப்படுத்து</string>
+    <string name="priority_edu_desc">ஒரே நேரத்தில் பல அறிவிப்புகள் வரும்போது ஐலண்ட் எவ்வாறு செயல்பட வேண்டும் என்பதை அமைக்கவும்.</string>
+
+    <string name="badge_new">புதியது</string>
+
+    <string name="nav_layout_title">வழிசெலுத்தல் அமைப்பு</string>
+    <string name="nav_layout_desc">தகவல் எங்கு தோன்ற வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="left_content">இடது பக்கம்</string>
+    <string name="right_content">வலது பக்கம்</string>
+
+    <string name="nav_content_instruction">வழிகாட்டுதல்</string>
+    <string name="nav_content_distance">தூரம்</string>
+    <string name="nav_content_eta">வரும் நேரம்</string>
+    <string name="nav_content_distance_eta">தூரம் &amp; நேரம்</string>
+    <string name="nav_content_none">காலி</string>
+
+    <string name="channel_active_islands">செயலில் உள்ள ஐலண்டுகள்</string>
+
+    <string name="cd_enable_type">%s அறிவிப்புகளை இயக்கு</string>
+    <string name="cd_disable_type">%s அறிவிப்புகளை முடக்கு</string>
+    <string name="cd_nav_edit">வழிசெலுத்தல் அமைப்பைத் திருத்து</string>
+    <string name="cd_app_state_inactive">செயலற்றது</string>
+
+    <string name="cd_move_up">மேலே நகர்த்து</string>
+    <string name="cd_move_down">கீழே நகர்த்து</string>
+    <string name="cd_drag_handle">இழுக்கும் கைப்பிடி. மறுவரிசைப்படுத்த இருமுறை தட்டிப் பிடிக்கவும்.</string>
+    <string name="cd_app_icon">%s செயலி சின்னம்</string>
+    <string name="cd_nav_preview">வழிசெலுத்தல் முன்னோட்டம்: இடது %1$s, வலது %2$s</string>
+
+    <string name="nav_preview_instruction">வலதுபுறம் திரும்பவும்</string>
+    <string name="nav_preview_distance">200மீ</string>
+    <string name="nav_preview_time">10:30</string>
+
+    <string name="blocked_terms">தடுக்கப்பட்ட சொற்கள்</string>
+    <string name="blocked_terms_desc">இந்தச் சொற்கள் உள்ள அறிவிப்புகள் புறக்கணிக்கப்படும்.</string>
+    <string name="add_blocked_word">சொல்லைச் சேர் (எ.கா. Spoiler)</string>
+    <string name="add">சேர்</string>
+    <string name="remove">நீக்கு</string>
+    <string name="spoiler_subtitle">ஸ்பாய்லர் பாதுகாப்பு மற்றும் வடிகட்டிகளை நிர்வகி</string>
+
+    <string name="active_notifications_title">அறிவிப்பு வகைகள்</string>
+    <string name="active_notifications_subtitle">%d செயலில்</string>
+    <string name="appearance_use_defaults_desc">அனிமேஷன் வேகம் மற்றும் மிதக்கும் நடத்தைக்கு கணினி இயல்புநிலைகளைப் பயன்படுத்துகிறது.</string>
+    <string name="blocked_terms_active_count">%d விதிகள் செயலில்</string>
+
+    <string name="global_rules">பொது விதிகள்</string>
+    <string name="app_specific_rules">செயலி சார்ந்த விதிகள்</string>
+    <string name="manage_app_rules_desc">குறிப்பிட்ட செயலிகளுக்கான வடிகட்டிகளைத் தனிப்பயனாக்கு</string>
+    <string name="blocked_terms_count">%d சொற்கள் தடுக்கப்பட்டன</string>
+    <string name="discount_keywords_title">தள்ளுபடிச் சொற்கள்</string>
+    <string name="discount_keywords_desc">சதவீதம் முன்னேற்றம் அல்ல, தள்ளுபடி என்பதைக் குறிக்கும் சொற்கள்</string>
+    <string name="add_discount_keyword">சொல்லைச் சேர் (எ.கா. Clearance)</string>
+    <string name="no_active_rules">செயலில் விதிகள் இல்லை</string>
+
+    <string name="setup_health_title">கணினி இணக்கத்தன்மை</string>
+    <string name="req_hyperos">HyperOS 3.0+ (Android 15+) தேவை</string>
+    <string name="req_xiaomi">Xiaomi/Redmi/Poco சாதனம் தேவை</string>
+
+    <string name="warning_cn_rom_title">சீன ROM கண்டறியப்பட்டது</string>
+    <string name="warning_cn_rom_desc">சீன நிலைபொருள் கண்டறியப்பட்டது. அறிவிப்பு கையாளுதல் வேறுபடலாம் மற்றும் நிலையற்றதாக இருக்கலாம்.</string>
+
+    <string name="shizuku_workaround_title">Shizuku தீர்வை இயக்கு</string>
+    <string name="shizuku_enable_workaround">தீர்வை இயக்கு</string>
+    <string name="shizuku_workaround_desc">சீன ROM-களில் அறிவிப்புகள் சீராக வேலை செய்யத் தேவை.</string>
+    <string name="shizuku_status_running">Shizuku இயங்குகிறது</string>
+    <string name="shizuku_permission_denied">அனுமதி மறுக்கப்பட்டது</string>
+    <string name="shizuku_request_permission">Shizuku அனுமதி கோரு</string>
+    <string name="shizuku_not_installed">Shizuku செயலி நிறுவப்படவில்லை அல்லது இயங்கவில்லை. முதலில் Shizuku-ஐ நிறுவித் தொடங்கவும்.</string>
+
+    <string name="system_version">கணினி பதிப்பு</string>
+
+    <string name="call_incoming">உள்வரும் அழைப்பு</string>
+    <string name="call_ongoing">செயலில் உள்ள அழைப்பு</string>
+    <string name="call_calling">அழைக்கிறது…</string>
+    <string name="call_ringing">ஒலிக்கிறது…</string>
+    <string name="call_connecting">இணைக்கிறது…</string>
+    <string name="call_ended">அழைப்பு முடிந்தது</string>
+    <string name="call_stage_settings">அழைப்பு நிலைகள்</string>
+    <string name="call_stage_settings_desc">குரல் அழைப்பின் எந்த நிலைகள் ஐலண்டில் தோன்றலாம் என்பதைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="call_stage_incoming">உள்வரும் அழைப்புகள்</string>
+    <string name="call_stage_incoming_desc">பதிலளிக்கக் காத்திருக்கும் ஒலிக்கும் அழைப்புகள்</string>
+    <string name="call_stage_outgoing">வெளிச்செல்லும் அழைப்புகள்</string>
+    <string name="call_stage_outgoing_desc">பதிலளிப்பதற்கு முன் அழைத்தல், ஒலித்தல் மற்றும் இணைத்தல்</string>
+    <string name="call_stage_active">செயலில் உள்ள அழைப்புகள்</string>
+    <string name="call_stage_active_desc">நேரம் காட்டப்படும் இணைக்கப்பட்ட அழைப்புகள்</string>
+
+    <string name="title_0_3_0">உலகளாவிய புதுப்பிப்பு</string>
+
+    <string name="privacy_title">100% ஆஃப்லைன் &amp; பாதுகாப்பானது</string>
+    <string name="privacy_desc">இணைய இணைப்பு இல்லாமல் முழுமையாக சாதனத்திலேயே செயலாக்கப்படுகிறது. உங்கள் தனிப்பட்ட தரவு சாதனத்தை விட்டு வெளியேறாது.</string>
+
+    <string name="language">மொழி</string>
+    <string name="language_desc">செயலியின் மொழியை மாற்று</string>
+    <string name="system_default">கணினி இயல்புநிலை</string>
+    <string name="save">சேமி</string>
+
+    <string name="backup_restore_title">காப்புப் பிரதி &amp; மீட்டமைப்பு</string>
+    <string name="backup_section_title">தரவை நிர்வகி</string>
+    <string name="backup_options_subtitle">செயல்பாட்டில் சேர்க்க வேண்டிய தரவைத் தேர்ந்தெடுக்கவும்</string>
+
+    <string name="option_app_settings">செயலி அமைப்புகள்</string>
+    <string name="option_app_settings_desc">அமைவு நிலை, தீம், நடத்தை முறைகள்</string>
+
+    <string name="option_blocklist">தடுப்புப் பட்டியல் தரவுத்தளம்</string>
+    <string name="option_blocklist_desc">உங்கள் தனிப்பயன் தடுக்கப்பட்ட சொற்கள் மற்றும் செயலிகள்</string>
+
+    <string name="option_priorities">முன்னுரிமை விதிகள்</string>
+    <string name="option_priorities_desc">தனிப்பயன் அறிவிப்பு முன்னுரிமை அமைப்புகள்</string>
+
+    <string name="option_translators">தனிப்பயன் மொழிபெயர்ப்பாளர்கள்</string>
+    <string name="option_translators_desc">அறிவிப்பு விதிகள் மற்றும் தனிப்பயன் மொழிபெயர்ப்பாளர்கள்</string>
+    <string name="option_translators_count_suffix">உருப்படிகள்</string>
+
+    <string name="option_custom_widgets">தனிப்பயன் விட்ஜெட்கள் &amp; வடிவமைப்புகள்</string>
+    <string name="option_custom_widgets_desc">மைக்ரோ-விட்ஜெட்கள், அமைப்பு வடிவமைப்புகள் மற்றும் வளங்கள்</string>
+    <string name="option_custom_widgets_count_suffix">உருப்படிகள்</string>
+
+    <string name="action_export">காப்புப் பிரதி எடு</string>
+    <string name="action_import">காப்புப் பிரதியை மீட்டமை</string>
+
+    <string name="export_success">காப்புப் பிரதி வெற்றிகரமாக சேமிக்கப்பட்டது</string>
+    <string name="export_failed">ஏற்றுமதி தோல்வி: %s</string>
+    <string name="import_success">தரவு வெற்றிகரமாக மீட்டமைக்கப்பட்டது</string>
+    <string name="import_failed">இறக்குமதி தோல்வி: %s</string>
+
+    <string name="autostart_manual_check">கணினி அமைப்புகளில் தானியங்கித் தொடக்கத்தை கைமுறையாக சரிபார்க்கவும்.</string>
+
+    <string name="backup_info_title">காப்புப் பிரதி தகவல்</string>
+    <string name="backup_meta_date">தேதி</string>
+    <string name="backup_meta_device">சாதனம்</string>
+    <string name="backup_meta_version">பதிப்பு</string>
+    <string name="backup_meta_keys">மொத்த உருப்படிகள்</string>
+    <string name="backup_empty_suffix"> (காலி)</string>
+    <string name="action_restore_selected">தேர்ந்தெடுத்த தரவை மீட்டமை</string>
+
+    <string name="privacy_card_title">ஆஃப்லைன் முதன்மை</string>
+    <string name="privacy_card_desc">இணைய இணைப்பு தேவையில்லை.</string>
+
+    <string name="title_0_3_1">காப்புப் பிரதி &amp; பன்மொழி புதுப்பிப்பு</string>
+
+    <string name="close">மூடு</string>
+    <string name="search">தேடு</string>
+    <string name="widget_updated_toast">விட்ஜெட் புதுப்பிக்கப்பட்டது</string>
+    <string name="widget_settings_error">இந்த விட்ஜெட் அமைப்புகளைத் திருத்த முடியாது</string>
+
+    <string name="widget_picker_title">விட்ஜெட் சேர்</string>
+    <string name="search_apps_placeholder">செயலிகளைத் தேடு...</string>
+    <plurals name="widget_count_fmt">
+        <item quantity="one">%d விட்ஜெட்</item>
+        <item quantity="other">%d விட்ஜெட்கள்</item>
+    </plurals>
+
+    <string name="widget_config_title">விட்ஜெட் உள்ளமைவு</string>
+    <string name="widget_settings_button">விட்ஜெட் அமைப்புகள்</string>
+
+    <string name="config_tab_appearance">தோற்றம்</string>
+    <string name="config_tab_behavior">நடத்தை</string>
+
+    <string name="config_render_mode_label">காட்சி முறை</string>
+    <string name="config_container_size_label">கொள்கலன் அளவு</string>
+
+    <string name="config_shade_title">பலகையில் காட்டு</string>
+    <string name="config_shade_desc">அறிவிப்புப் பலகையில் தெரியும்</string>
+
+    <string name="config_timeout_title">தானாக மூடு</string>
+    <string name="config_timeout_desc">குறிப்பிட்ட நேரத்திற்குப் பின் ஐலண்டை மூடு</string>
+    <plurals name="config_timeout_fmt">
+        <item quantity="one">%d வினாடி</item>
+        <item quantity="other">%d வினாடிகள்</item>
+    </plurals>
+
+    <string name="config_refresh_title">தானியங்கிப் புதுப்பிப்பு</string>
+    <string name="config_refresh_desc">குறிப்பிட்ட இடைவெளியில் காட்சியைப் புதுப்பி</string>
+    <plurals name="config_refresh_fmt">
+        <item quantity="one">ஒவ்வொரு நிமிடமும்</item>
+        <item quantity="other">ஒவ்வொரு %d நிமிடமும்</item>
+    </plurals>
+    <string name="config_refresh_warning">அதிக அதிர்வெண் கூடுதல் பேட்டரியைப் பயன்படுத்தும்.</string>
+
+    <string name="render_interactive_label">ஊடாடும்</string>
+    <string name="render_interactive_desc">பொத்தான்கள் செயல்படும். இசை, கட்டுப்பாடுகளுக்குச் சிறந்தது.</string>
+    <string name="render_snapshot_label">நிலைக்காட்சி</string>
+    <string name="render_snapshot_desc">காலியான பட்டியல்களைச் சரிசெய்யும். நாட்காட்டி, Gmail-க்குச் சிறந்தது.</string>
+
+    <string name="size_original">அசல்</string>
+    <string name="size_small">சிறியது (100dp)</string>
+    <string name="size_medium">நடுத்தரம் (180dp)</string>
+    <string name="size_large">பெரியது (280dp)</string>
+    <string name="size_xlarge">மிகப் பெரியது (380dp)</string>
+
+    <string name="app_uninstalled_badge">நீக்கப்பட்டது</string>
+
+    <string name="saved_widgets_title">சேமித்த விட்ஜெட்கள்</string>
+    <string name="no_saved_widgets">சேமித்த விட்ஜெட்கள் எதுவும் இல்லை.</string>
+    <string name="widget_id_fmt">விட்ஜெட் #%d</string>
+    <string name="show_on_island">ஐலண்டில் காட்டு</string>
+
+    <string name="theme_installer_analyzing">தீம் தொகுப்பு ஆய்வு செய்யப்படுகிறது...</string>
+    <string name="theme_installer_success_title">தீம் தயார்</string>
+    <string name="theme_installer_author">உருவாக்கியவர் %s</string>
+    <string name="theme_installer_version">பதிப்பு %d</string>
+    <string name="theme_installer_apply_question">இந்தத் தீமை இப்போது Xiaomi HyperIsland-இல் பயன்படுத்த விரும்புகிறீர்களா?</string>
+    <string name="theme_installer_action_apply">தீமைப் பயன்படுத்து</string>
+    <string name="theme_installer_action_later">பின்னர் சேமி</string>
+    <string name="theme_installer_error_title">இறக்குமதி தோல்வி</string>
+    <string name="theme_installer_error_generic">தீம் கோப்பைச் சரிபார்க்க முடியவில்லை.</string>
+
+    <string name="package_installer_analyzing">தொகுப்பு ஆய்வு செய்யப்படுகிறது...</string>
+    <string name="widget_installer_title">வடிவமைப்பு தயார்</string>
+    <string name="widget_installer_action_import">வடிவமைப்பை இறக்குமதி செய்</string>
+    <string name="widget_installer_success_title">வடிவமைப்பு இறக்குமதி செய்யப்பட்டது</string>
+    <string name="widget_installer_success_message">\"%s\" தனிப்பயன் வடிவமைப்பு வெற்றிகரமாக இறக்குமதி செய்யப்பட்டது.</string>
+    <string name="translator_installer_title">மொழிபெயர்ப்பாளர் தயார்</string>
+    <string name="translator_installer_action_import">இறக்குமதி செய்</string>
+    <string name="translator_installer_success_title">இறக்குமதி முடிந்தது</string>
+    <string name="backup_installer_title">காப்புப் பிரதி தயார்</string>
+    <string name="backup_installer_action_restore">மீட்டமை</string>
+    <string name="package_installer_action_done">முடிந்தது</string>
+    <string name="package_installer_action_cancel">ரத்து செய்</string>
+
+    <string name="theme_manager_title">என் தீம்கள்</string>
+    <string name="theme_manager_cd_add">புதிய தீம் சேர்</string>
+    <string name="theme_card_author_format">உருவாக்கம்: %s</string>
+    <string name="theme_card_cd_active">செயலில் உள்ள தீம்</string>
+    <string name="theme_card_cd_delete">தீமை நீக்கு</string>
+    <string name="theme_system_default_title">கணினி இயல்புநிலை</string>
+    <string name="theme_system_default_desc">நிலையான தோற்றம்</string>
+    <string name="theme_sheet_title">புதிய தீம் சேர்</string>
+    <string name="theme_sheet_action_create">புதிய தீம் உருவாக்கு</string>
+    <string name="theme_empty_title">தனிப்பயன் தீம்கள் இல்லை</string>
+    <string name="theme_empty_desc">உங்கள் சொந்த தீமை உருவாக்கவும் அல்லது சமூகத்திலிருந்து இறக்குமதி செய்யவும்.</string>
+    <string name="theme_section_system">கணினி</string>
+    <string name="theme_section_installed">நிறுவப்பட்ட தீம்கள்</string>
+
+    <string name="creator_title_new">தீம் உருவாக்கு</string>
+    <string name="creator_title_edit">தீமைத் திருத்து</string>
+    <string name="creator_nav_colors">வண்ணங்கள்</string>
+    <string name="creator_nav_icons">சின்னங்கள் &amp; வடிவங்கள்</string>
+    <string name="creator_nav_calls">அழைப்பு பாணி</string>
+    <string name="creator_nav_apps">செயலி அமைவு</string>
+    <string name="creator_btn_edit_info">தீம் தகவலைத் திருத்து</string>
+    <string name="creator_sub_colors">வண்ணத் தட்டுகள் &amp; மாறுபாடு</string>
+    <string name="creator_sub_icons">வடிவம் &amp; இடைவெளி</string>
+    <string name="creator_sub_calls">ஏற்பு &amp; நிராகரிப்பு பொத்தான்கள்</string>
+    <string name="creator_sub_apps">ஒவ்வொரு செயலிக்கான மாற்றங்கள்</string>
+
+    <string name="meta_title">தீம் தகவல்</string>
+    <string name="meta_label_name">தீம் பெயர்</string>
+    <string name="meta_label_author">உருவாக்குநர் பெயர்</string>
+
+    <string name="colors_tab_presets">முன்னமைவுகள்</string>
+    <string name="colors_tab_custom">தனிப்பயன்</string>
+    <string name="colors_label_presets">முன்னமைவுகள்</string>
+    <string name="colors_label_use_app_colors">செயலி வண்ணங்களைப் பயன்படுத்து</string>
+    <string name="colors_desc_use_app_colors">நிறுவப்பட்ட செயலிகளின் வண்ணங்களைத் தழுவு</string>
+    <string name="colors_label_custom_title">தனிப்பயன் வண்ணம்</string>
+    <string name="colors_cd_add_custom">தனிப்பயன் வண்ணம் சேர்</string>
+    <string name="colors_dialog_title">ஒரு வண்ணத்தைத் தேர்ந்தெடுக்கவும்</string>
+
+    <string name="icons_tab_style">பாணி</string>
+    <string name="icons_tab_assets">சின்னங்கள்</string>
+    <string name="icons_tab_shape">வடிவம்</string>
+    <string name="icons_label_size">சின்ன அளவு</string>
+    <string name="icons_label_full">முழு</string>
+    <string name="icons_label_minimal">எளிமையான</string>
+    <string name="icons_btn_start">தொடக்கம்</string>
+    <string name="icons_btn_end">முடிவு</string>
+    <string name="icons_group_progress">முன்னேற்றம்</string>
+    <string name="icons_btn_success">வெற்றி</string>
+    <string name="icons_label_shape_title">சின்ன வடிவம்</string>
+
+    <string name="shape_circle">வட்டம்</string>
+    <string name="shape_square">சதுரம்</string>
+    <string name="shape_cookie">குக்கீ</string>
+    <string name="shape_arch">வளைவு</string>
+    <string name="shape_clover">கிளோவர்</string>
+
+    <string name="calls_label_answer">பதிலளி</string>
+    <string name="calls_label_decline">நிராகரி</string>
+    <string name="apps_empty">செயலிகள் எதுவும் அமைக்கப்படவில்லை</string>
+
+    <string name="design_hero_customization_title">தனிப்பயனாக்கம்</string>
+    <string name="design_hero_customization_subtitle">தீம்களை உருவாக்குவது எப்படி எனக் கற்கவும்</string>
+    <string name="design_hero_pro_title">ப்ரோ அம்சங்கள்</string>
+    <string name="design_hero_pro_subtitle">கூடுதல் ஆற்றலைப் பெறுங்கள்</string>
+    <string name="design_hero_community_title">சமூகம்</string>
+    <string name="design_hero_community_subtitle">எங்கள் GitHub-இல் இணையுங்கள்</string>
+
+    <string name="design_section_themes">தீம்கள்</string>
+    <string name="design_section_widgets">விட்ஜெட்கள்</string>
+    <string name="design_section_designs">வடிவமைப்புகள்</string>
+    <string name="design_section_translators">மொழிபெயர்ப்பாளர்கள்</string>
+
+    <string name="design_add_design">வடிவமைப்பு சேர்</string>
+    <string name="design">வடிவமைப்பு</string>
+
+    <string name="design_card_themes_active_default">கணினி இயல்புநிலை செயலில்</string>
+    <string name="design_card_widgets_saved">%d அமைக்கப்பட்டது</string>
+    <string name="design_card_widgets_empty">விட்ஜெட்கள் இல்லை</string>
+    <string name="design_status_active">%d செயலில்</string>
+    <string name="design_translators_carousel_desc">%1$d செயலில் உள்ள விதிகள்</string>
+
+    <string name="design_section_featured">சிறப்பம்சங்கள்</string>
+    <string name="design_featured_showcase_title">சமூகக் காட்சி</string>
+    <string name="design_featured_showcase_subtitle">சமூகப் படைப்புகள் மற்றும் தனிப்பயனாக்கங்களை ஆராயுங்கள்</string>
+    <string name="design_featured_themes_title">ஹைப்பர் தீம்கள்</string>
+    <string name="design_featured_themes_subtitle">தனிப்பயன் வண்ணத் தட்டுகள் மற்றும் ஐலண்ட் பாணிகளை ஆராயுங்கள்</string>
+    <string name="design_featured_widgets_subtitle">இசை, நேரங்காட்டிகள் மற்றும் செயலி குறுக்குவழிகளை நேரடியாகக் கட்டுப்படுத்தவும்</string>
+    <string name="design_featured_designs_title">ஊடாடும் வடிவமைப்புகள்</string>
+    <string name="design_featured_designs_subtitle">போர்டிங், கண்காணிப்பு மற்றும் பலவற்றிற்கான தனிப்பயன் அமைப்புகளை உருவாக்கவும்</string>
+    <string name="design_featured_translators_title">ஸ்மார்ட் மொழிபெயர்ப்பாளர்கள்</string>
+    <string name="design_featured_translators_subtitle">தனிப்பயன் விதிகள் மூலம் அறிவிப்புகளை மாற்றவும்</string>
+    <string name="design_featured_schemes_title">வண்ணத் திட்டங்கள்</string>
+    <string name="design_featured_schemes_subtitle">துடிப்பான வண்ணத் தட்டுகள் மற்றும் முன்னமைவுகளைக் கண்டறியவும்</string>
+
+    <string name="design_add_sheet_title">ஐலண்டில் சேர்</string>
+    <string name="design_add_sheet_subtitle">நீங்கள் உருவாக்க அல்லது சேர்க்க விரும்புவதைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="design_add_opt_design_desc">அதிகாரப்பூர்வ Xiaomi ஐலண்ட் வார்ப்புருக்கள் அல்லது தனிப்பயன் அமைப்பிலிருந்து உருவாக்கவும்</string>
+    <string name="design_add_opt_widget_title">கணினி விட்ஜெட்</string>
+    <string name="design_add_opt_widget_desc">செயலி விட்ஜெட்களை நேரடியாக ஐலண்டில் பொருத்தவும்</string>
+    <string name="design_add_opt_theme_title">தீம் &amp; பாணிகள்</string>
+    <string name="design_add_opt_theme_desc">வண்ணங்கள் மற்றும் வடிவங்களை ஆராய்ந்து தனிப்பயனாக்கவும்</string>
+    <string name="design_add_opt_translator_title">ஸ்மார்ட் மொழிபெயர்ப்பாளர்</string>
+    <string name="design_add_opt_translator_desc">தனிப்பயன் regex விதிகள் மற்றும் செயல்களுடன் அறிவிப்புகளைக் கட்டுப்படுத்தவும்</string>
+
+    <string name="recommended">பரிந்துரைக்கப்படுவது</string>
+    <string name="all">அனைத்தும்</string>
+    <string name="favorites">பிடித்தவை</string>
+
+    <string name="engine_design_section">அறிவிப்பு வடிவமைப்பு</string>
+    <string name="engine_xiaomi_title">Xiaomi சிறப்பு வடிவமைப்பு</string>
+    <string name="engine_xiaomi_desc">Xiaomi வடிவமைப்புடன் கூடிய நவீன HyperOS அமைப்பு.</string>
+    <string name="engine_native_title">நேரடி புதுப்பிப்பு வடிவமைப்பு</string>
+    <string name="engine_native_desc">இயல்பு Android அறிவிப்பு வடிவமைப்புகள், சீன ROM-இல் செயல்படும்.</string>
+    <string name="engine_config_title">இயந்திர உள்ளமைவு</string>
+    <string name="engine_section_design">அறிவிப்பு வடிவமைப்பு</string>
+    <string name="good_to_know">தெரிந்துகொள்ள வேண்டியவை</string>
+    <string name="engine">இயந்திரம்</string>
+    <string name="engine_desc">நேரடி புதுப்பிப்புகள் vs Xiaomi ஐலண்ட்</string>
+
+    <string name="dnd_mode_title">தொந்தரவு செய்யாதே (DND)</string>
+    <string name="dnd_mode_desc">DND நேரத்தில் ஐலண்ட் தோற்றத்தை நிர்வகி</string>
+    <string name="dnd_manual_toggle">ஐலண்டுகளை இடைநிறுத்து</string>
+    <string name="dnd_manual_toggle_desc">மீண்டும் இயக்கும் வரை அனைத்து ஐலண்டுகளையும் கைமுறையாக இடைநிறுத்தவும்</string>
+    <string name="dnd_auto_detect">கணினி DND-ஐ தானாகக் கண்டறி</string>
+    <string name="dnd_auto_detect_desc">தொலைபேசி DND பயன்முறையில் இருக்கும்போது ஐலண்டுகளைத் தானாக இடைநிறுத்தவும்</string>
+
+    <string name="behaviour_triggers">நடத்தை &amp; தூண்டிகள்</string>
+    <string name="engine_timeouts_triggers">இயந்திரம், நேர முடிவுகள் &amp; தூண்டிகள்</string>
+    <string name="global_behavior">பொது நடத்தை</string>
+    <string name="auto_hide_island">ஐலண்டைத் தானாக மறை</string>
+    <string name="hides_after_a_set_time">குறிப்பிட்ட நேரத்திற்குப் பின் மறையும்</string>
+    <string name="behavior_hide_desc">கைமுறையாக மூடும் வரை தெரியும்</string>
+    <string name="active_triggers">செயலில் உள்ள தூண்டிகள்</string>
+    <string name="active_triggers_global_desc">ஐலண்டைத் தூண்டும் பொது நிகழ்வுகளைத் தேர்ந்தெடுக்கவும்</string>
+
+    <string name="enable_inline_reply">உடனடி பதிலை இயக்கு</string>
+    <string name="enable_inline_reply_desc">ஐலண்டிலிருந்து பதிலளிக்கும்போது தனிப்பயன் உடனடி பதில் மேலடுக்கைத் திறக்கவும்.</string>
+    <string name="inline_reply_title">உடனடி பதில்</string>
+    <string name="customize_inline_reply">உடனடி பதில் மேலடுக்கைத் தனிப்பயனாக்கு</string>
+    <string name="reply_hint">பதிலளிக்கவும்...</string>
+    <string name="reply_appearance">தோற்றம்</string>
+    <string name="reply_blur_effect">மங்கல் விளைவு (Blur)</string>
+    <string name="reply_blur_effect_desc">உரைப் பெட்டிக்குக் கண்ணாடி மங்கல் தோற்றத்தைக் கொடு</string>
+
+    <string name="group_guides">வழிகாட்டிகள் &amp; உதவி</string>
+    <string name="documentation_title">வழிகாட்டிகள் &amp; ஆவணங்கள்</string>
+    <string name="documentation_subtitle">Xiaomi HyperIsland-ஐ அமைக்கவும் தனிப்பயனாக்கவும் கற்றுக்கொள்ளுங்கள்</string>
+    <string name="view_changelog">மாற்றப் பதிவைக் காண்க</string>
+    <string name="view_full_changelog">இணையதளத்தில் காண்க</string>
+    <string name="bug_report_title">பிழை அறிக்கை</string>
+    <string name="bug_report_subtitle">கணினி கண்டறிதலை உருவாக்கிச் சிக்கல்களைப் புகாரளிக்கவும்</string>
+    <string name="bug_report_entry_subtitle">கணினிப் பதிவுகளுடன் சிக்கல்களைச் சரிசெய்து புகாரளிக்கவும்</string>
+    <string name="privacy_policy_title">தனியுரிமைக் கொள்கை</string>
+    <string name="privacy_policy_subtitle">உங்கள் தரவு எவ்வாறு பாதுகாக்கப்படுகிறது என்பதை அறியவும்</string>
+    <string name="cancel">ரத்து செய்</string>
+    <string name="continue_action">தொடரவும்</string>
+
+    <string name="system_integrations">கணினி</string>
+    <string name="apps_section_header">செயலிகள்</string>
+    <string name="system_integration_enabled">இயக்கப்பட்டது</string>
+    <string name="system_integration_disabled">முடக்கப்பட்டது</string>
+    <string name="system_integration_unavailable">இந்தச் சாதனத்தில் கிடைக்கவில்லை</string>
+    <string name="screen_recording_title">திரைப் பதிவு</string>
+    <string name="system_updater_title">கணினி புதுப்பிப்பு</string>
+    <string name="vpn_title">VPN</string>
+    <string name="charging_island_title">சார்ஜிங்</string>
+    <string name="debugging_island_title">USB &amp; வயர்லெஸ் பிழைதிருத்தம்</string>
+    <string name="privacy_island_title">தனியுரிமை குறிகாட்டிகள்</string>
+    <string name="preview">முன்னோட்டம்</string>
+
+    <string name="app_config_title">செயலி உள்ளமைவு</string>
+    <string name="app_config_subtitle">நடத்தைகள், விட்ஜெட்கள் &amp; நீட்டிப்புகள்</string>
+    <string name="custom_design_title">தனிப்பயன் வடிவமைப்பு</string>
+    <string name="custom_translators_title">தனிப்பயன் மொழிபெயர்ப்பாளர்கள்</string>
+    <string name="app_widgets_section_title">ஐலண்ட் விட்ஜெட்கள்</string>
+    <string name="app_status_bridged">இணைக்கப்பட்டது</string>
+    <string name="app_status_not_bridged">இணைக்கப்படவில்லை</string>
+
+    <string name="smart_actions_title">ஸ்மார்ட் செயல்கள்</string>
+    <string name="smart_actions_desc">குறியீடுகள், இணைப்புகள், தொலைபேசி எண்கள் மற்றும் முகவரிகளுக்கான ஒற்றை-தட்டுப் பொத்தான்கள்</string>
+    <string name="setting_smart_actions">ஸ்மார்ட் செயல்களை இயக்கு</string>
+    <string name="smart_action_copied">குறியீடு நகலெடுக்கப்பட்டது</string>
+
+    <string name="bridge_all_apps">அனைத்து செயலிகளையும் இயக்கு</string>
+    <string name="bridge_all_apps_desc">பட்டியலில் உள்ள அனைத்து செயலிகளுக்கும் HyperIsland-ஐ இயக்கு</string>
+    <string name="auto_add_new_apps_title">புதிய செயலிகளைச் சேர்</string>
+    <string name="auto_add_new_apps_desc">புதிதாக நிறுவப்படும் செயலிகளுக்குத் தானாக இணைப்பை இயக்கு</string>
+
+    <string name="studio_title">ஸ்டுடியோ வடிவமைப்பு</string>
+    <string name="studio_new_design">புதிய வடிவமைப்பு</string>
+    <string name="studio_save">சேமி</string>
+    <string name="studio_saved">வடிவமைப்பு சேமிக்கப்பட்டது</string>
+    <string name="studio_undo">செயல்தவிர்</string>
+    <string name="studio_redo">மீண்டும் செய்</string>
+    <string name="studio_export">ஏற்றுமதி</string>
+    <string name="studio_import">இறக்குமதி</string>
+
+    <!-- Appearance, Fonts, Haptics & Visual Effects -->
+    <string name="appearance_title">தோற்றம் &amp; விளைவுகள்</string>
+    <string name="appearance_subtitle">தீம் முறை, தனிப்பயன் எழுத்துருக்கள், தொடு உணர்வு &amp; மங்கல் விளைவுகள்</string>
+    <string name="appearance_theme_section">தீம் முறை</string>
+    <string name="appearance_theme_system">கணினியைப் பின்பற்று</string>
+    <string name="appearance_theme_system_desc">ஒளி மற்றும் இருள் பயன்முறைகளுக்கு இடையே தானாக மாறும்</string>
+    <string name="appearance_theme_light">ஒளி பயன்முறை</string>
+    <string name="appearance_theme_light_desc">பகல் வெளிச்சத்தில் தெளிவான உயர்-மாறுபாடு மேற்பரப்புகள்</string>
+    <string name="appearance_theme_dark">இருள் பயன்முறை</string>
+    <string name="appearance_theme_dark_desc">குறைந்த வெளிச்ச வசதிக்கான ஆழமான OLED மேற்பரப்புகள்</string>
+    <string name="appearance_font_section">செயலி எழுத்துரு</string>
+    <string name="appearance_font_hyper">HyperUI இயல்புநிலை</string>
+    <string name="appearance_font_hyper_desc">Space Grotesk தலைப்புகள் மற்றும் Plus Jakarta Sans உரை</string>
+    <string name="appearance_font_system">கணினி இயல்புநிலை</string>
+    <string name="appearance_font_system_desc">சாதனத்தின் கணினி இயல்புநிலை எழுத்துருவைப் பயன்படுத்தவும்</string>
+    <string name="appearance_font_upload_btn">தனிப்பயன் எழுத்துரு பதிவேற்று (.ttf / .otf)</string>
+    <string name="appearance_font_custom_label">தனிப்பயன் எழுத்துரு</string>
+    <string name="appearance_font_uploaded_empty">தனிப்பயன் எழுத்துருக்கள் எதுவும் பதிவேற்றப்படவில்லை</string>
+    <string name="appearance_font_preview_sample">அஆஇ · AaBbCc · HyperIsland 123</string>
+    <string name="appearance_font_import_success">தனிப்பயன் எழுத்துரு பயன்படுத்தப்பட்டது: %1$s</string>
+    <string name="appearance_font_import_failed">எழுத்துரு கோப்பை ஏற்ற முடியவில்லை. சரியான .ttf அல்லது .otf கோப்பைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="appearance_font_delete_cd">தனிப்பயன் எழுத்துருவை நீக்கு</string>
+    <string name="appearance_effects_section">தொடு உணர்வு &amp; காட்சி விளைவுகள்</string>
+    <string name="appearance_haptics_title">தொடு உணர்வு பின்னூட்டம் (Haptic)</string>
+    <string name="appearance_haptics_desc">தாவல்கள், அட்டைகள், பொத்தான்கள் மற்றும் சுவிட்சுகளில் மென்மையான அதிர்வு</string>
+    <string name="appearance_blur_title">மங்கல் &amp; சிறப்பு விளைவுகள்</string>
+    <string name="appearance_blur_desc">கண்ணாடி மங்கல் டாக், பளபளப்பு விளிம்புகள் மற்றும் ஒளிவட்ட அனிமேஷன்கள்</string>
+    <string name="onboarding_step_fmt">படி %1$d / %2$d</string>
+    <string name="onboarding_done_title">அமைப்பு முடிந்தது!</string>
+    <string name="onboarding_done_subtitle">உங்கள் அறிவிப்புகளுக்கு HyperIsland தயாராக உள்ளது</string>
+    <string name="special_thanks_section">சிறப்பு நன்றி</string>
+    <string name="special_thanks_hyprbridge_title">HyprBridge</string>
+    <string name="special_thanks_hyprbridge_desc">D4vidDf/HyperBridge-க்கான நன்றி மற்றும் உத்வேகம் · GitHub-இல் திறக்க தட்டவும்</string>
+</resources>

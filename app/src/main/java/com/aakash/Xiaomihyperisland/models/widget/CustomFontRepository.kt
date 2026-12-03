@@ -82,6 +82,14 @@ class CustomFontRepository(private val context: Context) {
         return FontFamily(tf)
     }
 
+    suspend fun deleteFont(fileName: String): Boolean = withContext(Dispatchers.IO) {
+        val cleanName = fileName.replace('\\', '/').substringAfterLast('/')
+        val target = File(fontsDir, cleanName)
+        typefaceCache.remove(fileName)
+        typefaceCache.remove(cleanName)
+        target.exists() && target.delete()
+    }
+
     companion object {
         private val typefaceCache = java.util.concurrent.ConcurrentHashMap<String, Typeface>()
 

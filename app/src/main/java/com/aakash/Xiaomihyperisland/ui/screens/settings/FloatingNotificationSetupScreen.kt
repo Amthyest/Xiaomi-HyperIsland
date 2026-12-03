@@ -2,12 +2,16 @@ package com.aakash.Xiaomihyperisland.ui.screens.settings
 
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -272,8 +276,21 @@ fun FloatingNotificationSetupContent(
                                 val progress = confirmedCount.toFloat() / totalCount.toFloat()
                                 val animatedProgress by animateFloatAsState(
                                     targetValue = progress,
-                                    animationSpec = tween(durationMillis = 400),
+                                    animationSpec = tween(durationMillis = 520, easing = FastOutSlowInEasing),
                                     label = "floatingProgress"
+                                )
+                                val midTeal = remember { Color(0xFF4DB6AC) }
+                                val targetBarColor = remember(progress, hyperColors) {
+                                    if (progress < 0.5f) {
+                                        lerp(hyperColors.blue, midTeal, (progress / 0.5f).coerceIn(0f, 1f))
+                                    } else {
+                                        lerp(midTeal, hyperColors.success, ((progress - 0.5f) / 0.5f).coerceIn(0f, 1f))
+                                    }
+                                }
+                                val animatedBarColor by animateColorAsState(
+                                    targetValue = targetBarColor,
+                                    animationSpec = tween(durationMillis = 760, easing = FastOutSlowInEasing),
+                                    label = "floatingProgressGreenShift"
                                 )
 
                                 Row(
@@ -286,7 +303,7 @@ fun FloatingNotificationSetupContent(
                                             .weight(1f)
                                             .height(8.dp)
                                             .clip(RoundedCornerShape(4.dp)),
-                                        color = if (isAllConfirmed) hyperColors.success else hyperColors.blue,
+                                        color = animatedBarColor,
                                         trackColor = hyperColors.inactiveSurface
                                     )
 

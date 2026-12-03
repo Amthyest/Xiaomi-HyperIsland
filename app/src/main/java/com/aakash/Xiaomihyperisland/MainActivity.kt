@@ -7,9 +7,11 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -43,6 +45,9 @@ import com.aakash.Xiaomihyperisland.data.db.AppDatabase
 import com.aakash.Xiaomihyperisland.service.ListenerWatchdog
 import com.aakash.Xiaomihyperisland.service.ServiceHealthNotifier
 import com.aakash.Xiaomihyperisland.ui.components.ChangelogSheet
+import com.aakash.Xiaomihyperisland.ui.components.HyperLaunchSplashOverlay
+import com.aakash.Xiaomihyperisland.ui.components.LocalSplashTransitionState
+import com.aakash.Xiaomihyperisland.ui.components.SplashTransitionState
 import com.aakash.Xiaomihyperisland.ui.navigation.Navigator
 import com.aakash.Xiaomihyperisland.ui.navigation.Screen
 import com.aakash.Xiaomihyperisland.ui.navigation.mainNavGraph
@@ -51,6 +56,7 @@ import com.aakash.Xiaomihyperisland.ui.navigation.toEntries
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
 import com.aakash.Xiaomihyperisland.util.BackupManager
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 import androidx.activity.enableEdgeToEdge
@@ -95,25 +101,51 @@ fun MainRootNavigation(onExit: () -> Unit) {
     val currentVersionName = packageInfo?.versionName ?: "0.5.0"
 
     var isSetupComplete by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    var isMinDelayElapsed by rememberSaveable { mutableStateOf(false) }
+    var isSplashFinished by rememberSaveable { mutableStateOf(false) }
+    val splashState = remember {
+        SplashTransitionState().apply {
+            hideDestinationLogo = !isSplashFinished
+        }
+    }
+
     LaunchedEffect(Unit) {
         preferences.isSetupComplete.collect { isSetupComplete = it }
     }
 
-    if (isSetupComplete == null) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
+    LaunchedEffect(isSplashFinished) {
+        if (!isSplashFinished && !isMinDelayElapsed) {
+            delay(2000L)
+            isMinDelayElapsed = true
         }
-    } else {
-        androidx.compose.runtime.key(isSetupComplete) {
-            MainNavigationContent(
-                isSetupComplete = isSetupComplete!!,
-                context = context,
-                scope = scope,
-                preferences = preferences,
-                backupManager = backupManager,
-                currentVersionCode = currentVersionCode,
-                currentVersionName = currentVersionName,
-                onExit = onExit
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (isSetupComplete != null) {
+            androidx.compose.runtime.CompositionLocalProvider(
+                LocalSplashTransitionState provides splashState
+            ) {
+                androidx.compose.runtime.key(isSetupComplete) {
+                    MainNavigationContent(
+                        isSetupComplete = isSetupComplete!!,
+                        context = context,
+                        scope = scope,
+                        preferences = preferences,
+                        backupManager = backupManager,
+                        currentVersionCode = currentVersionCode,
+                        currentVersionName = currentVersionName,
+                        onExit = onExit
+                    )
+                }
+            }
+        }
+
+        if (!isSplashFinished) {
+            HyperLaunchSplashOverlay(
+                isMinTimeElapsed = isMinDelayElapsed,
+                isDestinationReady = isSetupComplete != null,
+                splashState = splashState,
+                onFinished = { isSplashFinished = true }
             )
         }
     }
@@ -189,22 +221,27 @@ private fun MainNavigationContent(
             }
         },
         transitionSpec = {
-            slideInHorizontally(
-                initialOffsetX = { it },
-                animationSpec = tween(400)
-            ) + fadeIn(animationSpec = tween(400)) togetherWith slideOutHorizontally(
-                targetOffsetX = { -it / 3 },
-                animationSpec = tween(400)
-            ) + fadeOut(animationSpec = tween(400))
+            (slideInHorizontally(
+                initialOffsetX = { it / 2 },
+                animationSpec = tween(360, easing = FastOutSlowInEasing)
+            ) + fadeIn(animationSpec = tween(320, easing = FastOutSlowInEasing)) +
+                scaleIn(initialScale = 0.96f, animationSpec = tween(360, easing = FastOutSlowInEasing))) togetherWith
+                (slideOutHorizontally(
+                    targetOffsetX = { -it / 4 },
+                    animationSpec = tween(340, easing = FastOutSlowInEasing)
+                ) + fadeOut(animationSpec = tween(260)) +
+                    scaleOut(targetScale = 0.95f, animationSpec = tween(340, easing = FastOutSlowInEasing)))
         },
         popTransitionSpec = {
-            slideInHorizontally(
-                initialOffsetX = { -it / 3 },
-                animationSpec = tween(400)
-            ) + fadeIn(animationSpec = tween(400)) togetherWith slideOutHorizontally(
-                targetOffsetX = { it },
-                animationSpec = tween(400)
-            ) + fadeOut(animationSpec = tween(400))
+            (slideInHorizontally(
+                initialOffsetX = { -it / 4 },
+                animationSpec = tween(340, easing = FastOutSlowInEasing)
+            ) + fadeIn(animationSpec = tween(300, easing = FastOutSlowInEasing)) +
+                scaleIn(initialScale = 0.95f, animationSpec = tween(340, easing = FastOutSlowInEasing))) togetherWith
+                (slideOutHorizontally(
+                    targetOffsetX = { it / 2 },
+                    animationSpec = tween(320, easing = FastOutSlowInEasing)
+                ) + fadeOut(animationSpec = tween(240)))
         },
         predictivePopTransitionSpec = { swipeEdge ->
             val origin = if (swipeEdge == BackEventCompat.EDGE_LEFT) {

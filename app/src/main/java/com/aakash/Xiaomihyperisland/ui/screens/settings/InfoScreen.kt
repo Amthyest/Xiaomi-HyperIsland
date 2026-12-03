@@ -1,9 +1,17 @@
 package com.aakash.Xiaomihyperisland.ui.screens.settings
 
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,6 +49,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,12 +59,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -65,13 +76,16 @@ import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
+import com.aakash.Xiaomihyperisland.ui.components.HyperAppLogo
 import com.aakash.Xiaomihyperisland.ui.components.HyperCoverImage
 import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
+import com.aakash.Xiaomihyperisland.ui.components.rememberHyperFlingBehavior
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperMonoTextStyle
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
+import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics
 import com.aakash.Xiaomihyperisland.util.DocumentationUrls
 import com.aakash.Xiaomihyperisland.util.parseBold
 
@@ -81,6 +95,7 @@ fun InfoScreen(
     onBack: () -> Unit = {},
     onSetupClick: () -> Unit = {},
     onBehaviorClick: () -> Unit = {},
+    onAppearanceClick: () -> Unit = {},
     onGlobalSettingsClick: () -> Unit = {},
     onHistoryClick: () -> Unit = {},
     onBlocklistClick: () -> Unit = {},
@@ -90,12 +105,21 @@ fun InfoScreen(
     onDiagnosticsClick: () -> Unit = {},
     showBackButton: Boolean = true,
     selectedItemKey: String? = null,
-    bottomContentPadding: androidx.compose.ui.unit.Dp = 32.dp
+    bottomContentPadding: androidx.compose.ui.unit.Dp = 32.dp,
+    scrollToTopTrigger: Int = 0
 ) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val hyperColors = HyperUiTheme.colors
+    val scrollState = rememberScrollState()
+    val flingBehavior = rememberHyperFlingBehavior()
+
+    LaunchedEffect(scrollToTopTrigger) {
+        if (scrollToTopTrigger > 0) {
+            scrollState.animateScrollTo(0)
+        }
+    }
 
     var showLanguageDialog by remember { mutableStateOf(false) }
 
@@ -137,10 +161,9 @@ fun InfoScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.ic_logo_foreground),
-                                contentDescription = null,
-                                modifier = Modifier.size(34.dp)
+                            HyperAppLogo(
+                                size = 34.dp,
+                                cornerRadius = 10.dp
                             )
                             Text(
                                 text = stringResource(R.string.settings),
@@ -160,7 +183,7 @@ fun InfoScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState, flingBehavior = flingBehavior)
                 .navigationBarsPadding(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -188,11 +211,10 @@ fun InfoScreen(
                             .padding(horizontal = 20.dp, vertical = 22.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_logo_foreground),
-                            contentDescription = stringResource(R.string.logo_desc),
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier.size(76.dp)
+                        HyperAppLogo(
+                            size = 76.dp,
+                            cornerRadius = 22.dp,
+                            contentDescription = stringResource(R.string.logo_desc)
                         )
 
                         Spacer(modifier = Modifier.height(12.dp))
@@ -251,6 +273,7 @@ fun InfoScreen(
                 accentColor = hyperColors.blue,
                 selectedKey = selectedItemKey,
                 items = listOf(
+                    SettingsItemData(HyperIcons.ThemePalette, stringResource(R.string.appearance_title), stringResource(R.string.appearance_subtitle), key = "APPEARANCE", tint = hyperColors.purple, onClick = onAppearanceClick),
                     SettingsItemData(HyperIcons.Tune, stringResource(R.string.global_settings), stringResource(R.string.global_settings_desc), key = "GLOBAL_SETTINGS", tint = hyperColors.blue, onClick = onGlobalSettingsClick),
                     SettingsItemData(HyperIcons.IslandPill, stringResource(R.string.floating_setup_title), stringResource(R.string.floating_setup_settings_subtitle), key = "FLOATING_SETUP", tint = hyperColors.teal, onClick = onFloatingSetupClick),
                     SettingsItemData(HyperIcons.LowPriority, stringResource(R.string.limit_strategy), stringResource(R.string.limit_desc), key = "BEHAVIOR", tint = hyperColors.purple, onClick = onBehaviorClick),
@@ -311,6 +334,24 @@ fun InfoScreen(
                 )
             )
 
+            // --- SPECIAL THANKS ---
+            SettingsSection(
+                title = stringResource(R.string.special_thanks_section),
+                accentColor = hyperColors.orange,
+                selectedKey = selectedItemKey,
+                items = listOf(
+                    SettingsItemData(
+                        icon = HyperIcons.Favorite,
+                        title = stringResource(R.string.special_thanks_hyprbridge_title),
+                        subtitle = stringResource(R.string.special_thanks_hyprbridge_desc),
+                        key = "SPECIAL_THANKS_HYPRBRIDGE",
+                        tint = hyperColors.orange,
+                        trailingIcon = HyperIcons.OpenExternal,
+                        onClick = { uriHandler.openUri("https://github.com/D4vidDf/HyperBridge") }
+                    )
+                )
+            )
+
             Spacer(modifier = Modifier.height(32.dp))
 
             Text(
@@ -335,6 +376,7 @@ data class SettingsItemData(
     val subtitle: String,
     val key: String? = null,
     val tint: Color? = null,
+    val trailingIcon: ImageVector = HyperIcons.ChevronRight,
     val onClick: () -> Unit
 )
 
@@ -366,21 +408,72 @@ fun SettingsOptionCard(
     fallbackTint: Color = MaterialTheme.colorScheme.primary
 ) {
     val colors = HyperUiTheme.colors
+    val haptics = LocalHyperHaptics.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.974f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "SettingsOptionScale"
+    )
+    val chevronOffset by animateDpAsState(
+        targetValue = if (pressed || isSelected) 2.dp else 0.dp,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "SettingsChevronShift"
+    )
     val iconTint = item.tint ?: fallbackTint
-    val containerColor = if (isSelected) {
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
+    val containerColor by animateColorAsState(
+        targetValue = if (isSelected) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainer
+        },
+        animationSpec = tween(durationMillis = 220),
+        label = "SettingsOptionBg"
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (isSelected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            colors.divider.copy(alpha = if (colors.isDark) 0.5f else 0.85f)
+        },
+        animationSpec = tween(durationMillis = 220),
+        label = "SettingsOptionBorder"
+    )
+    val resolvedIconTint by animateColorAsState(
+        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else iconTint,
+        animationSpec = tween(durationMillis = 220),
+        label = "SettingsOptionIconTint"
+    )
+
     Card(
-        onClick = item.onClick,
+        onClick = {
+            haptics.tap()
+            item.onClick()
+        },
+        interactionSource = interactionSource,
         colors = CardDefaults.cardColors(containerColor = containerColor),
         border = BorderStroke(
             width = if (isSelected) 1.5.dp else 0.8.dp,
-            color = if (isSelected) MaterialTheme.colorScheme.primary else colors.divider.copy(alpha = if (colors.isDark) 0.5f else 0.75f)
+            color = borderColor
         ),
         shape = shape,
-        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 72.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 72.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .then(
+                if (item.key != null) Modifier.testTag("settings_option_${item.key.lowercase()}") else Modifier
+            )
     ) {
         Row(
             modifier = Modifier
@@ -390,7 +483,7 @@ fun SettingsOptionCard(
         ) {
             HyperIconBadge(
                 icon = item.icon,
-                tint = if (isSelected) MaterialTheme.colorScheme.primary else iconTint,
+                tint = resolvedIconTint,
                 size = 42.dp,
                 iconSize = 20.dp,
                 cornerRadius = 13.dp
@@ -417,9 +510,11 @@ fun SettingsOptionCard(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = HyperIcons.ChevronRight,
+                        imageVector = item.trailingIcon,
                         contentDescription = null,
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier
+                            .size(16.dp)
+                            .graphicsLayer { translationX = chevronOffset.toPx() },
                         tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -445,6 +540,7 @@ fun getSettingsShape(groupSize: Int, index: Int): Shape {
 
 @Composable
 fun LanguageSelectorDialog(onDismiss: () -> Unit) {
+    val haptics = LocalHyperHaptics.current
     val languages = mapOf(
         stringResource(R.string.system_default) to "",
         "العربية" to "ar",
@@ -460,6 +556,7 @@ fun LanguageSelectorDialog(onDismiss: () -> Unit) {
         "Português (BR)" to "pt-BR",
         "Polski" to "pl",
         "Slovenčina" to "sk",
+        "தமிழ்" to "ta",
         "繁體中文 (TW)" to "zh-TW",
         "Korean" to "ko",
         "Русский" to "ru",
@@ -492,7 +589,10 @@ fun LanguageSelectorDialog(onDismiss: () -> Unit) {
                                 .height(56.dp)
                                 .selectable(
                                     selected = isSelected,
-                                    onClick = { selectedTag = tag },
+                                    onClick = {
+                                        haptics.tap()
+                                        selectedTag = tag
+                                    },
                                     role = Role.RadioButton
                                 )
                                 .padding(horizontal = 8.dp),
@@ -514,6 +614,7 @@ fun LanguageSelectorDialog(onDismiss: () -> Unit) {
         confirmButton = {
             Button(
                 onClick = {
+                    haptics.confirm()
                     val appLocale = if (selectedTag.isEmpty()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(selectedTag)
                     AppCompatDelegate.setApplicationLocales(appLocale)
                     onDismiss()
@@ -521,7 +622,10 @@ fun LanguageSelectorDialog(onDismiss: () -> Unit) {
             ) { Text(stringResource(R.string.save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
+            TextButton(onClick = {
+                haptics.tap()
+                onDismiss()
+            }) { Text(stringResource(android.R.string.cancel)) }
         }
     )
 }

@@ -2152,4 +2152,38 @@
     <string name="design_share_customize_placeholders">Customize Placeholders</string>
     <string name="design_share_include_placeholders_title">Include preview placeholders</string>
     <string name="design_share_include_placeholders_desc">Bundle configured placeholder texts, media, and images inside the exported package</string>
+
+    <!-- Appearance, Fonts, Haptics & Visual Effects -->
+    <string name="appearance_title">Appearance &amp; Effects</string>
+    <string name="appearance_subtitle">Theme mode, custom fonts, haptics &amp; blur effects</string>
+    <string name="appearance_theme_section">Theme Mode</string>
+    <string name="appearance_theme_system">Follow System</string>
+    <string name="appearance_theme_system_desc">Automatically switch between light and dark mode</string>
+    <string name="appearance_theme_light">Light Mode</string>
+    <string name="appearance_theme_light_desc">Bright high-contrast surfaces for daylight clarity</string>
+    <string name="appearance_theme_dark">Dark Mode</string>
+    <string name="appearance_theme_dark_desc">Deep OLED-friendly surfaces for low-light comfort</string>
+    <string name="appearance_font_section">App Typography</string>
+    <string name="appearance_font_hyper">HyperUI Default</string>
+    <string name="appearance_font_hyper_desc">Space Grotesk headings with Plus Jakarta Sans body</string>
+    <string name="appearance_font_system">System Default</string>
+    <string name="appearance_font_system_desc">Use the device system default font family</string>
+    <string name="appearance_font_upload_btn">Upload Custom Font (.ttf / .otf)</string>
+    <string name="appearance_font_custom_label">Custom Font</string>
+    <string name="appearance_font_uploaded_empty">No custom fonts uploaded yet</string>
+    <string name="appearance_font_preview_sample">AaBbCc · HyperIsland 123</string>
+    <string name="appearance_font_import_success">Custom font applied: %1$s</string>
+    <string name="appearance_font_import_failed">Could not load font file. Please select a valid .ttf or .otf font.</string>
+    <string name="appearance_font_delete_cd">Delete custom font</string>
+    <string name="appearance_effects_section">Haptics &amp; Visual Effects</string>
+    <string name="appearance_haptics_title">Haptic Feedback</string>
+    <string name="appearance_haptics_desc">Crisp tactile feedback on tabs, cards, buttons, and switches</string>
+    <string name="appearance_blur_title">Blur &amp; Special Effects</string>
+    <string name="appearance_blur_desc">Glassmorphic dock blur, shimmer accents, and halo animations</string>
+    <string name="onboarding_step_fmt">Step %1$d of %2$d</string>
+    <string name="onboarding_done_title">Setup Complete!</string>
+    <string name="onboarding_done_subtitle">HyperIsland is ready to elevate your notifications</string>
+    <string name="special_thanks_section">Special Thanks</string>
+    <string name="special_thanks_hyprbridge_title">HyprBridge</string>
+    <string name="special_thanks_hyprbridge_desc">Credits &amp; inspiration from D4vidDf/HyperBridge · Tap to open on GitHub</string>
 </resources>

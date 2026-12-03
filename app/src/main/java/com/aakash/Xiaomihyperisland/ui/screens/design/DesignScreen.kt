@@ -11,6 +11,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -30,6 +32,8 @@ import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -51,8 +55,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.carousel.HorizontalCenteredHeroCarousel
-import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -87,15 +89,21 @@ import com.aakash.Xiaomihyperisland.models.theme.GlobalConfig
 import com.aakash.Xiaomihyperisland.models.theme.HyperTheme
 import com.aakash.Xiaomihyperisland.models.theme.ResourceType
 import com.aakash.Xiaomihyperisland.models.theme.ThemeMetadata
+import com.aakash.Xiaomihyperisland.ui.components.HyperAppLogo
 import com.aakash.Xiaomihyperisland.ui.components.HyperCoverImage
 import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
+import com.aakash.Xiaomihyperisland.ui.components.LocalBlurEffectsEnabled
+import com.aakash.Xiaomihyperisland.ui.components.rememberAmbientShimmerBrush
+import com.aakash.Xiaomihyperisland.ui.components.rememberHyperFlingBehavior
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
+import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics
 import com.aakash.Xiaomihyperisland.util.DocumentationUrls
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import kotlin.math.absoluteValue
 
 enum class DesignSection {
     THEMES,
@@ -121,6 +129,7 @@ fun DesignScreen(
     onSettingsClick: () -> Unit = {},
     showSettingsButton: Boolean = false,
     selectedSection: DesignSection? = null,
+    scrollToTopTrigger: Int = 0,
     detailContent: (@Composable () -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -208,6 +217,7 @@ fun DesignScreen(
         onSettingsClick = onSettingsClick,
         showSettingsButton = showSettingsButton,
         selectedSection = selectedSection,
+        scrollToTopTrigger = scrollToTopTrigger,
         detailContent = detailContent
     )
 
@@ -332,11 +342,15 @@ private fun AddIslandOptionCard(
     onClick: () -> Unit
 ) {
     val colors = HyperUiTheme.colors
+    val haptics = LocalHyperHaptics.current
     Card(
-        onClick = onClick,
+        onClick = {
+            haptics.tap()
+            onClick()
+        },
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)),
+        border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.85f)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -401,8 +415,18 @@ fun DesignScreenContent(
     onSettingsClick: () -> Unit = {},
     showSettingsButton: Boolean = false,
     selectedSection: DesignSection? = null,
+    scrollToTopTrigger: Int = 0,
     detailContent: (@Composable () -> Unit)? = null
 ) {
+    val scrollState = rememberScrollState()
+    val flingBehavior = rememberHyperFlingBehavior()
+
+    LaunchedEffect(scrollToTopTrigger) {
+        if (scrollToTopTrigger > 0) {
+            scrollState.animateScrollTo(0)
+        }
+    }
+
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isExpanded = maxWidth >= 600.dp
         val canShowSideBySideDetail = maxWidth >= SIDE_BY_SIDE_DETAIL_MIN_WIDTH
@@ -458,8 +482,12 @@ fun DesignScreenContent(
                             animationSpec = androidx.compose.animation.core.tween(150)
                         ) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(150))
                     ) {
+                        val haptics = LocalHyperHaptics.current
                         FloatingActionButton(
-                            onClick = onFabClick,
+                            onClick = {
+                                haptics.tap()
+                                onFabClick()
+                            },
                             shape = RoundedCornerShape(18.dp),
                             containerColor = HyperUiTheme.colors.xiaomiOrange,
                             contentColor = Color.White
@@ -488,7 +516,7 @@ fun DesignScreenContent(
                                             translationX = -detailProgress * size.width * 0.15f
                                         }
                                     }
-                                    .verticalScroll(rememberScrollState()),
+                                    .verticalScroll(scrollState, flingBehavior = flingBehavior),
                                 verticalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
                                 Row(
@@ -505,10 +533,9 @@ fun DesignScreenContent(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
-                                        Image(
-                                            painter = painterResource(id = R.drawable.ic_logo_foreground),
-                                            contentDescription = null,
-                                            modifier = Modifier.size(34.dp)
+                                        HyperAppLogo(
+                                            size = 34.dp,
+                                            cornerRadius = 10.dp
                                         )
                                         Text(
                                             text = stringResource(R.string.app_name),
@@ -608,10 +635,9 @@ fun DesignScreenContent(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.ic_logo_foreground),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(34.dp)
+                                HyperAppLogo(
+                                    size = 34.dp,
+                                    cornerRadius = 10.dp
                                 )
                                 Text(
                                     text = stringResource(R.string.app_name),
@@ -634,14 +660,18 @@ fun DesignScreenContent(
                     )
                 },
                 floatingActionButton = {
+                    val haptics = LocalHyperHaptics.current
                     FloatingActionButton(
-                        onClick = onFabClick,
+                        onClick = {
+                            haptics.tap()
+                            onFabClick()
+                        },
                         shape = RoundedCornerShape(18.dp),
                         containerColor = colors.xiaomiOrange,
                         contentColor = Color.White,
                         modifier = Modifier
                             .navigationBarsPadding()
-                            .padding(bottom = 78.dp)
+                            .padding(bottom = 86.dp)
                     ) {
                         Icon(HyperIcons.Add, contentDescription = stringResource(R.string.design_add_design))
                     }
@@ -651,7 +681,7 @@ fun DesignScreenContent(
                     modifier = Modifier
                         .padding(padding)
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(scrollState, flingBehavior = flingBehavior)
                 ) {
                     HeroSection(useMultiColumnRow = false)
 
@@ -666,7 +696,7 @@ fun DesignScreenContent(
                         translators = translators,
                         useSingleRowBento = false,
                         useSplitBottomSection = false,
-                        bottomContentPadding = 112.dp,
+                        bottomContentPadding = 168.dp,
                         selectedSection = selectedSection,
                         onNavigateToThemes = onNavigateToThemes,
                         onCreateTheme = { onEditTheme("") },
@@ -736,20 +766,54 @@ fun HeroSection(useMultiColumnRow: Boolean = false) {
             }
         }
     } else {
-        val itemCount = items.size
-        val state = rememberCarouselState(itemCount = remember(itemCount) { { itemCount } })
+        val pagerState = rememberPagerState(pageCount = { items.size })
 
-        HorizontalCenteredHeroCarousel(
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            state = state,
-            itemSpacing = 10.dp,
-            contentPadding = PaddingValues(horizontal = 16.dp)
-        ) { i ->
-            val item = items[i]
-            HeroCard(
-                item,
-                Modifier.maskClip(RoundedCornerShape(26.dp))
-            )
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(start = 16.dp, end = 48.dp),
+                pageSpacing = 12.dp
+            ) { page ->
+                val pageOffset = ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction)
+                    .absoluteValue
+                    .coerceIn(0f, 1f)
+                val cardScale = 1f - 0.05f * pageOffset
+                val cardAlpha = 1f - 0.14f * pageOffset
+
+                HeroCard(
+                    item = items[page],
+                    modifier = Modifier.graphicsLayer {
+                        scaleX = cardScale
+                        scaleY = cardScale
+                        alpha = cardAlpha
+                    }
+                )
+            }
+
+            // Crisp page indicator dots
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                items.forEachIndexed { index, item ->
+                    val isSelected = pagerState.currentPage == index
+                    val dotWidth = if (isSelected) 20.dp else 7.dp
+                    val dotColor = if (isSelected) item.color else colors.divider
+                    Box(
+                        modifier = Modifier
+                            .padding(horizontal = 3.dp)
+                            .height(6.dp)
+                            .width(dotWidth)
+                            .clip(CircleShape)
+                            .background(dotColor)
+                    )
+                }
+            }
         }
     }
 }
@@ -797,7 +861,8 @@ fun DesignVariantBento(
                         stiffness = Spring.StiffnessMedium
                     )
                 )
-                .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = bottomContentPadding),
+                .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = bottomContentPadding)
+                .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             if (useSingleRowBento) {
@@ -962,8 +1027,9 @@ private fun FeaturedSection(
         )
     )
 
-    val featuredCount = featuredItems.size
-    val carouselState = rememberCarouselState(itemCount = remember(featuredCount) { { featuredCount } })
+    val featuredPagerState = rememberPagerState(pageCount = { featuredItems.size })
+    val haptics = LocalHyperHaptics.current
+    val blurEnabled = LocalBlurEffectsEnabled.current
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -976,22 +1042,51 @@ private fun FeaturedSection(
             color = MaterialTheme.colorScheme.onSurface
         )
 
-        HorizontalCenteredHeroCarousel(
+        HorizontalPager(
+            state = featuredPagerState,
             modifier = Modifier.fillMaxWidth(),
-            state = carouselState,
-            itemSpacing = 10.dp,
-            contentPadding = PaddingValues(horizontal = 0.dp)
+            contentPadding = PaddingValues(end = 44.dp),
+            pageSpacing = 12.dp
         ) { page ->
             val item = featuredItems[page]
+            val pageOffset = ((featuredPagerState.currentPage - page) + featuredPagerState.currentPageOffsetFraction)
+                .absoluteValue
+                .coerceIn(0f, 1f)
+            val cardScale = 1f - 0.04f * pageOffset
+            val cardAlpha = 1f - 0.14f * pageOffset
+            val interactionSource = remember { MutableInteractionSource() }
+            val isPressed by interactionSource.collectIsPressedAsState()
+            val pressScale by animateFloatAsState(
+                targetValue = if (isPressed) 0.97f else 1f,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                ),
+                label = "FeaturedPress"
+            )
+            val borderBrush = rememberAmbientShimmerBrush(
+                primaryColor = item.accentColor,
+                secondaryColor = colors.divider,
+                enabled = blurEnabled
+            )
+
             Card(
-                onClick = item.onClick,
+                onClick = {
+                    haptics.tap()
+                    item.onClick()
+                },
+                interactionSource = interactionSource,
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                border = BorderStroke(0.8.dp, item.accentColor.copy(alpha = 0.3f)),
+                border = BorderStroke(1.dp, borderBrush),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(145.dp)
-                    .maskClip(RoundedCornerShape(24.dp))
+                    .height(148.dp)
+                    .graphicsLayer {
+                        scaleX = cardScale * pressScale
+                        scaleY = cardScale * pressScale
+                        alpha = cardAlpha
+                    }
             ) {
                 Box(
                     modifier = Modifier
@@ -999,8 +1094,8 @@ private fun FeaturedSection(
                         .background(
                             Brush.linearGradient(
                                 colors = listOf(
-                                    item.accentColor.copy(alpha = 0.14f),
-                                    Color.Transparent
+                                    item.accentColor.copy(alpha = if (colors.isDark) 0.18f else 0.16f),
+                                    item.accentColor.copy(alpha = if (colors.isDark) 0.04f else 0.03f)
                                 )
                             )
                         )
@@ -1009,7 +1104,7 @@ private fun FeaturedSection(
                     Icon(
                         imageVector = item.icon,
                         contentDescription = null,
-                        tint = item.accentColor.copy(alpha = 0.14f),
+                        tint = item.accentColor.copy(alpha = if (colors.isDark) 0.14f else 0.16f),
                         modifier = Modifier
                             .size(82.dp)
                             .align(Alignment.BottomEnd)
@@ -1036,7 +1131,7 @@ private fun FeaturedSection(
                             Icon(
                                 imageVector = HyperIcons.OpenExternal,
                                 contentDescription = null,
-                                tint = item.accentColor.copy(alpha = 0.75f),
+                                tint = item.accentColor.copy(alpha = 0.85f),
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -1078,21 +1173,42 @@ private fun BentoCell(
     onActionClick: () -> Unit
 ) {
     val colors = HyperUiTheme.colors
+    val haptics = LocalHyperHaptics.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed) 0.965f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "BentoPress"
+    )
+
     Card(
-        onClick = onCardClick,
+        onClick = {
+            haptics.tap()
+            onCardClick()
+        },
+        interactionSource = interactionSource,
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (isSelected) {
-                accentColor.copy(alpha = if (colors.isDark) 0.2f else 0.12f)
+                accentColor.copy(alpha = if (colors.isDark) 0.2f else 0.14f)
             } else {
                 MaterialTheme.colorScheme.surfaceContainer
             }
         ),
         border = BorderStroke(
-            width = if (isSelected) 1.5.dp else 0.8.dp,
-            color = if (isSelected) accentColor else colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)
+            width = if (isSelected) 1.5.dp else 0.9.dp,
+            color = if (isSelected) accentColor else colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.85f)
         ),
-        modifier = modifier.height(166.dp)
+        modifier = modifier
+            .height(166.dp)
+            .graphicsLayer {
+                scaleX = pressScale
+                scaleY = pressScale
+            }
     ) {
         Box(
             modifier = Modifier
@@ -1100,7 +1216,7 @@ private fun BentoCell(
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            accentColor.copy(alpha = 0.08f),
+                            accentColor.copy(alpha = if (colors.isDark) 0.09f else 0.10f),
                             Color.Transparent
                         )
                     )
@@ -1127,9 +1243,12 @@ private fun BentoCell(
                     Surface(
                         modifier = Modifier.size(34.dp),
                         shape = RoundedCornerShape(11.dp),
-                        color = accentColor.copy(alpha = 0.14f),
-                        border = BorderStroke(0.8.dp, accentColor.copy(alpha = 0.25f)),
-                        onClick = onActionClick
+                        color = accentColor.copy(alpha = 0.16f),
+                        border = BorderStroke(0.8.dp, accentColor.copy(alpha = 0.30f)),
+                        onClick = {
+                            haptics.tap()
+                            onActionClick()
+                        }
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
@@ -1179,14 +1298,40 @@ data class HeroItem(
 @Composable
 fun HeroCard(item: HeroItem, modifier: Modifier = Modifier) {
     val colors = HyperUiTheme.colors
+    val haptics = LocalHyperHaptics.current
+    val blurEnabled = LocalBlurEffectsEnabled.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed) 0.97f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "HeroPress"
+    )
+    val borderBrush = rememberAmbientShimmerBrush(
+        primaryColor = item.color,
+        secondaryColor = colors.divider,
+        enabled = blurEnabled
+    )
+
     Card(
         modifier = modifier
             .height(190.dp)
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = pressScale
+                scaleY = pressScale
+            },
         shape = RoundedCornerShape(26.dp),
         colors = CardDefaults.cardColors(containerColor = if (item.useBannerArt) colors.islandCard else MaterialTheme.colorScheme.surfaceContainer),
-        border = BorderStroke(0.8.dp, item.color.copy(alpha = 0.35f)),
-        onClick = item.onClick
+        border = BorderStroke(1.dp, borderBrush),
+        interactionSource = interactionSource,
+        onClick = {
+            haptics.tap()
+            item.onClick()
+        }
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             if (item.useBannerArt) {
@@ -1201,8 +1346,8 @@ fun HeroCard(item: HeroItem, modifier: Modifier = Modifier) {
                         .background(
                             Brush.linearGradient(
                                 colors = listOf(
-                                    item.color.copy(alpha = 0.16f),
-                                    Color.Transparent
+                                    item.color.copy(alpha = if (colors.isDark) 0.24f else 0.20f),
+                                    item.color.copy(alpha = if (colors.isDark) 0.06f else 0.05f)
                                 )
                             )
                         )
@@ -1213,12 +1358,12 @@ fun HeroCard(item: HeroItem, modifier: Modifier = Modifier) {
                         .offset(x = 24.dp, y = (-20).dp)
                         .size(130.dp)
                         .clip(CircleShape)
-                        .background(item.color.copy(alpha = 0.15f))
+                        .background(item.color.copy(alpha = if (colors.isDark) 0.18f else 0.16f))
                 )
                 Icon(
                     imageVector = item.icon,
                     contentDescription = null,
-                    tint = item.color.copy(alpha = 0.22f),
+                    tint = item.color.copy(alpha = if (colors.isDark) 0.26f else 0.28f),
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(18.dp)
@@ -1234,7 +1379,7 @@ fun HeroCard(item: HeroItem, modifier: Modifier = Modifier) {
             ) {
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = if (item.useBannerArt) Color.Black.copy(alpha = 0.45f) else item.color.copy(alpha = 0.16f)
+                    color = if (item.useBannerArt) Color.Black.copy(alpha = 0.48f) else item.color.copy(alpha = if (colors.isDark) 0.20f else 0.16f)
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
