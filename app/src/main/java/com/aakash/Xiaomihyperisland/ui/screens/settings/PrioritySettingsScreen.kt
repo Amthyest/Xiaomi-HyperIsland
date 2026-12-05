@@ -183,20 +183,11 @@ fun BehaviorOptionCard(
     onClick: () -> Unit
 ) {
     val colors = HyperUiTheme.colors
-    val borderColor by animateColorAsState(
-        if (isSelected) MaterialTheme.colorScheme.primary else colors.divider.copy(alpha = if (colors.isDark) 0.5f else 0.75f),
-        label = "border"
-    )
-    val containerColor = if (isSelected)
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-    else
-        MaterialTheme.colorScheme.surfaceContainer
-
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
-        border = BorderStroke(if (isSelected) 1.5.dp else 0.8.dp, borderColor),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.5f else 0.75f)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(

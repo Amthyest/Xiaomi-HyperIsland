@@ -81,6 +81,7 @@ import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
+import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics
 import com.aakash.Xiaomihyperisland.util.DeviceUtils
 import com.aakash.Xiaomihyperisland.util.NotificationSettingsNavigator
 import com.aakash.Xiaomihyperisland.util.toBitmap
@@ -164,6 +165,7 @@ fun FloatingNotificationSetupContent(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val hyperColors = HyperUiTheme.colors
+    val haptics = LocalHyperHaptics.current
     val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
 
     var searchQuery by rememberSaveable { mutableStateOf("") }
@@ -269,6 +271,13 @@ fun FloatingNotificationSetupContent(
                             // Progress Indicator & Status Pill (when apps exist)
                             if (totalCount > 0) {
                                 val isAllConfirmed = confirmedCount == totalCount
+                                var wasAllConfirmed by remember { mutableStateOf(isAllConfirmed) }
+                                LaunchedEffect(isAllConfirmed) {
+                                    if (isAllConfirmed && !wasAllConfirmed) {
+                                        haptics.confirm()
+                                    }
+                                    wasAllConfirmed = isAllConfirmed
+                                }
                                 val progress = confirmedCount.toFloat() / totalCount.toFloat()
                                 val animatedProgress by animateFloatAsState(
                                     targetValue = progress,
@@ -717,13 +726,18 @@ private fun FloatingSetupAppCard(
 
             // Bottom Confirmation Switch Row (when device requires manual setup)
             if (requiresManualSetup) {
+                val haptics = LocalHyperHaptics.current
                 HorizontalDivider(color = dividerColor)
 
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))
-                        .clickable { onConfirmedChange(app.packageName, !app.isConfirmed) }
+                        .clickable {
+                            val next = !app.isConfirmed
+                            haptics.toggle(next)
+                            onConfirmedChange(app.packageName, next)
+                        }
                         .padding(vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -736,7 +750,10 @@ private fun FloatingSetupAppCard(
                     Spacer(Modifier.width(8.dp))
                     Switch(
                         checked = app.isConfirmed,
-                        onCheckedChange = { onConfirmedChange(app.packageName, it) }
+                        onCheckedChange = {
+                            haptics.toggle(it)
+                            onConfirmedChange(app.packageName, it)
+                        }
                     )
                 }
             }

@@ -5,9 +5,3 @@ enum class AppThemeMode {
     LIGHT,
     DARK
 }
-
-enum class AppFontMode {
-    HYPER_DEFAULT,
-    SYSTEM_DEFAULT,
-    CUSTOM
-}

@@ -64,7 +64,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aakash.Xiaomihyperisland.R
-import com.aakash.Xiaomihyperisland.data.AppFontMode
 import com.aakash.Xiaomihyperisland.data.AppPreferences
 import com.aakash.Xiaomihyperisland.data.AppThemeMode
 import com.aakash.Xiaomihyperisland.models.widget.CustomFontEntry
@@ -73,6 +72,7 @@ import com.aakash.Xiaomihyperisland.ui.components.ExpressiveGroupCard
 import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
 import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.components.rememberHyperFlingBehavior
+import com.aakash.Xiaomihyperisland.ui.theme.AppFontMode
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
@@ -93,8 +93,8 @@ fun AppearanceSettingsScreen(
     val colors = HyperUiTheme.colors
     val haptics = LocalHyperHaptics.current
 
-    val themeMode by preferences.appThemeModeFlow.collectAsState(initial = AppThemeMode.SYSTEM)
-    val fontMode by preferences.appFontModeFlow.collectAsState(initial = AppFontMode.HYPER_DEFAULT)
+    val themeMode by preferences.appThemeModeFlow.collectAsState(initial = AppThemeMode.LIGHT)
+    val fontMode by preferences.appFontModeFlow.collectAsState(initial = AppFontMode.BUNDLED)
     val selectedCustomFontFile by preferences.appCustomFontFileFlow.collectAsState(initial = null)
     val hapticsEnabled by preferences.hapticFeedbackEnabledFlow.collectAsState(initial = true)
     val blurEnabled by preferences.blurEffectsEnabledFlow.collectAsState(initial = true)
@@ -226,12 +226,12 @@ fun AppearanceSettingsScreen(
                     title = stringResource(R.string.appearance_font_hyper),
                     subtitle = stringResource(R.string.appearance_font_hyper_desc),
                     sampleFontFamily = PlusJakartaSansFontFamily,
-                    selected = fontMode == AppFontMode.HYPER_DEFAULT,
+                    selected = fontMode == AppFontMode.BUNDLED,
                     shape = getSettingsShape(totalFontRows, 0),
                     modifier = Modifier.testTag("font_mode_hyper"),
                     onClick = {
                         haptics.toggle(true)
-                        scope.launch { preferences.setAppFontMode(AppFontMode.HYPER_DEFAULT) }
+                        scope.launch { preferences.setAppFontMode(AppFontMode.BUNDLED) }
                     }
                 )
 
@@ -274,7 +274,7 @@ fun AppearanceSettingsScreen(
                                 customFonts = fontRepo.getInstalledFonts()
                                 if (selectedCustomFontFile == entry.fileName) {
                                     preferences.setAppCustomFontFile(null)
-                                    preferences.setAppFontMode(AppFontMode.HYPER_DEFAULT)
+                                    preferences.setAppFontMode(AppFontMode.BUNDLED)
                                 }
                             }
                         }
@@ -381,32 +381,14 @@ private fun ThemeModeOptionCard(
         ),
         label = "ThemeOptionScale"
     )
-    val containerColor by animateColorAsState(
-        targetValue = if (selected) {
-            accentColor.copy(alpha = if (colors.isDark) 0.18f else 0.12f)
-        } else {
-            MaterialTheme.colorScheme.surfaceContainer
-        },
-        animationSpec = tween(220),
-        label = "ThemeOptionBg"
-    )
-    val borderColor by animateColorAsState(
-        targetValue = if (selected) {
-            accentColor
-        } else {
-            colors.divider.copy(alpha = if (colors.isDark) 0.5f else 0.85f)
-        },
-        animationSpec = tween(220),
-        label = "ThemeOptionBorder"
-    )
     Card(
         onClick = onClick,
         interactionSource = interactionSource,
         shape = shape,
-        colors = CardDefaults.cardColors(containerColor = containerColor),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         border = BorderStroke(
-            width = if (selected) 1.5.dp else 0.8.dp,
-            color = borderColor
+            width = 0.8.dp,
+            color = colors.divider.copy(alpha = if (colors.isDark) 0.5f else 0.85f)
         ),
         modifier = modifier
             .fillMaxWidth()
@@ -470,32 +452,14 @@ private fun FontOptionCard(
         ),
         label = "FontOptionScale"
     )
-    val containerColor by animateColorAsState(
-        targetValue = if (selected) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-        } else {
-            MaterialTheme.colorScheme.surfaceContainer
-        },
-        animationSpec = tween(220),
-        label = "FontOptionBg"
-    )
-    val borderColor by animateColorAsState(
-        targetValue = if (selected) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            colors.divider.copy(alpha = if (colors.isDark) 0.5f else 0.85f)
-        },
-        animationSpec = tween(220),
-        label = "FontOptionBorder"
-    )
     Card(
         onClick = onClick,
         interactionSource = interactionSource,
         shape = shape,
-        colors = CardDefaults.cardColors(containerColor = containerColor),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         border = BorderStroke(
-            width = if (selected) 1.5.dp else 0.8.dp,
-            color = borderColor
+            width = 0.8.dp,
+            color = colors.divider.copy(alpha = if (colors.isDark) 0.5f else 0.85f)
         ),
         modifier = modifier
             .fillMaxWidth()

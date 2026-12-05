@@ -10,11 +10,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 
 /**
- * Theme-adaptive HyperOS aurora gradient canvas used in brand headers and hero cards.
- * Adapts luminosity and accent glow automatically for both light and dark modes.
+ * Theme-adaptive HyperOS aurora gradient canvas used in brand headers, hero cards,
+ * and onboarding covers instead of static cover images.
  */
 @Composable
 fun HyperThemeGradientBackground(
@@ -55,7 +57,7 @@ fun HyperThemeGradientBackground(
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        accentColor.copy(alpha = if (isDark) 0.34f else 0.22f),
+                        accentColor.copy(alpha = if (isDark) 0.36f else 0.24f),
                         Color.Transparent
                     ),
                     center = Offset(w * 0.85f, h * 0.15f),
@@ -67,7 +69,7 @@ fun HyperThemeGradientBackground(
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        secondaryColor.copy(alpha = if (isDark) 0.28f else 0.18f),
+                        secondaryColor.copy(alpha = if (isDark) 0.30f else 0.19f),
                         Color.Transparent
                     ),
                     center = Offset(w * 0.12f, h * 0.88f),
@@ -79,7 +81,7 @@ fun HyperThemeGradientBackground(
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        tertiaryColor.copy(alpha = if (isDark) 0.22f else 0.15f),
+                        tertiaryColor.copy(alpha = if (isDark) 0.24f else 0.16f),
                         Color.Transparent
                     ),
                     center = Offset(w * 0.52f, h * 0.52f),
@@ -87,6 +89,28 @@ fun HyperThemeGradientBackground(
                 ),
                 center = Offset(w * 0.52f, h * 0.52f),
                 radius = (w.coerceAtLeast(h) * 0.45f).coerceAtLeast(1f)
+            )
+
+            // Subtle flowing ribbon wave for editorial depth
+            val wavePath = Path().apply {
+                moveTo(0f, h * 0.68f)
+                cubicTo(
+                    w * 0.28f, h * 0.38f,
+                    w * 0.66f, h * 0.92f,
+                    w, h * 0.42f
+                )
+            }
+            drawPath(
+                path = wavePath,
+                brush = Brush.horizontalGradient(
+                    colors = listOf(
+                        Color.Transparent,
+                        accentColor.copy(alpha = if (isDark) 0.22f else 0.16f),
+                        secondaryColor.copy(alpha = if (isDark) 0.18f else 0.14f),
+                        Color.Transparent
+                    )
+                ),
+                style = Stroke(width = 2.5f)
             )
         }
     }

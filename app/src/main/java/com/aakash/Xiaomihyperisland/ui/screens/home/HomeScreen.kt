@@ -5,6 +5,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -16,6 +17,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -59,12 +61,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp as lerpColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -81,8 +85,11 @@ import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.ui.AppListViewModel
+import com.aakash.Xiaomihyperisland.ui.components.HyperAppLogo
 import com.aakash.Xiaomihyperisland.ui.components.HyperMotion
+import com.aakash.Xiaomihyperisland.ui.components.LocalBlurEffectsEnabled
 import com.aakash.Xiaomihyperisland.ui.components.rememberPressScale
+import com.aakash.Xiaomihyperisland.ui.components.splashLogoTarget
 import com.aakash.Xiaomihyperisland.ui.screens.design.DesignManagerScreen
 import com.aakash.Xiaomihyperisland.ui.screens.design.DesignScreen
 import com.aakash.Xiaomihyperisland.ui.screens.design.DesignSection
@@ -94,6 +101,12 @@ import com.aakash.Xiaomihyperisland.ui.screens.theme.ThemeCreatorScreen
 import com.aakash.Xiaomihyperisland.ui.screens.theme.ThemeManagerScreen
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
+import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -213,10 +226,11 @@ fun HomeScreen(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                         header = {
                             Spacer(Modifier.height(12.dp))
-                            Image(
-                                painter = painterResource(id = R.drawable.ic_logo_foreground),
+                            HyperAppLogo(
+                                size = 40.dp,
+                                cornerRadius = 12.dp,
                                 contentDescription = stringResource(R.string.app_name),
-                                modifier = Modifier.size(40.dp)
+                                modifier = Modifier.splashLogoTarget(cornerRadiusDp = 12f)
                             )
                         }
                     ) {
@@ -562,11 +576,18 @@ fun HomeScreen(
                 !showWidgetPicker &&
                 editingWidgetId == null
 
+            val hazeState = remember { HazeState() }
+
             Scaffold(
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 containerColor = MaterialTheme.colorScheme.background
-            ) { _ ->
-                Box(modifier = Modifier.fillMaxSize()) {
+            ) { innerPadding ->
+                Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .hazeSource(state = hazeState)
+                    ) {
                     AnimatedContent(
                         targetState = selectedTab,
                         transitionSpec = {
@@ -769,8 +790,9 @@ fun HomeScreen(
                         )
                         }
                     }
+                    }
 
-                    // Floating HyperOS Island Capsule Navigation Dock
+                    // Floating HyperOS Island Capsule Navigation Dock with frosted glass blur
                     AnimatedVisibility(
                         visible = showBottomDock,
                         enter = HyperMotion.bouncyDockEnter(),
@@ -782,7 +804,8 @@ fun HomeScreen(
                     ) {
                         HyperFloatingNavDock(
                             selectedTab = selectedTab,
-                            onSelectTab = { selectedTab = it }
+                            onSelectTab = { selectedTab = it },
+                            hazeState = hazeState
                         )
                     }
                 }
@@ -837,11 +860,13 @@ private data class HyperDockTab(
 @Composable
 private fun HyperFloatingNavDock(
     selectedTab: Int,
-    onSelectTab: (Int) -> Unit
+    onSelectTab: (Int) -> Unit,
+    hazeState: HazeState
 ) {
     val colors = HyperUiTheme.colors
+    val blurEnabled = LocalBlurEffectsEnabled.current
     val density = LocalDensity.current
-    val haptic = LocalHapticFeedback.current
+    val haptics = LocalHyperHaptics.current
     val scope = rememberCoroutineScope()
 
     val tabs = listOf(
@@ -883,31 +908,82 @@ private fun HyperFloatingNavDock(
     var isDragging by remember { mutableStateOf(false) }
     val currentSelectedTab by rememberUpdatedState(selectedTab)
     val currentOnSelectTab by rememberUpdatedState(onSelectTab)
+    val fluidSpring = remember {
+        spring<Float>(
+            dampingRatio = 0.62f,
+            stiffness = 290f
+        )
+    }
 
     LaunchedEffect(selectedTab, isDragging) {
         if (!isDragging) {
             pillPosition.animateTo(
                 targetValue = selectedTab.toFloat(),
-                animationSpec = spring(
-                    dampingRatio = 0.72f,
-                    stiffness = 340f
-                )
+                animationSpec = fluidSpring
             )
         }
     }
 
-    Surface(
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.96f),
-        border = BorderStroke(
-            width = 1.dp,
-            color = colors.divider.copy(alpha = if (colors.isDark) 0.7f else 0.9f)
+    val dockScale by animateFloatAsState(
+        targetValue = if (isDragging) 1.016f else 1f,
+        animationSpec = spring(
+            dampingRatio = 0.65f,
+            stiffness = 360f
         ),
-        shadowElevation = 10.dp,
-        modifier = Modifier
+        label = "DockBreathScale"
+    )
+
+    val dockBorderBrush = Brush.verticalGradient(
+        colors = if (colors.isDark) {
+            listOf(
+                Color.White.copy(alpha = if (blurEnabled) 0.24f else 0.14f),
+                colors.divider.copy(alpha = 0.52f)
+            )
+        } else {
+            listOf(
+                if (blurEnabled) Color.White.copy(alpha = 0.95f) else colors.divider.copy(alpha = 0.72f),
+                colors.divider.copy(alpha = if (blurEnabled) 0.65f else 0.96f)
+            )
+        }
+    )
+
+    val glassSurfaceModifier = if (blurEnabled) {
+        val hazeStyle = if (colors.isDark) {
+            HazeStyle(
+                blurRadius = 30.dp,
+                backgroundColor = colors.background,
+                tint = HazeTint(colors.surfaceElevated.copy(alpha = 0.72f)),
+                noiseFactor = 0.03f
+            )
+        } else {
+            HazeStyle(
+                blurRadius = 30.dp,
+                backgroundColor = colors.background,
+                tint = HazeTint(Color.White.copy(alpha = 0.68f)),
+                noiseFactor = 0f
+            )
+        }
+        Modifier
             .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = dockScale
+                scaleY = dockScale
+            }
+            .clip(CircleShape)
+            .hazeEffect(state = hazeState, style = hazeStyle)
+            .border(BorderStroke(width = 1.dp, brush = dockBorderBrush), shape = CircleShape)
             .testTag("floating_nav_dock")
-    ) {
+    } else {
+        Modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = dockScale
+                scaleY = dockScale
+            }
+            .testTag("floating_nav_dock")
+    }
+
+    val dockContent: @Composable () -> Unit = {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
@@ -917,15 +993,15 @@ private fun HyperFloatingNavDock(
             val slotWidthPx = totalWidthPx / tabs.size.toFloat()
 
             val currentPos = pillPosition.value.coerceIn(0f, tabs.lastIndex.toFloat())
-            val velocityStretch = (abs(pillPosition.velocity) * 0.022f).coerceIn(0f, 0.24f)
-            val dragStretch = if (isDragging) 0.06f else 0f
-            val stretch = (velocityStretch + dragStretch).coerceIn(0f, 0.26f)
+            val velocityStretch = (abs(pillPosition.velocity) * 0.028f).coerceIn(0f, 0.30f)
+            val dragStretch = if (isDragging) 0.08f else 0f
+            val stretch = (velocityStretch + dragStretch).coerceIn(0f, 0.34f)
 
             val pillWidthPx = slotWidthPx * (1f + stretch)
             val centerX = (currentPos + 0.5f) * slotWidthPx
             val pillLeftPx = (centerX - pillWidthPx / 2f)
                 .coerceIn(0f, (totalWidthPx - pillWidthPx).coerceAtLeast(0f))
-            val pillScaleY = 1f - (stretch * 0.14f)
+            val pillScaleY = 1f - (stretch * 0.16f)
 
             val lowIdx = floor(currentPos).toInt().coerceIn(0, tabs.lastIndex)
             val highIdx = ceil(currentPos).toInt().coerceIn(0, tabs.lastIndex)
@@ -940,24 +1016,38 @@ private fun HyperFloatingNavDock(
                 modifier = Modifier
                     .fillMaxWidth()
                     .pointerInput(tabs.size, totalWidthPx) {
+                        val velocityTracker = VelocityTracker()
                         detectHorizontalDragGestures(
                             onDragStart = {
+                                velocityTracker.resetTracking()
                                 isDragging = true
                             },
                             onDragEnd = {
-                                val target = pillPosition.value
+                                val velocitySlotsPerSec = (velocityTracker.calculateVelocity().x / slotWidthPx)
+                                    .coerceIn(-8f, 8f)
+                                val projected = (pillPosition.value + velocitySlotsPerSec * 0.08f)
+                                val target = projected
                                     .roundToInt()
                                     .coerceIn(0, tabs.lastIndex)
                                 if (target != currentSelectedTab) {
+                                    haptics.tap()
                                     currentOnSelectTab(target)
                                 }
                                 isDragging = false
+                                scope.launch {
+                                    pillPosition.animateTo(
+                                        targetValue = target.toFloat(),
+                                        animationSpec = fluidSpring,
+                                        initialVelocity = velocitySlotsPerSec
+                                    )
+                                }
                             },
                             onDragCancel = {
                                 isDragging = false
                             },
                             onHorizontalDrag = { change, dragAmount ->
                                 change.consume()
+                                velocityTracker.addPosition(change.uptimeMillis, change.position)
                                 val nextPos = (pillPosition.value + dragAmount / slotWidthPx)
                                     .coerceIn(0f, tabs.lastIndex.toFloat())
                                 scope.launch {
@@ -965,14 +1055,33 @@ private fun HyperFloatingNavDock(
                                 }
                                 val hovered = nextPos.roundToInt().coerceIn(0, tabs.lastIndex)
                                 if (hovered != currentSelectedTab) {
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    haptics.tap()
                                     currentOnSelectTab(hovered)
                                 }
                             }
                         )
                     }
             ) {
-                // Single continuous sliding & stretching capsule indicator
+                // Single continuous liquid-glass sliding & stretching capsule indicator
+                val pillFillBrush = Brush.verticalGradient(
+                    colors = if (colors.isDark) {
+                        listOf(
+                            activePillAccent.copy(alpha = 0.28f),
+                            activePillAccent.copy(alpha = 0.16f)
+                        )
+                    } else {
+                        listOf(
+                            activePillAccent.copy(alpha = 0.19f),
+                            activePillAccent.copy(alpha = 0.11f)
+                        )
+                    }
+                )
+                val pillRimBrush = Brush.verticalGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = if (colors.isDark) 0.20f else 0.65f),
+                        activePillAccent.copy(alpha = if (colors.isDark) 0.28f else 0.22f)
+                    )
+                )
                 Box(
                     modifier = Modifier
                         .offset { IntOffset(pillLeftPx.roundToInt(), 0) }
@@ -980,7 +1089,8 @@ private fun HyperFloatingNavDock(
                         .height(58.dp)
                         .graphicsLayer { scaleY = pillScaleY }
                         .clip(CircleShape)
-                        .background(activePillAccent.copy(alpha = 0.14f))
+                        .background(pillFillBrush)
+                        .border(BorderStroke(0.8.dp, pillRimBrush), shape = CircleShape)
                 )
 
                 Row(
@@ -994,8 +1104,8 @@ private fun HyperFloatingNavDock(
                             proximity = proximity,
                             selected = selectedTab == tab.index,
                             onClick = {
+                                haptics.tap()
                                 if (selectedTab != tab.index) {
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     onSelectTab(tab.index)
                                 }
                             },
@@ -1004,6 +1114,23 @@ private fun HyperFloatingNavDock(
                     }
                 }
             }
+        }
+    }
+
+    if (blurEnabled) {
+        Box(modifier = glassSurfaceModifier) {
+            dockContent()
+        }
+    } else {
+        Surface(
+            shape = CircleShape,
+            color = if (colors.isDark) colors.surfaceElevated else Color.White,
+            border = BorderStroke(width = 1.dp, brush = dockBorderBrush),
+            shadowElevation = 6.dp,
+            tonalElevation = 0.dp,
+            modifier = glassSurfaceModifier
+        ) {
+            dockContent()
         }
     }
 }
@@ -1016,6 +1143,7 @@ private fun HyperDockItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val density = LocalDensity.current
     val interactionSource = remember { MutableInteractionSource() }
     val pressScale = rememberPressScale(
         interactionSource = interactionSource,
@@ -1026,7 +1154,9 @@ private fun HyperDockItem(
         tab.accentColor,
         proximity
     )
-    val iconScale = lerp(1f, 1.09f, proximity)
+    val iconScale = lerp(1f, 1.14f, proximity)
+    val iconLiftPx = with(density) { lerp(0f, -1.5.dp.toPx(), proximity) }
+    val labelAlpha = lerp(0.76f, 1f, proximity)
 
     Box(
         modifier = modifier
@@ -1059,6 +1189,7 @@ private fun HyperDockItem(
                     .graphicsLayer {
                         scaleX = iconScale
                         scaleY = iconScale
+                        translationY = iconLiftPx
                     }
             )
             Spacer(Modifier.height(3.dp))
@@ -1066,7 +1197,7 @@ private fun HyperDockItem(
                 text = tab.label,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = if (proximity > 0.5f || selected) FontWeight.Bold else FontWeight.SemiBold,
-                color = contentColor,
+                color = contentColor.copy(alpha = labelAlpha),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

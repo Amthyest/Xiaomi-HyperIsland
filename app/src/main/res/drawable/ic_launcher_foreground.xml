@@ -1,8 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:width="108dp"
-        android:height="108dp"
-        android:drawable="@drawable/ic_launcher_art"
-        android:gravity="center" />
-</layer-list>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <group
+        android:pivotX="512"
+        android:pivotY="512"
+        android:rotation="-45"
+        android:scaleX="0.96"
+        android:scaleY="0.96">
+        <path
+            android:fillColor="#292929"
+            android:pathData="M392,372 H632 A140,140 0 0 1 632,652 H392 A140,140 0 0 1 392,372 Z" />
+        <path
+            android:fillColor="#000000"
+            android:pathData="M392,388 H632 A124,124 0 0 1 632,636 H392 A124,124 0 0 1 392,388 Z" />
+        <path
+            android:fillColor="#FF6900"
+            android:pathData="M372,452 H440 A60,60 0 0 1 440,572 H372 A60,60 0 0 1 372,452 Z" />
+        <path
+            android:fillColor="#E85D04"
+            android:pathData="M598,564 H658 A26,26 0 0 1 684,590 V674 A26,26 0 0 1 658,700 H598 A26,26 0 0 1 572,674 V590 A26,26 0 0 1 598,564 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M568,534 H628 A26,26 0 0 1 654,560 V644 A26,26 0 0 1 628,670 H568 A26,26 0 0 1 542,644 V560 A26,26 0 0 1 568,534 Z" />
+        <path
+            android:fillColor="#FF6900"
+            android:pathData="M576,554 H620 A14,14 0 0 1 620,582 H576 A14,14 0 0 1 576,554 Z" />
+        <path
+            android:fillColor="#666666"
+            android:pathData="M690,512 A20,20 0 1 0 730,512 A20,20 0 1 0 690,512 Z" />
+    </group>
+</vector>

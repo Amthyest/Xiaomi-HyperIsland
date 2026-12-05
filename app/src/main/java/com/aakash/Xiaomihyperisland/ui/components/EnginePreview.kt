@@ -219,11 +219,11 @@ fun EngineOptionCard(title: String, description: String, isSelected: Boolean, on
         interactionSource = interactionSource,
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(0.4f) else MaterialTheme.colorScheme.surfaceContainer
+            containerColor = MaterialTheme.colorScheme.surfaceContainer
         ),
         border = BorderStroke(
-            width = if (isSelected) 1.5.dp else 0.8.dp,
-            color = if (isSelected) MaterialTheme.colorScheme.primary else colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)
+            width = 0.8.dp,
+            color = colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)
         ),
         modifier = Modifier
             .fillMaxWidth()

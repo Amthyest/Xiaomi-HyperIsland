@@ -36,6 +36,7 @@ import com.aakash.Xiaomihyperisland.ui.screens.theme.getExpressiveShape
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
+import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -168,6 +169,7 @@ fun SettingsSwitchItem(
     onCheckedChange: (Boolean) -> Unit,
     tint: Color = MaterialTheme.colorScheme.primary
 ) {
+    val haptics = LocalHyperHaptics.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -200,7 +202,10 @@ fun SettingsSwitchItem(
         Spacer(modifier = Modifier.width(12.dp))
         Switch(
             checked = checked,
-            onCheckedChange = onCheckedChange
+            onCheckedChange = {
+                haptics.toggle(it)
+                onCheckedChange(it)
+            }
         )
     }
 }

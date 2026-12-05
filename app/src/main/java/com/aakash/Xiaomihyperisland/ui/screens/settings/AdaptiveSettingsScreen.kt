@@ -59,6 +59,7 @@ enum class SettingsDestination {
     ROOT,
     // Level 1 (opened from InfoScreen)
     GLOBAL_SETTINGS,
+    APPEARANCE,
     FLOATING_SETUP,
     BEHAVIOR,
     GLOBAL_BLOCKLIST,
@@ -259,7 +260,7 @@ fun AdaptiveSettingsScreen(
                                             destination = SettingsDestination.ROOT,
                                             selectedChild = selectedChildOfLeft,
                                             showRootBackButton = showRootBackButton,
-                                            rootBottomPadding = if (!showRootBackButton && !isExpanded) 104.dp else 32.dp,
+                                            rootBottomPadding = if (!showRootBackButton && !isExpanded) 116.dp else 32.dp,
                                             backupManager = backupManager,
                                             pendingBackupData = pendingBackupData,
                                             onBackupLoaded = { backup ->
@@ -460,6 +461,7 @@ private fun RenderSettingsDestination(
                 selectedItemKey = selectedChild?.name,
                 bottomContentPadding = rootBottomPadding,
                 onGlobalSettingsClick = { onNavigate(SettingsDestination.GLOBAL_SETTINGS) },
+                onAppearanceClick = { onNavigate(SettingsDestination.APPEARANCE) },
                 onFloatingSetupClick = { onNavigate(SettingsDestination.FLOATING_SETUP) },
                 onBehaviorClick = { onNavigate(SettingsDestination.BEHAVIOR) },
                 onBlocklistClick = { onNavigate(SettingsDestination.GLOBAL_BLOCKLIST) },
@@ -484,6 +486,10 @@ private fun RenderSettingsDestination(
                 onNavSettingsClick = { onNavigate(SettingsDestination.NAV_CUSTOMIZATION) },
                 onInlineReplyClick = { onNavigate(SettingsDestination.REPLY_CUSTOMIZATION) }
             )
+        }
+
+        SettingsDestination.APPEARANCE -> {
+            AppearanceSettingsScreen(onBack = onBack)
         }
 
         SettingsDestination.FLOATING_SETUP -> {

@@ -167,6 +167,7 @@ fun Modifier.hyperBounceClickable(
     role: Role? = null,
     onClick: () -> Unit
 ): Modifier = composed {
+    val haptics = com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics.current
     val interactionSource = remember { MutableInteractionSource() }
     val scale = rememberPressScale(
         interactionSource = interactionSource,
@@ -182,6 +183,9 @@ fun Modifier.hyperBounceClickable(
             indication = LocalIndication.current,
             enabled = enabled,
             role = role,
-            onClick = onClick
+            onClick = {
+                haptics.tap()
+                onClick()
+            }
         )
 }

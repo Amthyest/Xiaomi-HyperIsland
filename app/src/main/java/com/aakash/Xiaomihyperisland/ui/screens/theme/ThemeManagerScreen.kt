@@ -490,22 +490,14 @@ fun ThemeListItem(
 ) {
     val context = LocalContext.current
     val colors = HyperUiTheme.colors
-    val borderColor = if (isActive) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)
-    }
-    val containerColor = if (isActive) {
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLow
-    }
+    val borderColor = colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)
+    val containerColor = MaterialTheme.colorScheme.surfaceContainerLow
 
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        border = BorderStroke(if (isActive) 1.5.dp else 0.8.dp, borderColor),
+        border = BorderStroke(0.8.dp, borderColor),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -741,22 +733,14 @@ fun SystemDefaultListItem(
     onClick: () -> Unit
 ) {
     val colors = HyperUiTheme.colors
-    val borderColor = if (isActive) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)
-    }
-    val containerColor = if (isActive) {
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLow
-    }
+    val borderColor = colors.divider.copy(alpha = if (colors.isDark) 0.55f else 0.75f)
+    val containerColor = MaterialTheme.colorScheme.surfaceContainerLow
 
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        border = BorderStroke(if (isActive) 1.5.dp else 0.8.dp, borderColor),
+        border = BorderStroke(0.8.dp, borderColor),
         modifier = modifier.fillMaxWidth()
     ) {
         Row(

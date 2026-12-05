@@ -23,11 +23,11 @@ object HyperColors {
 
     // Light and dark neutral colours
     val HyperWhite = Color(0xFFFFFFFF)                 // Light-mode cards/panels; dark-mode primary text/icons
-    val HyperLightBackground = Color(0xFFF3F5FA)       // Light-mode root scaffold canvas
-    val HyperLightPaneBackground = Color(0xFFECEFF6)   // Light-mode outer sheet/pane container behind cards
-    val HyperLightSurfaceElevated = Color(0xFFE4E8F1)  // Light-mode elevated chips, badges, and buttons
-    val HyperLightInactiveSurface = Color(0xFFD9DFEB)  // Light-mode inactive switches and progress tracks
-    val HyperDivider = Color(0xFFD1D7E4)               // Light-mode borders and hairline dividers
+    val HyperLightBackground = Color(0xFFFFFFFF)       // Light-mode root scaffold canvas (pure white)
+    val HyperLightPaneBackground = Color(0xFFF6F7FA)   // Light-mode outer sheet/pane container behind white cards
+    val HyperLightSurfaceElevated = Color(0xFFEEF1F6)  // Light-mode elevated chips, badges, and buttons
+    val HyperLightInactiveSurface = Color(0xFFE1E5EE)  // Light-mode inactive switches and progress tracks
+    val HyperDivider = Color(0xFFD5DBE6)               // Light-mode borders and hairline dividers
     val HyperLightSecondaryText = Color(0xFF565C6B)    // Light-mode secondary text & inactive icons (WCAG AA+)
     val HyperGray = Color(0xFF999999)                  // Legacy neutral muted gray (used on dark island capsule)
     val HyperDarkSurface = Color(0xFF26272B)           // Dark-mode cards and surfaces

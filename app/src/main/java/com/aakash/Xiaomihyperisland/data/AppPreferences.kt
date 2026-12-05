@@ -292,6 +292,28 @@ class AppPreferences internal constructor(
         }
     }
 
+    val appThemeModeFlow: Flow<AppThemeMode> =
+        dao.getSettingFlow(SettingsKeys.APP_THEME_MODE).map { raw ->
+            raw?.let {
+                runCatching { AppThemeMode.valueOf(it) }.getOrNull()
+            } ?: AppThemeMode.LIGHT
+        }
+
+    suspend fun setAppThemeMode(mode: AppThemeMode) =
+        save(SettingsKeys.APP_THEME_MODE, mode.name)
+
+    val hapticFeedbackEnabledFlow: Flow<Boolean> =
+        dao.getSettingFlow(SettingsKeys.HAPTIC_FEEDBACK_ENABLED).map { it.toBoolean(true) }
+
+    suspend fun setHapticFeedbackEnabled(enabled: Boolean) =
+        save(SettingsKeys.HAPTIC_FEEDBACK_ENABLED, enabled.toString())
+
+    val blurEffectsEnabledFlow: Flow<Boolean> =
+        dao.getSettingFlow(SettingsKeys.BLUR_EFFECTS_ENABLED).map { it.toBoolean(true) }
+
+    suspend fun setBlurEffectsEnabled(enabled: Boolean) =
+        save(SettingsKeys.BLUR_EFFECTS_ENABLED, enabled.toString())
+
     suspend fun toggleApps(packageNames: Collection<String>, isEnabled: Boolean) {
         if (packageNames.isEmpty()) return
         val currentString = dao.getSetting(SettingsKeys.ALLOWED_PACKAGES)

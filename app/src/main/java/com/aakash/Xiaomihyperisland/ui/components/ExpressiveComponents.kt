@@ -180,7 +180,8 @@ fun HyperHeaderActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     tint: Color = MaterialTheme.colorScheme.onSurface,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    showContainer: Boolean = icon != HyperIcons.BackArrow
 ) {
     val colors = HyperUiTheme.colors
     val interactionSource = remember { MutableInteractionSource() }
@@ -188,18 +189,22 @@ fun HyperHeaderActionButton(
         onClick = onClick,
         interactionSource = interactionSource,
         modifier = modifier
-            .size(44.dp)
+            .size(if (showContainer) 44.dp else 48.dp)
             .hyperBouncePress(interactionSource, pressedScale = 0.88f),
-        shape = RoundedCornerShape(14.dp),
-        color = containerColor,
-        border = BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.5f else 0.7f))
+        shape = if (showContainer) RoundedCornerShape(14.dp) else CircleShape,
+        color = if (showContainer) containerColor else Color.Transparent,
+        border = if (showContainer) {
+            BorderStroke(0.8.dp, colors.divider.copy(alpha = if (colors.isDark) 0.5f else 0.7f))
+        } else {
+            null
+        }
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
                 tint = tint,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(if (showContainer) 20.dp else 22.dp)
             )
         }
     }

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xiaomi HyperIsland Flat Icon Sizes</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      background: #F5F5F7;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #1C1C1C;
+    }
+    .sheet {
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .icon-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1C1C1C;
+      letter-spacing: 0.01em;
+      font-variant-numeric: tabular-nums;
+    }
+    .sublabel {
+      font-size: 11px;
+      font-weight: 400;
+      color: #999999;
+      margin-top: -6px;
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true">
+    <defs>
+      <clipPath id="squircle-clip">
+        <rect x="64" y="64" width="896" height="896" rx="210" />
+      </clipPath>
+      <symbol id="hyperisland-flat" viewBox="0 0 1024 1024">
+        <g clip-path="url(#squircle-clip)">
+          <rect x="64" y="64" width="896" height="896" fill="#1C1C1C" />
+          <path d="M 64 560 C 260 220, 620 110, 960 220 L 960 960 L 64 960 Z" fill="#121212" />
+          <path d="M 400 960 C 660 880, 860 660, 960 390 L 960 960 Z" fill="#000000" />
+        </g>
+        <rect x="64" y="64" width="896" height="896" rx="210" fill="none" stroke="#292929" stroke-width="14" />
+        <g transform="rotate(-45 512 512)">
+          <rect x="252" y="372" width="520" height="280" rx="140" fill="#292929" />
+          <rect x="268" y="388" width="488" height="248" rx="124" fill="#000000" />
+          <rect x="312" y="452" width="188" height="120" rx="60" fill="#FF6900" />
+          <rect x="572" y="564" width="112" height="136" rx="26" fill="#E85D04" />
+          <rect x="542" y="534" width="112" height="136" rx="26" fill="#FFFFFF" />
+          <rect x="562" y="554" width="72" height="28" rx="14" fill="#FF6900" />
+          <circle cx="710" cy="512" r="20" fill="#666666" />
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="sheet">
+    <div class="row">
+      <div class="item">
+        <div class="icon-wrap">
+          <svg width="192" height="192"><use href="#hyperisland-flat" /></svg>
+        </div>
+        <span class="label">192 × 192</span>
+        <span class="sublabel">xxxhdpi</span>
+      </div>
+      <div class="item">
+        <div class="icon-wrap">
+          <svg width="144" height="144"><use href="#hyperisland-flat" /></svg>
+        </div>
+        <span class="label">144 × 144</span>
+        <span class="sublabel">xxhdpi</span>
+      </div>
+      <div class="item">
+        <div class="icon-wrap">
+          <svg width="96" height="96"><use href="#hyperisland-flat" /></svg>
+        </div>
+        <span class="label">96 × 96</span>
+        <span class="sublabel">xhdpi</span>
+      </div>
+      <div class="item">
+        <div class="icon-wrap">
+          <svg width="72" height="72"><use href="#hyperisland-flat" /></svg>
+        </div>
+        <span class="label">72 × 72</span>
+        <span class="sublabel">hdpi</span>
+      </div>
+      <div class="item">
+        <div class="icon-wrap">
+          <svg width="48" height="48"><use href="#hyperisland-flat" /></svg>
+        </div>
+        <span class="label">48 × 48</span>
+        <span class="sublabel">mdpi</span>
+      </div>
+      <div class="item">
+        <div class="icon-wrap">
+          <svg width="36" height="36"><use href="#hyperisland-flat" /></svg>
+        </div>
+        <span class="label">36 × 36</span>
+        <span class="sublabel">ldpi</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

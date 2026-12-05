@@ -164,41 +164,6 @@ fun Modifier.hyperPressScale(
 }
 
 /**
- * Clickable modifier with spring press-scale animation and HyperHaptics tap feedback.
- */
-fun Modifier.hyperBounceClickable(
-    enabled: Boolean = true,
-    pressedScale: Float = 0.965f,
-    onClick: () -> Unit
-): Modifier = composed {
-    val haptics = LocalHyperHaptics.current
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) pressedScale else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        ),
-        label = "HyperBounceScale"
-    )
-    this
-        .graphicsLayer {
-            scaleX = scale
-            scaleY = scale
-        }
-        .clickable(
-            interactionSource = interactionSource,
-            indication = androidx.compose.material3.ripple(),
-            enabled = enabled,
-            onClick = {
-                haptics.tap()
-                onClick()
-            }
-        )
-}
-
-/**
  * Subtle animated iridescent border shimmer for featured hero & brand cards.
  */
 @Composable

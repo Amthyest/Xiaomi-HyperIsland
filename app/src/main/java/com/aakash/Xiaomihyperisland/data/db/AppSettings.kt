@@ -26,6 +26,9 @@ object SettingsKeys {
     const val AUTO_ADD_NEW_APPS = "auto_add_new_apps"
     const val APP_FONT_MODE = "app_font_mode"
     const val APP_CUSTOM_FONT_FILE = "app_custom_font_file"
+    const val APP_THEME_MODE = "app_theme_mode"
+    const val HAPTIC_FEEDBACK_ENABLED = "haptic_feedback_enabled"
+    const val BLUR_EFFECTS_ENABLED = "blur_effects_enabled"
 
     // Global Configs
     const val GLOBAL_FLOAT = "global_float"

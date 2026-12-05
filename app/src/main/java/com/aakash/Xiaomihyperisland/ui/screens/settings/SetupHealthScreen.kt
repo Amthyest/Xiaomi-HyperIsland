@@ -46,6 +46,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -76,6 +77,7 @@ import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
+import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics
 import com.aakash.Xiaomihyperisland.util.DeviceUtils
 import com.aakash.Xiaomihyperisland.util.XiaomiNotificationHelper
 import com.aakash.Xiaomihyperisland.util.isNotificationServiceEnabled
@@ -510,7 +512,15 @@ fun SystemHealthHeroBanner(
     modifier: Modifier = Modifier
 ) {
     val hyperColors = HyperUiTheme.colors
+    val haptics = LocalHyperHaptics.current
     val isAllPassed = grantedCount >= totalCount && totalCount > 0
+    var wasAllPassed by remember { mutableStateOf(isAllPassed) }
+    LaunchedEffect(isAllPassed) {
+        if (isAllPassed && !wasAllPassed) {
+            haptics.confirm()
+        }
+        wasAllPassed = isAllPassed
+    }
     val accentColor = if (isAllPassed) hyperColors.success else hyperColors.batteryWarning
     val containerColor by animateColorAsState(
         targetValue = if (isAllPassed) {

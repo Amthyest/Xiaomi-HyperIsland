@@ -263,18 +263,12 @@ private fun HyperCategoryPill(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            AnimatedContent(
-                targetState = selected,
-                transitionSpec = { fadeIn(tween(150)).togetherWith(fadeOut(tween(150))) },
-                label = "CatIconAnim"
-            ) { _ ->
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = contentColor,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(16.dp)
+            )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,

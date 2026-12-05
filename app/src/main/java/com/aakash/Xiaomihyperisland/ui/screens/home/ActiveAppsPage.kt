@@ -1,8 +1,6 @@
 package com.aakash.Xiaomihyperisland.ui.screens.home
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,12 +12,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -56,8 +52,11 @@ import com.aakash.Xiaomihyperisland.ui.components.AppListItem
 import com.aakash.Xiaomihyperisland.ui.components.EmptyState
 import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
 import com.aakash.Xiaomihyperisland.ui.components.FeaturedNotificationWarningBanner
+import com.aakash.Xiaomihyperisland.ui.components.HyperAppLogo
 import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.components.SystemIntegrationListItem
+import com.aakash.Xiaomihyperisland.ui.components.rememberHyperFlingBehavior
+import com.aakash.Xiaomihyperisland.ui.components.splashLogoTarget
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
@@ -138,7 +137,6 @@ fun ActiveAppsPageContent(
     }
     val showSystem = systemSelected || (selectedCategory == AppCategory.ALL && searchQuery.isBlank())
     val hasSystemContent = showSystem && activeSystemIntegrations.isNotEmpty()
-    val totalActiveCount = apps.size + activeSystemIntegrations.size
 
     val isRefreshing = isLoading && apps.isNotEmpty()
     val pullState = rememberPullToRefreshState()
@@ -153,10 +151,11 @@ fun ActiveAppsPageContent(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_logo_foreground),
+                        HyperAppLogo(
+                            size = 34.dp,
+                            cornerRadius = 10.dp,
                             contentDescription = null,
-                            modifier = Modifier.size(34.dp)
+                            modifier = Modifier.splashLogoTarget(cornerRadiusDp = 10f)
                         )
                         Text(
                             text = stringResource(R.string.app_name),
@@ -166,33 +165,6 @@ fun ActiveAppsPageContent(
                     }
                 },
                 actions = {
-                    if (totalActiveCount > 0) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = colors.successContainer,
-                            border = BorderStroke(0.8.dp, colors.success.copy(alpha = 0.35f)),
-                            modifier = Modifier.padding(end = 12.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(7.dp)
-                                        .clip(CircleShape)
-                                        .background(colors.success)
-                                )
-                                Text(
-                                    text = "$totalActiveCount",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = colors.onSuccessContainer
-                                )
-                            }
-                        }
-                    }
                     if (showSettingsButton) {
                         HyperHeaderActionButton(
                             icon = HyperIcons.SettingsGear,
@@ -270,7 +242,8 @@ fun ActiveAppsPageContent(
                     } else {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(bottom = 128.dp)
+                            contentPadding = PaddingValues(bottom = 128.dp),
+                            flingBehavior = rememberHyperFlingBehavior()
                         ) {
                             if (hasSystemContent) {
                                 item(key = "system_header") {

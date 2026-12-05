@@ -57,10 +57,13 @@ import com.aakash.Xiaomihyperisland.ui.components.AppListFilterSection
 import com.aakash.Xiaomihyperisland.ui.components.AppListItem
 import com.aakash.Xiaomihyperisland.ui.components.EmptyState
 import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
+import com.aakash.Xiaomihyperisland.ui.components.HyperAppLogo
 import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.components.SystemIntegrationListItem
 import com.aakash.Xiaomihyperisland.ui.components.hyperBounceClickable
 import com.aakash.Xiaomihyperisland.ui.components.hyperBouncePress
+import com.aakash.Xiaomihyperisland.ui.components.rememberHyperFlingBehavior
+import com.aakash.Xiaomihyperisland.ui.components.splashLogoTarget
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
@@ -101,10 +104,11 @@ fun LibraryPage(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_logo_foreground),
+                        HyperAppLogo(
+                            size = 34.dp,
+                            cornerRadius = 10.dp,
                             contentDescription = null,
-                            modifier = Modifier.size(34.dp)
+                            modifier = Modifier.splashLogoTarget(cornerRadiusDp = 10f)
                         )
                         Text(
                             text = stringResource(R.string.tab_library),
@@ -114,22 +118,6 @@ fun LibraryPage(
                     }
                 },
                 actions = {
-                    if (apps.isNotEmpty()) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = colors.blue.copy(alpha = 0.14f),
-                            border = BorderStroke(0.8.dp, colors.blue.copy(alpha = 0.3f)),
-                            modifier = Modifier.padding(end = 12.dp)
-                        ) {
-                            Text(
-                                text = "${apps.size}",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = colors.blue,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                            )
-                        }
-                    }
                     if (showSettingsButton) {
                         HyperHeaderActionButton(
                             icon = HyperIcons.SettingsGear,
@@ -200,7 +188,8 @@ fun LibraryPage(
                     } else {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(bottom = 128.dp)
+                            contentPadding = PaddingValues(bottom = 128.dp),
+                            flingBehavior = rememberHyperFlingBehavior()
                         ) {
                             if (apps.isNotEmpty()) {
                                 item(key = "toggle_all_apps") {

@@ -105,17 +105,13 @@ fun IslandSettingsControl(
                             )
                         }
 
-                        val currentIndex = timeoutSteps.indexOf(currentTimeout).coerceAtLeast(0).toFloat()
-
-                        Slider(
-                            value = currentIndex,
-                            onValueChange = { index ->
-                                val selectedSeconds = timeoutSteps[index.toInt()]
+                        HyperSteppedSlider(
+                            values = timeoutSteps,
+                            selectedValue = currentTimeout,
+                            onValueSelected = { selectedSeconds ->
                                 val currentIsFloat = config.isFloat ?: defaultConfig?.isFloat ?: true
                                 onUpdate(config.copy(timeout = selectedSeconds, isFloat = currentIsFloat))
-                            },
-                            valueRange = 0f..(timeoutSteps.size - 1).toFloat(),
-                            steps = timeoutSteps.size - 2
+                            }
                         )
 
                         Text(
@@ -183,16 +179,13 @@ fun IslandSettingsControl(
                             )
                         }
 
-                        val currentIndexPop = timePopUpSteps.indexOf(currentFloatTimeout).coerceAtLeast(1).toFloat()
-
-                        Slider(
-                            value = currentIndexPop,
-                            onValueChange = { index ->
-                                val selectedSeconds = timePopUpSteps[index.toInt()]
+                        HyperSteppedSlider(
+                            values = timePopUpSteps,
+                            selectedValue = currentFloatTimeout,
+                            fallbackIndex = 1,
+                            onValueSelected = { selectedSeconds ->
                                 onUpdate(config.copy(floatTimeout = selectedSeconds))
-                            },
-                            valueRange = 0f..(timePopUpSteps.size - 1).toFloat(),
-                            steps = timePopUpSteps.size - 2
+                            }
                         )
                         Text(
                             text = stringResource(R.string.setting_float_timeout_desc),

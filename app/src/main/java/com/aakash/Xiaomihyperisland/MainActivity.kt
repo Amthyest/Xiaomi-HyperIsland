@@ -38,12 +38,19 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.ui.NavDisplay
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import com.aakash.Xiaomihyperisland.data.AppPreferences
+import com.aakash.Xiaomihyperisland.data.AppThemeMode
 import com.aakash.Xiaomihyperisland.data.db.AppDatabase
 import com.aakash.Xiaomihyperisland.service.ListenerWatchdog
 import com.aakash.Xiaomihyperisland.service.ServiceHealthNotifier
 import com.aakash.Xiaomihyperisland.ui.components.ChangelogSheet
+import com.aakash.Xiaomihyperisland.ui.components.HyperLaunchSplashOverlay
 import com.aakash.Xiaomihyperisland.ui.components.HyperMotion
+import com.aakash.Xiaomihyperisland.ui.components.LocalBlurEffectsEnabled
+import com.aakash.Xiaomihyperisland.ui.components.LocalSplashTransitionState
+import com.aakash.Xiaomihyperisland.ui.components.SplashTransitionState
 import com.aakash.Xiaomihyperisland.ui.navigation.Navigator
 import com.aakash.Xiaomihyperisland.ui.navigation.Screen
 import com.aakash.Xiaomihyperisland.ui.navigation.mainNavGraph
@@ -52,9 +59,13 @@ import com.aakash.Xiaomihyperisland.models.widget.CustomFontRepository
 import com.aakash.Xiaomihyperisland.ui.navigation.toEntries
 import com.aakash.Xiaomihyperisland.ui.theme.AppFontMode
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.LocalHapticsEnabled
+import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics
+import com.aakash.Xiaomihyperisland.ui.theme.rememberHyperHaptics
 import com.aakash.Xiaomihyperisland.ui.theme.resolveAppFontFamilies
 import com.aakash.Xiaomihyperisland.util.BackupManager
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 import androidx.activity.enableEdgeToEdge
@@ -66,6 +77,9 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val prefs = remember { AppPreferences(this) }
             val fontRepository = remember { CustomFontRepository(this) }
+            val themeMode by prefs.appThemeModeFlow.collectAsState(initial = AppThemeMode.LIGHT)
+            val hapticsEnabled by prefs.hapticFeedbackEnabledFlow.collectAsState(initial = true)
+            val blurEffectsEnabled by prefs.blurEffectsEnabledFlow.collectAsState(initial = true)
             val fontMode by prefs.appFontModeFlow.collectAsState(initial = AppFontMode.BUNDLED)
             val customFontFile by prefs.appCustomFontFileFlow.collectAsState(initial = null)
             val customFontFamily = remember(fontMode, customFontFile) {
@@ -81,10 +95,53 @@ class MainActivity : AppCompatActivity() {
             val fontFamilies = remember(effectiveFontMode, customFontFamily) {
                 resolveAppFontFamilies(effectiveFontMode, customFontFamily)
             }
+            val darkTheme = when (themeMode) {
+                AppThemeMode.SYSTEM -> isSystemInDarkTheme()
+                AppThemeMode.LIGHT -> false
+                AppThemeMode.DARK -> true
+            }
+            val hyperHaptics = rememberHyperHaptics(enabled = hapticsEnabled)
 
-            HyperBridgeTheme(fontFamilies = fontFamilies) {
-                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    MainRootNavigation(onExit = { finish() })
+            var showLaunchSplash by rememberSaveable { mutableStateOf(true) }
+            var isSplashMinTimeElapsed by remember { mutableStateOf(false) }
+            var isDestinationReady by remember { mutableStateOf(false) }
+            val splashState = remember {
+                SplashTransitionState().apply {
+                    hideDestinationLogo = showLaunchSplash
+                }
+            }
+
+            LaunchedEffect(Unit) {
+                delay(2100L)
+                isSplashMinTimeElapsed = true
+            }
+
+            HyperBridgeTheme(
+                darkTheme = darkTheme,
+                fontFamilies = fontFamilies
+            ) {
+                CompositionLocalProvider(
+                    LocalHapticsEnabled provides hapticsEnabled,
+                    LocalHyperHaptics provides hyperHaptics,
+                    LocalBlurEffectsEnabled provides blurEffectsEnabled,
+                    LocalSplashTransitionState provides splashState
+                ) {
+                    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            MainRootNavigation(
+                                onDestinationReady = { isDestinationReady = true },
+                                onExit = { finish() }
+                            )
+                            if (showLaunchSplash) {
+                                HyperLaunchSplashOverlay(
+                                    isMinTimeElapsed = isSplashMinTimeElapsed,
+                                    isDestinationReady = isDestinationReady,
+                                    splashState = splashState,
+                                    onFinished = { showLaunchSplash = false }
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -98,7 +155,10 @@ class MainActivity : AppCompatActivity() {
 }
 
 @Composable
-fun MainRootNavigation(onExit: () -> Unit) {
+fun MainRootNavigation(
+    onDestinationReady: () -> Unit = {},
+    onExit: () -> Unit
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val preferences = remember { AppPreferences(context) }
@@ -119,6 +179,11 @@ fun MainRootNavigation(onExit: () -> Unit) {
     var isSetupComplete by rememberSaveable { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(Unit) {
         preferences.isSetupComplete.collect { isSetupComplete = it }
+    }
+    LaunchedEffect(isSetupComplete) {
+        if (isSetupComplete != null) {
+            onDestinationReady()
+        }
     }
 
     if (isSetupComplete == null) {

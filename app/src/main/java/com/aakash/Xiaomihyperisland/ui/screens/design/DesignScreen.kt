@@ -86,13 +86,17 @@ import com.aakash.Xiaomihyperisland.models.theme.GlobalConfig
 import com.aakash.Xiaomihyperisland.models.theme.HyperTheme
 import com.aakash.Xiaomihyperisland.models.theme.ResourceType
 import com.aakash.Xiaomihyperisland.models.theme.ThemeMetadata
-import com.aakash.Xiaomihyperisland.ui.components.HyperThemeGradientBackground
+import com.aakash.Xiaomihyperisland.ui.components.HyperAppLogo
 import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.components.HyperMotion
+import com.aakash.Xiaomihyperisland.ui.components.HyperThemeGradientBackground
 import com.aakash.Xiaomihyperisland.ui.components.hyperBouncePress
+import com.aakash.Xiaomihyperisland.ui.components.rememberHyperFlingBehavior
+import com.aakash.Xiaomihyperisland.ui.components.splashLogoTarget
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
+import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics
 import com.aakash.Xiaomihyperisland.util.DocumentationUrls
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -496,7 +500,10 @@ fun DesignScreenContent(
                                             translationX = -detailProgress * size.width * 0.15f
                                         }
                                     }
-                                    .verticalScroll(rememberScrollState()),
+                                    .verticalScroll(
+                                        rememberScrollState(),
+                                        flingBehavior = rememberHyperFlingBehavior()
+                                    ),
                                 verticalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
                                 Row(
@@ -513,10 +520,11 @@ fun DesignScreenContent(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
-                                        Image(
-                                            painter = painterResource(id = R.drawable.ic_logo_foreground),
+                                        HyperAppLogo(
+                                            size = 34.dp,
+                                            cornerRadius = 10.dp,
                                             contentDescription = null,
-                                            modifier = Modifier.size(34.dp)
+                                            modifier = Modifier.splashLogoTarget(cornerRadiusDp = 10f)
                                         )
                                         Text(
                                             text = stringResource(R.string.app_name),
@@ -616,10 +624,11 @@ fun DesignScreenContent(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.ic_logo_foreground),
+                                HyperAppLogo(
+                                    size = 34.dp,
+                                    cornerRadius = 10.dp,
                                     contentDescription = null,
-                                    modifier = Modifier.size(34.dp)
+                                    modifier = Modifier.splashLogoTarget(cornerRadiusDp = 10f)
                                 )
                                 Text(
                                     text = stringResource(R.string.app_name),
@@ -662,7 +671,10 @@ fun DesignScreenContent(
                     modifier = Modifier
                         .padding(padding)
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(
+                            rememberScrollState(),
+                            flingBehavior = rememberHyperFlingBehavior()
+                        )
                 ) {
                     HeroSection(useMultiColumnRow = false)
 
@@ -1211,6 +1223,7 @@ data class HeroItem(
 @Composable
 fun HeroCard(item: HeroItem, modifier: Modifier = Modifier) {
     val colors = HyperUiTheme.colors
+    val haptics = LocalHyperHaptics.current
     val interactionSource = remember { MutableInteractionSource() }
     Card(
         modifier = modifier
@@ -1221,30 +1234,18 @@ fun HeroCard(item: HeroItem, modifier: Modifier = Modifier) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         border = BorderStroke(0.8.dp, item.color.copy(alpha = 0.35f)),
         interactionSource = interactionSource,
-        onClick = item.onClick
+        onClick = {
+            haptics.tap()
+            item.onClick()
+        }
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            if (item.useBannerArt) {
-                HyperThemeGradientBackground(
-                    accentColor = item.color,
-                    secondaryColor = colors.blue,
-                    tertiaryColor = colors.purple,
-                    modifier = Modifier.fillMaxSize()
-                )
-            } else {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.linearGradient(
-                                colors = listOf(
-                                    item.color.copy(alpha = 0.16f),
-                                    Color.Transparent
-                                )
-                            )
-                        )
-                )
-            }
+            HyperThemeGradientBackground(
+                accentColor = item.color,
+                secondaryColor = if (item.useBannerArt) colors.blue else colors.teal,
+                tertiaryColor = if (item.useBannerArt) colors.purple else colors.orange,
+                modifier = Modifier.fillMaxSize()
+            )
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)

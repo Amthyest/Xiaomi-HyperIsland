@@ -33,7 +33,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -66,6 +65,7 @@ import com.aakash.Xiaomihyperisland.models.ScreenRecordingLeftDesign
 import com.aakash.Xiaomihyperisland.models.ScreenRecordingRightDesign
 import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
 import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
+import com.aakash.Xiaomihyperisland.ui.components.HyperSteppedSlider
 import com.aakash.Xiaomihyperisland.ui.components.formatSeconds
 import com.aakash.Xiaomihyperisland.ui.components.timeoutSteps
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
@@ -73,6 +73,7 @@ import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
+import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics
 import kotlinx.coroutines.launch
 
 @Composable
@@ -118,6 +119,7 @@ fun ScreenRecordingSettingsContent(
     var showLeftSheet by remember { mutableStateOf(false) }
     var showRightSheet by remember { mutableStateOf(false) }
     val hyperColors = HyperUiTheme.colors
+    val haptics = LocalHyperHaptics.current
     val dividerColor = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.55f else 0.75f)
 
     Scaffold(
@@ -303,6 +305,7 @@ fun ScreenRecordingSettingsContent(
                         Switch(
                             checked = isTimeoutEnabled,
                             onCheckedChange = { enabled ->
+                                haptics.toggle(enabled)
                                 onSavedTimeoutChange(if (enabled) 4 else 0)
                             }
                         )
@@ -322,15 +325,10 @@ fun ScreenRecordingSettingsContent(
                                 fontWeight = FontWeight.Bold
                             )
 
-                            val currentIndex = timeoutSteps.indexOf(savedTimeout).coerceAtLeast(0).toFloat()
-                            Slider(
-                                value = currentIndex,
-                                onValueChange = { index ->
-                                    val selectedSeconds = timeoutSteps[index.toInt()]
-                                    onSavedTimeoutChange(selectedSeconds)
-                                },
-                                valueRange = 0f..(timeoutSteps.size - 1).toFloat(),
-                                steps = timeoutSteps.size - 2,
+                            HyperSteppedSlider(
+                                values = timeoutSteps,
+                                selectedValue = savedTimeout,
+                                onValueSelected = onSavedTimeoutChange,
                                 colors = SliderDefaults.colors(
                                     thumbColor = hyperColors.blue,
                                     activeTrackColor = hyperColors.blue,

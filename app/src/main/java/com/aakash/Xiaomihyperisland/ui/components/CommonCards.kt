@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
+import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics
 
 @Composable
 fun WarningCard(
@@ -79,21 +80,18 @@ fun ListOptionCard(
     trailingContent: (@Composable () -> Unit)? = null
 ) {
     val colors = HyperUiTheme.colors
-    val containerColor = if (isSelected) {
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
-    val tint = if (isSelected) MaterialTheme.colorScheme.primary else colors.secondaryText
-
+    val haptics = LocalHyperHaptics.current
     val interactionSource = remember { MutableInteractionSource() }
     Card(
-        onClick = onClick,
+        onClick = {
+            haptics.tap()
+            onClick()
+        },
         interactionSource = interactionSource,
-        colors = CardDefaults.cardColors(containerColor = containerColor),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         border = BorderStroke(
-            width = if (isSelected) 1.5.dp else 0.8.dp,
-            color = if (isSelected) MaterialTheme.colorScheme.primary else colors.divider.copy(alpha = if (colors.isDark) 0.5f else 0.75f)
+            width = 0.8.dp,
+            color = colors.divider.copy(alpha = if (colors.isDark) 0.5f else 0.75f)
         ),
         shape = shape,
         modifier = Modifier
@@ -109,7 +107,7 @@ fun ListOptionCard(
         ) {
             HyperIconBadge(
                 icon = icon,
-                tint = tint,
+                tint = colors.secondaryText,
                 size = 44.dp,
                 iconSize = 21.dp,
                 cornerRadius = 14.dp
@@ -119,7 +117,7 @@ fun ListOptionCard(
                 Text(
                     title,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold
                 )
                 Text(
                     subtitle,
@@ -134,22 +132,14 @@ fun ListOptionCard(
                 Surface(
                     modifier = Modifier.size(28.dp),
                     shape = RoundedCornerShape(9.dp),
-                    color = if (isSelected) {
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerHigh
-                    }
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = if (isSelected) HyperIcons.Check else HyperIcons.ChevronRight,
+                            imageVector = HyperIcons.ChevronRight,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp),
-                            tint = if (isSelected) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            }
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }

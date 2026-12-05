@@ -79,17 +79,17 @@ fun HyperAppLogo(
     contentDescription: String? = null,
     modifier: Modifier = Modifier
 ) {
-    val hyperColors = HyperUiTheme.colors
     val shape = RoundedCornerShape(cornerRadius)
+    val borderWidth = (size.value * 0.016f).coerceIn(0.6f, 1.5f).dp
     Surface(
         modifier = modifier
             .size(size)
             .clip(shape),
         shape = shape,
-        color = Color.White,
+        color = Color(0xFF1C1C1C),
         border = BorderStroke(
-            width = 0.6.dp,
-            color = hyperColors.divider.copy(alpha = if (hyperColors.isDark) 0.18f else 0.55f)
+            width = borderWidth,
+            color = Color(0xFF292929)
         ),
         shadowElevation = 0.dp
     ) {
@@ -263,7 +263,7 @@ fun HyperLaunchSplashOverlay(
                             }
                             .border(
                                 width = 2.dp,
-                                color = hyperColors.brand,
+                                color = hyperColors.xiaomiOrange,
                                 shape = ringShape
                             )
                     )

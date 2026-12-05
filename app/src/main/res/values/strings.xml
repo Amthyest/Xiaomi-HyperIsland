@@ -2170,4 +2170,37 @@
     <string name="font_active_summary_bundled">App Default</string>
     <string name="font_active_summary_system">System Default</string>
     <string name="font_active_summary_custom">Custom: %1$s</string>
+
+    <!-- Appearance, Haptics & Visual Effects -->
+    <string name="appearance_title">Appearance</string>
+    <string name="appearance_subtitle">Theme mode, typography, haptics &amp; blur</string>
+    <string name="appearance_theme_section">Theme Mode</string>
+    <string name="appearance_theme_system">System Default</string>
+    <string name="appearance_theme_system_desc">Follow your device light or dark theme</string>
+    <string name="appearance_theme_light">Light Mode</string>
+    <string name="appearance_theme_light_desc">Crisp bright surfaces and high contrast</string>
+    <string name="appearance_theme_dark">Dark Mode</string>
+    <string name="appearance_theme_dark_desc">Deep obsidian surfaces for dark environments</string>
+    <string name="appearance_font_section">Typography &amp; Custom Fonts</string>
+    <string name="appearance_font_hyper">App Default</string>
+    <string name="appearance_font_hyper_desc">Built-in HyperUI typography</string>
+    <string name="appearance_font_system">System Default</string>
+    <string name="appearance_font_system_desc">Use your device system typeface</string>
+    <string name="appearance_font_upload_btn">Upload Font (.ttf / .otf)</string>
+    <string name="appearance_font_preview_sample">AaBbCc 0123 · The quick brown fox jumps over the lazy dog.</string>
+    <string name="appearance_font_import_success">Font "%1$s" applied</string>
+    <string name="appearance_font_import_failed">Could not load font file</string>
+    <string name="appearance_font_delete_cd">Delete font</string>
+    <string name="appearance_effects_section">Feedback &amp; Effects</string>
+    <string name="appearance_haptics_title">Haptic Feedback</string>
+    <string name="appearance_haptics_desc">Tactile vibration for taps, sliders, and completion</string>
+    <string name="appearance_blur_title">Blur &amp; Glass Effects</string>
+    <string name="appearance_blur_desc">Frosted translucency and subtle surface highlights</string>
+
+    <!-- Onboarding Setup Complete & Special Thanks -->
+    <string name="setup_complete_title">Setup complete</string>
+    <string name="setup_complete_subtitle">Xiaomi HyperIsland is ready to use</string>
+    <string name="setup_complete_button">Continue</string>
+    <string name="special_thanks_hyprbridge_title" translatable="false">HyprBridge</string>
+    <string name="special_thanks_hyprbridge_subtitle">Open-source project by D4vidDf on GitHub</string>
 </resources>

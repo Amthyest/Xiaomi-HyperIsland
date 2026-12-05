@@ -1,6 +1,5 @@
 package com.aakash.Xiaomihyperisland.ui.screens.design.studio
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.runtime.Composable
@@ -9,6 +8,7 @@ import androidx.compose.runtime.remember
 import com.aakash.Xiaomihyperisland.ui.theme.DarkHyperUiColors
 import com.aakash.Xiaomihyperisland.ui.theme.HyperDarkColorScheme
 import com.aakash.Xiaomihyperisland.ui.theme.HyperLightColorScheme
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import com.aakash.Xiaomihyperisland.ui.theme.LightHyperUiColors
 import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperColors
 import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperFontFamilies
@@ -21,7 +21,7 @@ import com.aakash.Xiaomihyperisland.ui.theme.buildHyperTypography
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun StudioExpressiveTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = HyperUiTheme.colors.isDark,
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (darkTheme) HyperDarkColorScheme else HyperLightColorScheme
