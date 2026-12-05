@@ -1,6 +1,5 @@
 package com.aakash.Xiaomihyperisland.ui.screens.settings
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,12 +30,12 @@ import androidx.compose.ui.unit.dp
 import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.components.ListOptionCard
+import com.aakash.Xiaomihyperisland.ui.components.hyperBounceClickable
 import com.aakash.Xiaomihyperisland.ui.screens.theme.ShapeStyle
 import com.aakash.Xiaomihyperisland.ui.screens.theme.getExpressiveShape
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
-import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -169,15 +168,10 @@ fun SettingsSwitchItem(
     onCheckedChange: (Boolean) -> Unit,
     tint: Color = MaterialTheme.colorScheme.primary
 ) {
-    val haptics = LocalHyperHaptics.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable {
-                val next = !checked
-                haptics.toggle(next)
-                onCheckedChange(next)
-            }
+            .hyperBounceClickable(pressedScale = 0.97f) { onCheckedChange(!checked) }
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -206,10 +200,7 @@ fun SettingsSwitchItem(
         Spacer(modifier = Modifier.width(12.dp))
         Switch(
             checked = checked,
-            onCheckedChange = { next ->
-                haptics.toggle(next)
-                onCheckedChange(next)
-            }
+            onCheckedChange = onCheckedChange
         )
     }
 }

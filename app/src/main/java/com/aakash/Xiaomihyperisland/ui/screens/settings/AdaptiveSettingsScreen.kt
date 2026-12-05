@@ -3,19 +3,15 @@ package com.aakash.Xiaomihyperisland.ui.screens.settings
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -54,6 +50,7 @@ import com.aakash.Xiaomihyperisland.data.AppPreferences
 import com.aakash.Xiaomihyperisland.data.db.AppDatabase
 import com.aakash.Xiaomihyperisland.data.model.HyperBridgeBackup
 import com.aakash.Xiaomihyperisland.ui.screens.theme.GlobalReplyCustomizationScreen
+import com.aakash.Xiaomihyperisland.ui.components.HyperMotion
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import com.aakash.Xiaomihyperisland.util.BackupManager
 import kotlinx.coroutines.launch
@@ -61,7 +58,6 @@ import kotlinx.coroutines.launch
 enum class SettingsDestination {
     ROOT,
     // Level 1 (opened from InfoScreen)
-    APPEARANCE,
     GLOBAL_SETTINGS,
     FLOATING_SETUP,
     BEHAVIOR,
@@ -101,8 +97,7 @@ private val SETTINGS_SIDE_BY_SIDE_MIN_WIDTH = 720.dp
 fun AdaptiveSettingsScreen(
     showRootBackButton: Boolean = true,
     onExit: () -> Unit = {},
-    onDetailVisibilityChange: (Boolean) -> Unit = {},
-    scrollToTopTrigger: Int = 0
+    onDetailVisibilityChange: (Boolean) -> Unit = {}
 ) {
     val context = LocalContext.current
     val backupManager = remember(context) {
@@ -247,51 +242,14 @@ fun AdaptiveSettingsScreen(
                                 .graphicsLayer {
                                     if (!canShowSideBySideDetail) {
                                         alpha = 1f - detailProgress
-                                        translationX = -detailProgress * size.width * 0.22f
-                                        val bgScale = 1f - detailProgress * 0.045f
-                                        scaleX = bgScale
-                                        scaleY = bgScale
+                                        translationX = -detailProgress * size.width * 0.15f
                                     }
                                 }
                         ) {
                             AnimatedContent(
                                 targetState = leftDestination,
                                 transitionSpec = {
-                                    if (isMovingForward) {
-                                        // Previous right pane slides from right to left into the Left Pane
-                                        (fadeIn(tween(180)) + slideInHorizontally(
-                                            initialOffsetX = { it / 2 },
-                                            animationSpec = spring(
-                                                dampingRatio = Spring.DampingRatioNoBouncy,
-                                                stiffness = Spring.StiffnessMedium
-                                            )
-                                        )).togetherWith(
-                                            fadeOut(tween(120)) + slideOutHorizontally(
-                                                targetOffsetX = { -it / 3 },
-                                                animationSpec = spring(
-                                                    dampingRatio = Spring.DampingRatioNoBouncy,
-                                                    stiffness = Spring.StiffnessMedium
-                                                )
-                                            )
-                                        )
-                                    } else {
-                                        // Parent pane slides back in from the left when popping
-                                        (fadeIn(tween(180)) + slideInHorizontally(
-                                            initialOffsetX = { -it / 3 },
-                                            animationSpec = spring(
-                                                dampingRatio = Spring.DampingRatioNoBouncy,
-                                                stiffness = Spring.StiffnessMedium
-                                            )
-                                        )).togetherWith(
-                                            fadeOut(tween(120)) + slideOutHorizontally(
-                                                targetOffsetX = { it / 2 },
-                                                animationSpec = spring(
-                                                    dampingRatio = Spring.DampingRatioNoBouncy,
-                                                    stiffness = Spring.StiffnessMedium
-                                                )
-                                            )
-                                        )
-                                    }
+                                    HyperMotion.pageTransition(forward = isMovingForward)
                                 },
                                 label = "SettingsLeftPaneCascade"
                             ) { currentLeft ->
@@ -301,8 +259,7 @@ fun AdaptiveSettingsScreen(
                                             destination = SettingsDestination.ROOT,
                                             selectedChild = selectedChildOfLeft,
                                             showRootBackButton = showRootBackButton,
-                                            rootBottomPadding = if (!showRootBackButton && !isExpanded) 120.dp else 32.dp,
-                                            rootScrollToTopTrigger = scrollToTopTrigger,
+                                            rootBottomPadding = if (!showRootBackButton && !isExpanded) 104.dp else 32.dp,
                                             backupManager = backupManager,
                                             pendingBackupData = pendingBackupData,
                                             onBackupLoaded = { backup ->
@@ -369,39 +326,7 @@ fun AdaptiveSettingsScreen(
                                     AnimatedContent(
                                         targetState = renderedRightDestination,
                                         transitionSpec = {
-                                            if (isMovingForward) {
-                                                (fadeIn(tween(180)) + slideInHorizontally(
-                                                    initialOffsetX = { it / 3 },
-                                                    animationSpec = spring(
-                                                        dampingRatio = Spring.DampingRatioNoBouncy,
-                                                        stiffness = Spring.StiffnessMedium
-                                                    )
-                                                )).togetherWith(
-                                                    fadeOut(tween(120)) + slideOutHorizontally(
-                                                        targetOffsetX = { -it / 4 },
-                                                        animationSpec = spring(
-                                                            dampingRatio = Spring.DampingRatioNoBouncy,
-                                                            stiffness = Spring.StiffnessMedium
-                                                        )
-                                                    )
-                                                )
-                                            } else {
-                                                (fadeIn(tween(180)) + slideInHorizontally(
-                                                    initialOffsetX = { -it / 4 },
-                                                    animationSpec = spring(
-                                                        dampingRatio = Spring.DampingRatioNoBouncy,
-                                                        stiffness = Spring.StiffnessMedium
-                                                    )
-                                                )).togetherWith(
-                                                    fadeOut(tween(120)) + slideOutHorizontally(
-                                                        targetOffsetX = { it / 3 },
-                                                        animationSpec = spring(
-                                                            dampingRatio = Spring.DampingRatioNoBouncy,
-                                                            stiffness = Spring.StiffnessMedium
-                                                        )
-                                                    )
-                                                )
-                                            }
+                                            HyperMotion.pageTransition(forward = isMovingForward)
                                         },
                                         label = "SettingsRightDetailTransition"
                                     ) { targetDest ->
@@ -437,34 +362,14 @@ fun AdaptiveSettingsScreen(
                             .fillMaxSize()
                             .graphicsLayer {
                                 alpha = detailProgress
-                                translationX = (1f - detailProgress) * size.width * 0.35f
-                                val fgScale = 0.96f + detailProgress * 0.04f
-                                scaleX = fgScale
-                                scaleY = fgScale
+                                translationX = (1f - detailProgress) * size.width * 0.2f
                             }
                     ) {
                         SettingsDetailPaneSurface(useRoundedCorners = isExpanded) {
                             AnimatedContent(
                                 targetState = renderedRightDestination,
                                 transitionSpec = {
-                                    if (isMovingForward) {
-                                        (fadeIn(tween(260, easing = FastOutSlowInEasing)) +
-                                            slideInHorizontally(tween(300, easing = FastOutSlowInEasing)) { it / 2 } +
-                                            scaleIn(initialScale = 0.96f, animationSpec = tween(300, easing = FastOutSlowInEasing)))
-                                            .togetherWith(
-                                                fadeOut(tween(180)) +
-                                                    slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { -it / 4 } +
-                                                    scaleOut(targetScale = 0.96f, animationSpec = tween(260))
-                                            )
-                                    } else {
-                                        (fadeIn(tween(260, easing = FastOutSlowInEasing)) +
-                                            slideInHorizontally(tween(300, easing = FastOutSlowInEasing)) { -it / 4 } +
-                                            scaleIn(initialScale = 0.96f, animationSpec = tween(300, easing = FastOutSlowInEasing)))
-                                            .togetherWith(
-                                                fadeOut(tween(180)) +
-                                                    slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { it / 2 }
-                                            )
-                                    }
+                                    HyperMotion.pageTransition(forward = isMovingForward)
                                 },
                                 label = "SettingsCompactDetailTransition"
                             ) { targetDest ->
@@ -524,13 +429,7 @@ private fun SettingsDetailPaneSurface(
                 .fillMaxSize()
                 .clip(shape),
             shape = shape,
-            color = baseColorScheme.surfaceContainerLow,
-            border = if (useRoundedCorners) {
-                BorderStroke(
-                    0.8.dp,
-                    HyperUiTheme.colors.divider.copy(alpha = if (isDark) 0.4f else 0.75f)
-                )
-            } else null
+            color = baseColorScheme.surfaceContainerLow
         ) {
             content()
         }
@@ -543,7 +442,6 @@ private fun RenderSettingsDestination(
     selectedChild: SettingsDestination?,
     showRootBackButton: Boolean,
     rootBottomPadding: androidx.compose.ui.unit.Dp = 32.dp,
-    rootScrollToTopTrigger: Int = 0,
     backupManager: BackupManager,
     pendingBackupData: HyperBridgeBackup?,
     onBackupLoaded: (HyperBridgeBackup) -> Unit,
@@ -561,8 +459,6 @@ private fun RenderSettingsDestination(
                 showBackButton = showRootBackButton,
                 selectedItemKey = selectedChild?.name,
                 bottomContentPadding = rootBottomPadding,
-                scrollToTopTrigger = rootScrollToTopTrigger,
-                onAppearanceClick = { onNavigate(SettingsDestination.APPEARANCE) },
                 onGlobalSettingsClick = { onNavigate(SettingsDestination.GLOBAL_SETTINGS) },
                 onFloatingSetupClick = { onNavigate(SettingsDestination.FLOATING_SETUP) },
                 onBehaviorClick = { onNavigate(SettingsDestination.BEHAVIOR) },
@@ -573,10 +469,6 @@ private fun RenderSettingsDestination(
                 onBugReportClick = { onNavigate(SettingsDestination.BUG_REPORT) },
                 onHistoryClick = { onNavigate(SettingsDestination.HISTORY) }
             )
-        }
-
-        SettingsDestination.APPEARANCE -> {
-            AppearanceSettingsScreen(onBack = onBack)
         }
 
         SettingsDestination.GLOBAL_SETTINGS -> {

@@ -271,6 +271,27 @@ class AppPreferences internal constructor(
     suspend fun setAutoAddNewApps(enabled: Boolean) =
         save(SettingsKeys.AUTO_ADD_NEW_APPS, enabled.toString())
 
+    val appFontModeFlow: Flow<com.aakash.Xiaomihyperisland.ui.theme.AppFontMode> =
+        dao.getSettingFlow(SettingsKeys.APP_FONT_MODE).map { raw ->
+            raw?.let {
+                runCatching { com.aakash.Xiaomihyperisland.ui.theme.AppFontMode.valueOf(it) }.getOrNull()
+            } ?: com.aakash.Xiaomihyperisland.ui.theme.AppFontMode.BUNDLED
+        }
+
+    val appCustomFontFileFlow: Flow<String?> =
+        dao.getSettingFlow(SettingsKeys.APP_CUSTOM_FONT_FILE).map { it?.takeIf { s -> s.isNotBlank() } }
+
+    suspend fun setAppFontMode(mode: com.aakash.Xiaomihyperisland.ui.theme.AppFontMode) =
+        save(SettingsKeys.APP_FONT_MODE, mode.name)
+
+    suspend fun setAppCustomFontFile(fileName: String?) {
+        if (fileName.isNullOrBlank()) {
+            remove(SettingsKeys.APP_CUSTOM_FONT_FILE)
+        } else {
+            save(SettingsKeys.APP_CUSTOM_FONT_FILE, fileName)
+        }
+    }
+
     suspend fun toggleApps(packageNames: Collection<String>, isEnabled: Boolean) {
         if (packageNames.isEmpty()) return
         val currentString = dao.getSetting(SettingsKeys.ALLOWED_PACKAGES)
@@ -1199,38 +1220,6 @@ class AppPreferences internal constructor(
             style = getPrivacyIndicatorStyleSync(),
             showText = getPrivacyIndicatorShowTextSync()
         )
-
-    // --- APPEARANCE, TYPOGRAPHY, HAPTICS & EFFECTS ---
-    val appThemeModeFlow: Flow<AppThemeMode> =
-        dao.getSettingFlow(SettingsKeys.APP_THEME_MODE).map { value ->
-            value?.let { runCatching { AppThemeMode.valueOf(it) }.getOrNull() } ?: AppThemeMode.SYSTEM
-        }
-
-    val appFontModeFlow: Flow<AppFontMode> =
-        dao.getSettingFlow(SettingsKeys.APP_FONT_MODE).map { value ->
-            value?.let { runCatching { AppFontMode.valueOf(it) }.getOrNull() } ?: AppFontMode.HYPER_DEFAULT
-        }
-
-    val appCustomFontFileFlow: Flow<String?> =
-        dao.getSettingFlow(SettingsKeys.APP_CUSTOM_FONT_FILE).map { it?.takeIf { file -> file.isNotBlank() } }
-
-    val hapticFeedbackEnabledFlow: Flow<Boolean> =
-        dao.getSettingFlow(SettingsKeys.HAPTIC_FEEDBACK_ENABLED).map { it.toBoolean(true) }
-
-    val blurEffectsEnabledFlow: Flow<Boolean> =
-        dao.getSettingFlow(SettingsKeys.BLUR_EFFECTS_ENABLED).map { it.toBoolean(true) }
-
-    suspend fun setAppThemeMode(mode: AppThemeMode) = save(SettingsKeys.APP_THEME_MODE, mode.name)
-    suspend fun setAppFontMode(mode: AppFontMode) = save(SettingsKeys.APP_FONT_MODE, mode.name)
-    suspend fun setAppCustomFontFile(fileName: String?) {
-        if (fileName.isNullOrBlank()) {
-            remove(SettingsKeys.APP_CUSTOM_FONT_FILE)
-        } else {
-            save(SettingsKeys.APP_CUSTOM_FONT_FILE, fileName)
-        }
-    }
-    suspend fun setHapticFeedbackEnabled(enabled: Boolean) = save(SettingsKeys.HAPTIC_FEEDBACK_ENABLED, enabled.toString())
-    suspend fun setBlurEffectsEnabled(enabled: Boolean) = save(SettingsKeys.BLUR_EFFECTS_ENABLED, enabled.toString())
 
     companion object {
         const val SYSTEM_ISLAND_DEFAULT_TIMEOUT = 4

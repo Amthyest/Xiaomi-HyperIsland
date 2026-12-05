@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -40,13 +41,11 @@ fun GradientSlider(
                 .background(brush)
         )
 
-        val span = (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.01f)
-        // The transparent smooth slider on top to handle touch events and draw the thumb
-        HyperSlider(
+        // The transparent slider on top to handle touch events and draw the thumb
+        Slider(
             value = value,
             onValueChange = onValueChange,
             valueRange = valueRange,
-            hapticStep = span / 20f,
             colors = SliderDefaults.colors(
                 thumbColor = HyperColors.HyperWhite,
                 activeTrackColor = Color.Transparent,

@@ -1,71 +1,93 @@
 package com.aakash.Xiaomihyperisland.ui.components
 
-import android.graphics.ImageDecoder
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.ui.res.painterResource
-import com.aakash.Xiaomihyperisland.R
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 
-private object HyperCoverBitmapCache {
-    @Volatile
-    var bitmap: ImageBitmap? = null
-}
-
+/**
+ * Theme-adaptive HyperOS aurora gradient canvas used in brand headers and hero cards.
+ * Adapts luminosity and accent glow automatically for both light and dark modes.
+ */
 @Composable
-fun HyperCoverImage(
-    modifier: Modifier = Modifier,
-    contentScale: ContentScale = ContentScale.Crop,
-    contentDescription: String? = null
+fun HyperThemeGradientBackground(
+    accentColor: Color = HyperUiTheme.colors.blue,
+    secondaryColor: Color = HyperUiTheme.colors.purple,
+    tertiaryColor: Color = HyperUiTheme.colors.teal,
+    modifier: Modifier = Modifier
 ) {
-    val isPreview = LocalInspectionMode.current
-    val context = LocalContext.current
+    val colors = HyperUiTheme.colors
+    val colorScheme = MaterialTheme.colorScheme
+    val isDark = colors.isDark
 
-    val coverBitmap by produceState<ImageBitmap?>(
-        initialValue = HyperCoverBitmapCache.bitmap,
-        key1 = isPreview
-    ) {
-        if (!isPreview && value == null) {
-            val decoded = withContext(Dispatchers.IO) {
-                try {
-                    val source = ImageDecoder.createSource(context.assets, "cover_wallpaper.heic")
-                    ImageDecoder.decodeBitmap(source) { decoder, _, _ ->
-                        decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-                    }.asImageBitmap()
-                } catch (_: Throwable) {
-                    null
-                }
-            }
-            if (decoded != null) {
-                HyperCoverBitmapCache.bitmap = decoded
-                value = decoded
-            }
-        }
-    }
-
-    val loaded = coverBitmap
-    if (loaded != null) {
-        Image(
-            bitmap = loaded,
-            contentDescription = contentDescription,
-            contentScale = contentScale,
-            modifier = modifier
+    val gradientColors = if (isDark) {
+        listOf(
+            colorScheme.surfaceContainerHigh,
+            accentColor.copy(alpha = 0.28f),
+            secondaryColor.copy(alpha = 0.22f)
         )
     } else {
-        Image(
-            painter = painterResource(id = R.drawable.img_hyper_hero_banner),
-            contentDescription = contentDescription,
-            contentScale = contentScale,
-            modifier = modifier
+        listOf(
+            colorScheme.surfaceContainer,
+            accentColor.copy(alpha = 0.16f),
+            secondaryColor.copy(alpha = 0.14f)
         )
+    }
+
+    Box(
+        modifier = modifier
+            .background(
+                Brush.linearGradient(
+                    colors = gradientColors
+                )
+            )
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        accentColor.copy(alpha = if (isDark) 0.34f else 0.22f),
+                        Color.Transparent
+                    ),
+                    center = Offset(w * 0.85f, h * 0.15f),
+                    radius = (w.coerceAtLeast(h) * 0.65f).coerceAtLeast(1f)
+                ),
+                center = Offset(w * 0.85f, h * 0.15f),
+                radius = (w.coerceAtLeast(h) * 0.65f).coerceAtLeast(1f)
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        secondaryColor.copy(alpha = if (isDark) 0.28f else 0.18f),
+                        Color.Transparent
+                    ),
+                    center = Offset(w * 0.12f, h * 0.88f),
+                    radius = (w.coerceAtLeast(h) * 0.55f).coerceAtLeast(1f)
+                ),
+                center = Offset(w * 0.12f, h * 0.88f),
+                radius = (w.coerceAtLeast(h) * 0.55f).coerceAtLeast(1f)
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        tertiaryColor.copy(alpha = if (isDark) 0.22f else 0.15f),
+                        Color.Transparent
+                    ),
+                    center = Offset(w * 0.52f, h * 0.52f),
+                    radius = (w.coerceAtLeast(h) * 0.45f).coerceAtLeast(1f)
+                ),
+                center = Offset(w * 0.52f, h * 0.52f),
+                radius = (w.coerceAtLeast(h) * 0.45f).coerceAtLeast(1f)
+            )
+        }
     }
 }

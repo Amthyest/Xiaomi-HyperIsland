@@ -52,6 +52,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -99,7 +100,9 @@ import com.aakash.Xiaomihyperisland.ui.components.AllAppsConfigBottomSheet
 import com.aakash.Xiaomihyperisland.ui.components.EmptyState
 import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
 import com.aakash.Xiaomihyperisland.ui.components.FeaturedNotificationWarningBanner
-import com.aakash.Xiaomihyperisland.ui.components.rememberHyperFlingBehavior
+import com.aakash.Xiaomihyperisland.ui.components.HyperMotion
+import com.aakash.Xiaomihyperisland.ui.components.hyperBounceClickable
+import com.aakash.Xiaomihyperisland.ui.components.hyperBouncePress
 import com.aakash.Xiaomihyperisland.ui.screens.settings.AppConfigScreen
 import com.aakash.Xiaomihyperisland.ui.screens.settings.ChargingSettingsScreen
 import com.aakash.Xiaomihyperisland.ui.screens.settings.ScreenRecordingSettingsScreen
@@ -109,7 +112,6 @@ import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperMonoTextStyle
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
-import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics
 
 private val SIDE_BY_SIDE_DETAIL_MIN_WIDTH = 720.dp
 
@@ -126,8 +128,7 @@ fun AdaptiveAppsPage(
     onDismissWarning: () -> Unit = {},
     onNavConfigClick: (String) -> Unit = {},
     onCreateTranslator: (String) -> Unit = {},
-    onEditTranslator: (String) -> Unit = {},
-    scrollToTopTrigger: Int = 0
+    onEditTranslator: (String) -> Unit = {}
 ) {
     val searchQuery = if (isLibraryPage) viewModel.librarySearch.collectAsState().value else viewModel.activeSearch.collectAsState().value
     val selectedCategory = if (isLibraryPage) viewModel.libraryCategory.collectAsState().value else viewModel.activeCategory.collectAsState().value
@@ -180,14 +181,7 @@ fun AdaptiveAppsPage(
     val isRefreshing = isLoading && apps.isNotEmpty()
     val pullState = rememberPullToRefreshState()
     val gridState = rememberLazyGridState()
-    val flingBehavior = rememberHyperFlingBehavior()
     val colors = HyperUiTheme.colors
-
-    LaunchedEffect(scrollToTopTrigger) {
-        if (scrollToTopTrigger > 0) {
-            gridState.animateScrollToItem(0)
-        }
-    }
 
     val detailProgress by animateFloatAsState(
         targetValue = if (hasDetailSelection) 1f else 0f,
@@ -321,7 +315,6 @@ fun AdaptiveAppsPage(
                                 } else {
                                     LazyVerticalGrid(
                                         state = gridState,
-                                        flingBehavior = flingBehavior,
                                         columns = if (hasDetailSelection) GridCells.Fixed(1) else GridCells.Adaptive(minSize = 260.dp),
                                         modifier = Modifier.fillMaxSize(),
                                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -442,8 +435,7 @@ fun AdaptiveAppsPage(
                                 AnimatedContent(
                                     targetState = Pair(activePkg, activeSys),
                                     transitionSpec = {
-                                        (fadeIn(tween(140)) + slideInHorizontally(tween(160)) { it / 10 })
-                                            .togetherWith(fadeOut(tween(100)))
+                                        HyperMotion.tabTransition(forward = true)
                                     },
                                     label = "AppDetailSwitchAnimation"
                                 ) { (pkg, sysIdName) ->
@@ -644,7 +636,6 @@ private fun UnifiedAppsFilterRow(
     val scrollState = rememberScrollState()
     val categories = AppCategory.entries.toTypedArray()
     val colors = HyperUiTheme.colors
-    val haptics = LocalHyperHaptics.current
     val isZa = sortOption == SortOption.NAME_ZA
 
     Row(
@@ -655,10 +646,7 @@ private fun UnifiedAppsFilterRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Surface(
-            onClick = {
-                haptics.tap()
-                onSortChange(if (isZa) SortOption.NAME_AZ else SortOption.NAME_ZA)
-            },
+            onClick = { onSortChange(if (isZa) SortOption.NAME_AZ else SortOption.NAME_ZA) },
             modifier = Modifier.size(38.dp),
             shape = RoundedCornerShape(13.dp),
             color = if (isZa) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
@@ -717,10 +705,7 @@ private fun UnifiedAppsFilterRow(
             ) {
                 Row(
                     modifier = Modifier
-                        .clickable {
-                            haptics.toggle(!areAllAppsBridged)
-                            onToggleAllApps(!areAllAppsBridged)
-                        }
+                        .clickable { onToggleAllApps(!areAllAppsBridged) }
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -732,10 +717,7 @@ private fun UnifiedAppsFilterRow(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Surface(
-                        onClick = {
-                            haptics.tap()
-                            onOpenAllAppsConfig()
-                        },
+                        onClick = onOpenAllAppsConfig,
                         modifier = Modifier.size(30.dp),
                         shape = RoundedCornerShape(9.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -751,10 +733,7 @@ private fun UnifiedAppsFilterRow(
                     }
                     Switch(
                         checked = areAllAppsBridged,
-                        onCheckedChange = {
-                            haptics.toggle(it)
-                            onToggleAllApps(it)
-                        }
+                        onCheckedChange = onToggleAllApps
                     )
                 }
             }
@@ -771,7 +750,6 @@ private fun UnifiedFilterPill(
     onClick: () -> Unit
 ) {
     val colors = HyperUiTheme.colors
-    val haptics = LocalHyperHaptics.current
     val containerColor by animateColorAsState(
         targetValue = if (selected) accentColor.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceContainer,
         animationSpec = tween(180),
@@ -792,11 +770,7 @@ private fun UnifiedFilterPill(
         modifier = Modifier
             .height(38.dp)
             .clip(RoundedCornerShape(13.dp))
-            .clickable {
-                haptics.tap()
-                onClick()
-            }
-            .semantics { role = Role.RadioButton },
+            .hyperBounceClickable(pressedScale = 0.92f, role = Role.RadioButton, onClick = onClick),
         shape = RoundedCornerShape(13.dp),
         color = containerColor,
         border = BorderStroke(0.9.dp, borderColor)
@@ -825,25 +799,25 @@ private fun ExpressiveAppGridCard(
     onSelect: () -> Unit
 ) {
     val colors = HyperUiTheme.colors
-    val haptics = LocalHyperHaptics.current
     val containerColor = if (isSelected) {
         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
     } else {
         MaterialTheme.colorScheme.surfaceContainer
     }
 
+    val interactionSource = remember { MutableInteractionSource() }
     Card(
-        onClick = {
-            haptics.tap()
-            onSelect()
-        },
+        onClick = onSelect,
+        interactionSource = interactionSource,
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = containerColor),
         border = BorderStroke(
             width = if (isSelected) 1.5.dp else 0.8.dp,
             color = if (isSelected) MaterialTheme.colorScheme.primary else if (app.isBridged) colors.blue.copy(alpha = 0.35f) else colors.divider.copy(alpha = if (colors.isDark) 0.45f else 0.7f)
         ),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .hyperBouncePress(interactionSource, pressedScale = 0.965f)
     ) {
         Row(
             modifier = Modifier
@@ -924,10 +898,7 @@ private fun ExpressiveAppGridCard(
 
             if (app.isInstalled) {
                 Surface(
-                    onClick = {
-                        haptics.tap()
-                        onSelect()
-                    },
+                    onClick = onSelect,
                     modifier = Modifier.size(36.dp),
                     shape = RoundedCornerShape(11.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -946,10 +917,7 @@ private fun ExpressiveAppGridCard(
 
             Switch(
                 checked = app.isBridged,
-                onCheckedChange = {
-                    haptics.toggle(it)
-                    onToggle(it)
-                }
+                onCheckedChange = onToggle
             )
         }
     }
@@ -963,7 +931,6 @@ private fun ExpressiveSystemIntegrationCard(
     onSelect: (() -> Unit)?
 ) {
     val colors = HyperUiTheme.colors
-    val haptics = LocalHyperHaptics.current
     val settingsAction = if (integration.id.hasSettings) onSelect else null
     val semanticTint = when (integration.id) {
         SystemIntegrationId.SCREEN_RECORDER -> colors.recording
@@ -979,24 +946,19 @@ private fun ExpressiveSystemIntegrationCard(
         MaterialTheme.colorScheme.surfaceContainer
     }
 
+    val interactionSource = remember { MutableInteractionSource() }
     Card(
-        onClick = {
-            if (settingsAction != null) {
-                haptics.tap()
-                settingsAction()
-            } else {
-                val next = !integration.enabled
-                haptics.toggle(next)
-                onToggle(next)
-            }
-        },
+        onClick = { settingsAction?.invoke() ?: onToggle(!integration.enabled) },
+        interactionSource = interactionSource,
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = containerColor),
         border = BorderStroke(
             width = if (isSelected) 1.5.dp else 0.8.dp,
             color = if (isSelected) MaterialTheme.colorScheme.primary else if (integration.enabled) semanticTint.copy(alpha = 0.35f) else colors.divider.copy(alpha = if (colors.isDark) 0.45f else 0.7f)
         ),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .hyperBouncePress(interactionSource, pressedScale = 0.965f)
     ) {
         Row(
             modifier = Modifier
@@ -1093,10 +1055,7 @@ private fun ExpressiveSystemIntegrationCard(
 
             if (settingsAction != null) {
                 Surface(
-                    onClick = {
-                        haptics.tap()
-                        settingsAction()
-                    },
+                    onClick = settingsAction,
                     modifier = Modifier.size(34.dp),
                     shape = RoundedCornerShape(10.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -1115,10 +1074,7 @@ private fun ExpressiveSystemIntegrationCard(
 
             Switch(
                 checked = integration.enabled,
-                onCheckedChange = {
-                    haptics.toggle(it)
-                    onToggle(it)
-                },
+                onCheckedChange = onToggle,
                 enabled = integration.available
             )
         }

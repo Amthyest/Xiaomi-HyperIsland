@@ -37,6 +37,7 @@ import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
@@ -54,13 +55,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.aakash.Xiaomihyperisland.R
-import com.aakash.Xiaomihyperisland.ui.components.HyperSlider
 import com.aakash.Xiaomihyperisland.ui.screens.design.ToolbarOption
 import com.aakash.Xiaomihyperisland.ui.screens.theme.ThemeViewModel
 import com.aakash.Xiaomihyperisland.ui.screens.theme.getShapeFromId
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
-import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -160,11 +159,10 @@ private fun IconsStyleTab(
             color = MaterialTheme.colorScheme.onSurface
         )
 
-        HyperSlider(
+        Slider(
             value = paddingPercent.toFloat(),
-            onValueChange = { onPaddingChange(it.roundToInt().coerceIn(0, 40)) },
-            valueRange = 0f..40f,
-            hapticStep = 1f
+            onValueChange = { onPaddingChange(it.toInt()) },
+            valueRange = 0f..40f
         )
 
         Row(

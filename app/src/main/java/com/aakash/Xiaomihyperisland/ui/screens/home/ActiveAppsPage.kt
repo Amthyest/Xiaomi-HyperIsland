@@ -1,10 +1,5 @@
 package com.aakash.Xiaomihyperisland.ui.screens.home
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -24,12 +19,10 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -41,7 +34,6 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -63,12 +55,9 @@ import com.aakash.Xiaomihyperisland.ui.components.AppListFilterSection
 import com.aakash.Xiaomihyperisland.ui.components.AppListItem
 import com.aakash.Xiaomihyperisland.ui.components.EmptyState
 import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
-import com.aakash.Xiaomihyperisland.ui.components.HyperAppLogo
-import com.aakash.Xiaomihyperisland.ui.components.splashLogoTarget
 import com.aakash.Xiaomihyperisland.ui.components.FeaturedNotificationWarningBanner
 import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
 import com.aakash.Xiaomihyperisland.ui.components.SystemIntegrationListItem
-import com.aakash.Xiaomihyperisland.ui.components.rememberHyperFlingBehavior
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
@@ -86,8 +75,7 @@ fun ActiveAppsPage(
     onConfig: (AppInfo) -> Unit,
     onSystemConfig: (SystemIntegrationInfo) -> Unit,
     onSettingsClick: () -> Unit = {},
-    showSettingsButton: Boolean = false,
-    scrollToTopTrigger: Int = 0
+    showSettingsButton: Boolean = false
 ) {
     val searchQuery = viewModel.activeSearch.collectAsState().value
     val selectedCategory = viewModel.activeCategory.collectAsState().value
@@ -115,8 +103,7 @@ fun ActiveAppsPage(
         onConfig = onConfig,
         onSystemConfig = onSystemConfig,
         onSettingsClick = onSettingsClick,
-        showSettingsButton = showSettingsButton,
-        scrollToTopTrigger = scrollToTopTrigger
+        showSettingsButton = showSettingsButton
     )
 }
 
@@ -143,8 +130,7 @@ fun ActiveAppsPageContent(
     onConfig: (AppInfo) -> Unit = {},
     onSystemConfig: (SystemIntegrationInfo) -> Unit = {},
     onSettingsClick: () -> Unit = {},
-    showSettingsButton: Boolean = false,
-    scrollToTopTrigger: Int = 0
+    showSettingsButton: Boolean = false
 ) {
     val colors = HyperUiTheme.colors
     val activeSystemIntegrations = remember(systemIntegrations) {
@@ -156,14 +142,6 @@ fun ActiveAppsPageContent(
 
     val isRefreshing = isLoading && apps.isNotEmpty()
     val pullState = rememberPullToRefreshState()
-    val listState = rememberLazyListState()
-    val flingBehavior = rememberHyperFlingBehavior()
-
-    LaunchedEffect(scrollToTopTrigger) {
-        if (scrollToTopTrigger > 0) {
-            listState.animateScrollToItem(0)
-        }
-    }
 
     Scaffold(
         contentWindowInsets = WindowInsets.statusBars,
@@ -175,10 +153,10 @@ fun ActiveAppsPageContent(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        HyperAppLogo(
-                            size = 34.dp,
-                            cornerRadius = 10.dp,
-                            modifier = Modifier.splashLogoTarget(enabled = true, cornerRadiusDp = 10f)
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_logo_foreground),
+                            contentDescription = null,
+                            modifier = Modifier.size(34.dp)
                         )
                         Text(
                             text = stringResource(R.string.app_name),
@@ -252,17 +230,6 @@ fun ActiveAppsPageContent(
                 )
             }
 
-            AnimatedVisibility(
-                visible = listState.canScrollBackward,
-                enter = fadeIn(),
-                exit = fadeOut()
-            ) {
-                HorizontalDivider(
-                    thickness = 0.8.dp,
-                    color = colors.divider.copy(alpha = if (colors.isDark) 0.4f else 0.7f)
-                )
-            }
-
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -301,20 +268,12 @@ fun ActiveAppsPageContent(
                             )
                         }
                     } else {
-                        val itemPlacementSpec = remember {
-                            spring<androidx.compose.ui.unit.IntOffset>(
-                                stiffness = Spring.StiffnessMediumLow,
-                                dampingRatio = Spring.DampingRatioNoBouncy
-                            )
-                        }
                         LazyColumn(
-                            state = listState,
-                            flingBehavior = flingBehavior,
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(bottom = 128.dp)
                         ) {
                             if (hasSystemContent) {
-                                item(key = "system_header", contentType = "section_header") {
+                                item(key = "system_header") {
                                     Box(modifier = Modifier.padding(horizontal = 16.dp)) {
                                         ExpressiveSectionTitle(
                                             text = stringResource(R.string.system_integrations),
@@ -322,12 +281,8 @@ fun ActiveAppsPageContent(
                                         )
                                     }
                                 }
-                                items(
-                                    items = activeSystemIntegrations,
-                                    key = { "system_${it.id.name}" },
-                                    contentType = { "system_item" }
-                                ) { integration ->
-                                    Box(modifier = Modifier.animateItem(placementSpec = itemPlacementSpec)) {
+                                items(activeSystemIntegrations, key = { "system_${it.id.name}" }) { integration ->
+                                    Box(modifier = Modifier.animateItem()) {
                                         SystemIntegrationListItem(
                                             integration = integration,
                                             onToggle = { onToggleSystem(integration.id, it) },
@@ -339,7 +294,7 @@ fun ActiveAppsPageContent(
                                 }
                             }
                             if (hasSystemContent && apps.isNotEmpty()) {
-                                item(key = "apps_header", contentType = "section_header") {
+                                item(key = "apps_header") {
                                     Box(modifier = Modifier.padding(horizontal = 16.dp)) {
                                         ExpressiveSectionTitle(
                                             text = stringResource(R.string.apps_section_header),
@@ -348,12 +303,8 @@ fun ActiveAppsPageContent(
                                     }
                                 }
                             }
-                            items(
-                                items = apps,
-                                key = { it.packageName },
-                                contentType = { "app_item" }
-                            ) { app ->
-                                Box(modifier = Modifier.animateItem(placementSpec = itemPlacementSpec)) {
+                            items(apps, key = { it.packageName }) { app ->
+                                Box(modifier = Modifier.animateItem()) {
                                     AppListItem(
                                         app = app,
                                         onToggle = { onToggleApp(app.packageName) },

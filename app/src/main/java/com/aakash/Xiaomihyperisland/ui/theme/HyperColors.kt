@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.Color
  * or through [HyperUiTheme.colors] / [androidx.compose.material3.MaterialTheme.colorScheme].
  */
 object HyperColors {
-    // Primary accent colours (Dark-mode / luminous variants)
+    // Primary accent colours
     val HyperBlue = Color(0xFF3488F5)       // Wi-Fi, Bluetooth, selected controls, links
     val HyperGreen = Color(0xFF27B875)      // Mobile data, active connectivity, success indicators
     val HyperPurple = Color(0xFF9877E8)     // Dynamic accents, media and decorative elements
@@ -21,51 +21,38 @@ object HyperColors {
     val HyperTeal = Color(0xFF26B9BD)       // Smart-device indicators and secondary accents
     val XiaomiOrange = Color(0xFFFF6900)    // Xiaomi branding, highlights and brand identity
 
-    // Daylight-calibrated high-contrast accent colours for Light Mode
-    val LightHyperBlue = Color(0xFF1A6DE3)
-    val LightHyperGreen = Color(0xFF159459)
-    val LightHyperPurple = Color(0xFF7048CF)
-    val LightHyperOrange = Color(0xFFD96F0E)
-    val LightHyperRed = Color(0xFFD43540)
-    val LightHyperYellow = Color(0xFFB38000)
-    val LightHyperTeal = Color(0xFF0C898E)
-    val LightXiaomiOrange = Color(0xFFE85B00)
-
     // Light and dark neutral colours
-    val HyperWhite = Color(0xFFFFFFFF)               // Light-mode cards/panels; dark-mode primary text/icons
-    val HyperLightBackground = Color(0xFFF3F5FA)     // Light-mode settings and system backgrounds
-    val HyperLightPaneBackground = Color(0xFFECEFF6) // Light-mode secondary panes, bento trays, and sheets
-    val HyperDivider = Color(0xFFD5D9E4)             // Light-mode dividers and borders
-    val HyperGray = Color(0xFF8E909A)                // Neutral fallback gray
-    val HyperLightSecondaryText = Color(0xFF525560)  // High-contrast secondary text/icons on light surfaces
-    val HyperDarkSecondaryText = Color(0xFFA2A4AE)   // Balanced secondary text/icons on dark surfaces
-    val HyperDarkSurface = Color(0xFF292929)         // Dark-mode cards and surfaces
-    val HyperDarkBackground = Color(0xFF121212)      // Dark-mode background
-    val HyperBlack = Color(0xFF0E0F12)               // Crisp dark ink for light-mode primary text and icons
+    val HyperWhite = Color(0xFFFFFFFF)                 // Light-mode cards/panels; dark-mode primary text/icons
+    val HyperLightBackground = Color(0xFFF3F5FA)       // Light-mode root scaffold canvas
+    val HyperLightPaneBackground = Color(0xFFECEFF6)   // Light-mode outer sheet/pane container behind cards
+    val HyperLightSurfaceElevated = Color(0xFFE4E8F1)  // Light-mode elevated chips, badges, and buttons
+    val HyperLightInactiveSurface = Color(0xFFD9DFEB)  // Light-mode inactive switches and progress tracks
+    val HyperDivider = Color(0xFFD1D7E4)               // Light-mode borders and hairline dividers
+    val HyperLightSecondaryText = Color(0xFF565C6B)    // Light-mode secondary text & inactive icons (WCAG AA+)
+    val HyperGray = Color(0xFF999999)                  // Legacy neutral muted gray (used on dark island capsule)
+    val HyperDarkSurface = Color(0xFF26272B)           // Dark-mode cards and surfaces
+    val HyperDarkBackground = Color(0xFF121214)        // Dark-mode root scaffold background
+    val HyperBlack = Color(0xFF000000)                 // Light-mode primary text and icons
 
-    // Adapted dark-mode neutral surfaces & dividers (for soft elevation separation on #121212 / #292929)
-    val HyperDarkPaneBackground = Color(0xFF1C1C1E)
-    val HyperDarkSurfaceElevated = Color(0xFF333336)
-    val HyperDarkInactiveSurface = Color(0xFF3A3A3D)
-    val HyperDarkDivider = Color(0xFF38383A)
-
-    // Light-mode subtle neutral surface variants
-    val HyperLightSurfaceElevated = Color(0xFFE6E9F2)
-    val HyperLightInactiveSurface = Color(0xFFDCDFE9)
-    val HyperLightOutline = Color(0xFF8A8E9B)
+    // Adapted dark-mode neutral surfaces & dividers
+    val HyperDarkPaneBackground = Color(0xFF1C1D21)
+    val HyperDarkSurfaceElevated = Color(0xFF323338)
+    val HyperDarkInactiveSurface = Color(0xFF3E4047)
+    val HyperDarkDivider = Color(0xFF42444C)
+    val HyperDarkSecondaryText = Color(0xFFABB1BD)     // Dark-mode secondary text & inactive icons (WCAG AA+)
 
     // Semantic container & readable on-container tones (Light)
     val LightBlueContainer = Color(0xFFE3EFFE)
     val LightOnBlueContainer = Color(0xFF0B3D82)
-    val LightTealContainer = Color(0xFFDFF4F5)
-    val LightOnTealContainer = Color(0xFF094B4E)
+    val LightTealContainer = Color(0xFFE0F6F7)
+    val LightOnTealContainer = Color(0xFF0A4D4F)
     val LightPurpleContainer = Color(0xFFEEE8FC)
     val LightOnPurpleContainer = Color(0xFF3B247A)
     val LightRedContainer = Color(0xFFFCE6E8)
     val LightOnRedContainer = Color(0xFF7D1D24)
-    val LightGreenContainer = Color(0xFFE0F5EB)
+    val LightGreenContainer = Color(0xFFE1F6EC)
     val LightOnGreenContainer = Color(0xFF0E5332)
-    val LightYellowContainer = Color(0xFFFCF2D6)
+    val LightYellowContainer = Color(0xFFFCF3DA)
     val LightOnYellowContainer = Color(0xFF6B4E00)
     val LightOrangeContainer = Color(0xFFFFEFE0)
     val LightOnOrangeContainer = Color(0xFF7A3E00)
@@ -164,34 +151,34 @@ val LightHyperUiColors = HyperUiColors(
     divider = HyperColors.HyperDivider,
     inactiveSurface = HyperColors.HyperLightInactiveSurface,
     inactiveIcon = HyperColors.HyperLightSecondaryText,
-    blue = HyperColors.LightHyperBlue,
-    green = HyperColors.LightHyperGreen,
-    purple = HyperColors.LightHyperPurple,
-    orange = HyperColors.LightHyperOrange,
-    red = HyperColors.LightHyperRed,
-    yellow = HyperColors.LightHyperYellow,
-    teal = HyperColors.LightHyperTeal,
-    xiaomiOrange = HyperColors.LightXiaomiOrange,
-    connectivityWifi = HyperColors.LightHyperBlue,
-    connectivityBluetooth = HyperColors.LightHyperBlue,
-    connectivityMobileData = HyperColors.LightHyperGreen,
-    connectivityActive = HyperColors.LightHyperGreen,
-    success = HyperColors.LightHyperGreen,
+    blue = HyperColors.HyperBlue,
+    green = HyperColors.HyperGreen,
+    purple = HyperColors.HyperPurple,
+    orange = HyperColors.HyperOrange,
+    red = HyperColors.HyperRed,
+    yellow = HyperColors.HyperYellow,
+    teal = HyperColors.HyperTeal,
+    xiaomiOrange = HyperColors.XiaomiOrange,
+    connectivityWifi = HyperColors.HyperBlue,
+    connectivityBluetooth = HyperColors.HyperBlue,
+    connectivityMobileData = HyperColors.HyperGreen,
+    connectivityActive = HyperColors.HyperGreen,
+    success = HyperColors.HyperGreen,
     successContainer = HyperColors.LightGreenContainer,
     onSuccessContainer = HyperColors.LightOnGreenContainer,
-    media = HyperColors.LightHyperPurple,
-    decorative = HyperColors.LightHyperPurple,
-    warmHighlight = HyperColors.LightHyperOrange,
-    alert = HyperColors.LightHyperRed,
+    media = HyperColors.HyperPurple,
+    decorative = HyperColors.HyperPurple,
+    warmHighlight = HyperColors.HyperOrange,
+    alert = HyperColors.HyperRed,
     alertContainer = HyperColors.LightRedContainer,
     onAlertContainer = HyperColors.LightOnRedContainer,
-    recording = HyperColors.LightHyperRed,
-    badge = HyperColors.LightHyperRed,
-    batteryWarning = HyperColors.LightHyperYellow,
+    recording = HyperColors.HyperRed,
+    badge = HyperColors.HyperRed,
+    batteryWarning = HyperColors.HyperYellow,
     batteryWarningContainer = HyperColors.LightYellowContainer,
     onBatteryWarningContainer = HyperColors.LightOnYellowContainer,
-    smartDevice = HyperColors.LightHyperTeal,
-    brand = HyperColors.LightXiaomiOrange,
+    smartDevice = HyperColors.HyperTeal,
+    brand = HyperColors.XiaomiOrange,
     brandContainer = HyperColors.LightBrandContainer,
     onBrandContainer = HyperColors.LightOnBrandContainer,
     islandSurface = HyperColors.IslandSurface,

@@ -1,20 +1,7 @@
 package com.aakash.Xiaomihyperisland.ui.components
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,20 +20,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
-import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics
 
 @Composable
 fun WarningCard(
@@ -56,18 +40,14 @@ fun WarningCard(
     onClick: () -> Unit
 ) {
     val colors = HyperUiTheme.colors
-    val haptics = LocalHyperHaptics.current
     Card(
         colors = CardDefaults.cardColors(containerColor = color),
-        border = BorderStroke(0.8.dp, colors.alert.copy(alpha = 0.35f)),
+        border = BorderStroke(0.8.dp, colors.alert.copy(alpha = 0.3f)),
         shape = RoundedCornerShape(20.dp),
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clickable {
-                haptics.tap()
-                onClick()
-            }
+            .hyperBounceClickable(pressedScale = 0.965f, onClick = onClick)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -99,68 +79,27 @@ fun ListOptionCard(
     trailingContent: (@Composable () -> Unit)? = null
 ) {
     val colors = HyperUiTheme.colors
-    val haptics = LocalHyperHaptics.current
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.974f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        ),
-        label = "ListOptionScale"
-    )
-    val chevronOffset by animateDpAsState(
-        targetValue = if (pressed || isSelected) 2.dp else 0.dp,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
-        label = "ListOptionChevronShift"
-    )
-    val containerColor by animateColorAsState(
-        targetValue = if (isSelected) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-        } else {
-            MaterialTheme.colorScheme.surfaceContainer
-        },
-        animationSpec = tween(durationMillis = 220),
-        label = "ListOptionContainerBg"
-    )
-    val borderColor by animateColorAsState(
-        targetValue = if (isSelected) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            colors.divider.copy(alpha = if (colors.isDark) 0.5f else 0.85f)
-        },
-        animationSpec = tween(durationMillis = 220),
-        label = "ListOptionBorderColor"
-    )
-    val tint by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else colors.secondaryText,
-        animationSpec = tween(durationMillis = 220),
-        label = "ListOptionTint"
-    )
+    val containerColor = if (isSelected) {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+    } else {
+        MaterialTheme.colorScheme.surfaceContainer
+    }
+    val tint = if (isSelected) MaterialTheme.colorScheme.primary else colors.secondaryText
 
+    val interactionSource = remember { MutableInteractionSource() }
     Card(
-        onClick = {
-            haptics.tap()
-            onClick()
-        },
+        onClick = onClick,
         interactionSource = interactionSource,
         colors = CardDefaults.cardColors(containerColor = containerColor),
         border = BorderStroke(
             width = if (isSelected) 1.5.dp else 0.8.dp,
-            color = borderColor
+            color = if (isSelected) MaterialTheme.colorScheme.primary else colors.divider.copy(alpha = if (colors.isDark) 0.5f else 0.75f)
         ),
         shape = shape,
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 84.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
+            .hyperBouncePress(interactionSource, pressedScale = 0.965f)
     ) {
         Row(
             modifier = Modifier
@@ -202,27 +141,16 @@ fun ListOptionCard(
                     }
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        AnimatedContent(
-                            targetState = isSelected,
-                            transitionSpec = {
-                                (fadeIn(tween(180)) + scaleIn(initialScale = 0.82f, animationSpec = tween(180)))
-                                    .togetherWith(fadeOut(tween(120)))
-                            },
-                            label = "ListOptionCheckSwap"
-                        ) { selected ->
-                            Icon(
-                                imageVector = if (selected) HyperIcons.Check else HyperIcons.ChevronRight,
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .size(16.dp)
-                                    .graphicsLayer { translationX = chevronOffset.toPx() },
-                                tint = if (selected) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                }
-                            )
-                        }
+                        Icon(
+                            imageVector = if (isSelected) HyperIcons.Check else HyperIcons.ChevronRight,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = if (isSelected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
                     }
                 }
             }

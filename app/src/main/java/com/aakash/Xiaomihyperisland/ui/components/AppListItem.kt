@@ -3,7 +3,7 @@ package com.aakash.Xiaomihyperisland.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +21,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,7 +35,6 @@ import com.aakash.Xiaomihyperisland.ui.theme.HyperIconBadge
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperMonoTextStyle
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
-import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics
 
 @Composable
 fun AppListItem(
@@ -43,11 +43,10 @@ fun AppListItem(
     onSettingsClick: () -> Unit
 ) {
     val colors = HyperUiTheme.colors
-    val haptics = LocalHyperHaptics.current
     val cardBorder = if (app.isBridged) {
-        colors.blue.copy(alpha = 0.38f)
+        colors.blue.copy(alpha = 0.35f)
     } else {
-        colors.divider.copy(alpha = if (colors.isDark) 0.45f else 0.85f)
+        colors.divider.copy(alpha = if (colors.isDark) 0.45f else 0.7f)
     }
 
     Surface(
@@ -55,10 +54,7 @@ fun AppListItem(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
             .clip(RoundedCornerShape(20.dp))
-            .clickable {
-                haptics.tap()
-                onSettingsClick()
-            },
+            .hyperBounceClickable(pressedScale = 0.97f, onClick = onSettingsClick),
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         border = BorderStroke(0.8.dp, cardBorder)
@@ -151,12 +147,13 @@ fun AppListItem(
             Spacer(modifier = Modifier.width(8.dp))
 
             if (app.isInstalled) {
+                val chipInteraction = remember { MutableInteractionSource() }
                 Surface(
-                    onClick = {
-                        haptics.tap()
-                        onSettingsClick()
-                    },
-                    modifier = Modifier.size(38.dp),
+                    onClick = onSettingsClick,
+                    interactionSource = chipInteraction,
+                    modifier = Modifier
+                        .size(38.dp)
+                        .hyperBouncePress(chipInteraction, pressedScale = 0.88f),
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh
                 ) {
@@ -174,10 +171,7 @@ fun AppListItem(
 
             Switch(
                 checked = app.isBridged,
-                onCheckedChange = { checked ->
-                    haptics.toggle(checked)
-                    onToggle(checked)
-                }
+                onCheckedChange = onToggle
             )
         }
     }

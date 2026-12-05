@@ -62,7 +62,10 @@ class CustomFontRepository(private val context: Context) {
             } ?: throw IllegalArgumentException("Could not read font file")
 
             // Verify the font file can be parsed by Android Typeface (throws RuntimeException if invalid)
-            Typeface.createFromFile(targetFile)
+            typefaceCache.remove(targetFile.name)
+            typefaceCache.remove(targetFile.absolutePath)
+            val parsedTypeface = Typeface.createFromFile(targetFile)
+            typefaceCache[targetFile.name] = parsedTypeface
 
             CustomFontEntry(
                 fileName = targetFile.name,
@@ -70,6 +73,16 @@ class CustomFontRepository(private val context: Context) {
                 file = targetFile
             )
         }
+    }
+
+    suspend fun deleteFont(fileName: String): Boolean = withContext(Dispatchers.IO) {
+        if (fileName.isBlank()) return@withContext false
+        val cleanName = fileName.replace('\\', '/').substringAfterLast('/')
+        val targetFile = File(fontsDir, cleanName)
+        typefaceCache.remove(fileName)
+        typefaceCache.remove(cleanName)
+        typefaceCache.remove(targetFile.absolutePath)
+        targetFile.exists() && targetFile.delete()
     }
 
     fun resolveTypeface(fileName: String?): Typeface? {
@@ -80,14 +93,6 @@ class CustomFontRepository(private val context: Context) {
     fun resolveComposeFontFamily(fileName: String?): FontFamily? {
         val tf = resolveTypeface(fileName) ?: return null
         return FontFamily(tf)
-    }
-
-    suspend fun deleteFont(fileName: String): Boolean = withContext(Dispatchers.IO) {
-        val cleanName = fileName.replace('\\', '/').substringAfterLast('/')
-        val target = File(fontsDir, cleanName)
-        typefaceCache.remove(fileName)
-        typefaceCache.remove(cleanName)
-        target.exists() && target.delete()
     }
 
     companion object {

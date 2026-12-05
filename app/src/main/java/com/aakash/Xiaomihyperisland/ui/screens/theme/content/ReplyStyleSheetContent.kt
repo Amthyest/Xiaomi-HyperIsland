@@ -31,6 +31,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -51,12 +52,10 @@ import androidx.compose.ui.unit.dp
 import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.models.theme.ColorMode
 import com.aakash.Xiaomihyperisland.ui.components.CustomColorBottomSheet
-import com.aakash.Xiaomihyperisland.ui.components.HyperSlider
 import com.aakash.Xiaomihyperisland.ui.screens.theme.ThemeViewModel
 import com.aakash.Xiaomihyperisland.ui.theme.HyperColors
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
-import kotlin.math.roundToInt
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.haze
@@ -262,13 +261,11 @@ fun ReplyStyleSheetContent(viewModel: ThemeViewModel) {
                                 supportingContent = { Text(stringResource(R.string.reply_blur_effect_desc)) },
                                 trailingContent = { Switch(checked = useBlur, onCheckedChange = { if (isAppOverride) viewModel.appReplyUseBlur = it else viewModel.replyUseBlur = it }) }
                             )
-                            SliderSetting(stringResource(R.string.reply_textfield_radius), textfieldCornerRadius.toFloat(), 0f..64f) {
-                                val rounded = it.roundToInt().coerceIn(0, 64)
-                                if (isAppOverride) viewModel.appReplyTextfieldCornerRadius = rounded else viewModel.replyTextfieldCornerRadius = rounded
+                            SliderSetting(stringResource(R.string.reply_textfield_radius), textfieldCornerRadius.toFloat(), 0f..64f) { 
+                                if (isAppOverride) viewModel.appReplyTextfieldCornerRadius = it.toInt() else viewModel.replyTextfieldCornerRadius = it.toInt() 
                             }
-                            SliderSetting(stringResource(R.string.reply_send_radius), sendButtonCornerRadius.toFloat(), 0f..64f) {
-                                val rounded = it.roundToInt().coerceIn(0, 64)
-                                if (isAppOverride) viewModel.appReplySendButtonCornerRadius = rounded else viewModel.replySendButtonCornerRadius = rounded
+                            SliderSetting(stringResource(R.string.reply_send_radius), sendButtonCornerRadius.toFloat(), 0f..64f) { 
+                                if (isAppOverride) viewModel.appReplySendButtonCornerRadius = it.toInt() else viewModel.replySendButtonCornerRadius = it.toInt() 
                             }
                         }
                     }
@@ -330,14 +327,9 @@ fun SliderSetting(title: String, value: Float, range: ClosedFloatingPointRange<F
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(title)
-            Text(value.roundToInt().toString())
+            Text(value.toInt().toString())
         }
-        HyperSlider(
-            value = value,
-            onValueChange = onValueChange,
-            valueRange = range,
-            hapticStep = 2f
-        )
+        Slider(value = value, onValueChange = onValueChange, valueRange = range)
     }
 }
 

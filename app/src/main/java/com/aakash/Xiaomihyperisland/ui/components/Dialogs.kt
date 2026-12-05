@@ -9,6 +9,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -227,13 +228,16 @@ fun AppConfigBottomSheet(
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 modifier = Modifier.fillMaxWidth()
             ) {
+                val doneInteraction = remember { MutableInteractionSource() }
                 Button(
                     onClick = onDismiss,
+                    interactionSource = doneInteraction,
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp, vertical = 14.dp)
                         .height(50.dp)
+                        .hyperBouncePress(doneInteraction, pressedScale = 0.96f)
                 ) {
                     Text(stringResource(R.string.done), fontWeight = FontWeight.Bold)
                 }
@@ -358,7 +362,7 @@ fun ExpandableSettingCard(
         shape = RoundedCornerShape(20.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { expanded = !expanded }
+            .hyperBounceClickable(pressedScale = 0.97f) { expanded = !expanded }
             .semantics { contentDescription = actionDesc }
     ) {
         Column(Modifier.padding(14.dp)) {
@@ -403,8 +407,8 @@ fun ExpandableSettingCard(
 
             AnimatedVisibility(
                 visible = expanded,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut()
+                enter = HyperMotion.bouncyExpandVertically(),
+                exit = HyperMotion.bouncyShrinkVertically()
             ) {
                 Column(modifier = Modifier.padding(top = 14.dp)) {
                     HorizontalDivider(

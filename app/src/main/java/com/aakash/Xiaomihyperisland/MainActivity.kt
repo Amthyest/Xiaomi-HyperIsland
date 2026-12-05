@@ -7,11 +7,9 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -45,18 +43,18 @@ import com.aakash.Xiaomihyperisland.data.db.AppDatabase
 import com.aakash.Xiaomihyperisland.service.ListenerWatchdog
 import com.aakash.Xiaomihyperisland.service.ServiceHealthNotifier
 import com.aakash.Xiaomihyperisland.ui.components.ChangelogSheet
-import com.aakash.Xiaomihyperisland.ui.components.HyperLaunchSplashOverlay
-import com.aakash.Xiaomihyperisland.ui.components.LocalSplashTransitionState
-import com.aakash.Xiaomihyperisland.ui.components.SplashTransitionState
+import com.aakash.Xiaomihyperisland.ui.components.HyperMotion
 import com.aakash.Xiaomihyperisland.ui.navigation.Navigator
 import com.aakash.Xiaomihyperisland.ui.navigation.Screen
 import com.aakash.Xiaomihyperisland.ui.navigation.mainNavGraph
 import com.aakash.Xiaomihyperisland.ui.navigation.rememberNavigationState
+import com.aakash.Xiaomihyperisland.models.widget.CustomFontRepository
 import com.aakash.Xiaomihyperisland.ui.navigation.toEntries
+import com.aakash.Xiaomihyperisland.ui.theme.AppFontMode
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
+import com.aakash.Xiaomihyperisland.ui.theme.resolveAppFontFamilies
 import com.aakash.Xiaomihyperisland.util.BackupManager
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 import androidx.activity.enableEdgeToEdge
@@ -66,7 +64,25 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            HyperBridgeTheme {
+            val prefs = remember { AppPreferences(this) }
+            val fontRepository = remember { CustomFontRepository(this) }
+            val fontMode by prefs.appFontModeFlow.collectAsState(initial = AppFontMode.BUNDLED)
+            val customFontFile by prefs.appCustomFontFileFlow.collectAsState(initial = null)
+            val customFontFamily = remember(fontMode, customFontFile) {
+                if (fontMode == AppFontMode.CUSTOM) {
+                    fontRepository.resolveComposeFontFamily(customFontFile)
+                } else null
+            }
+            val effectiveFontMode = if (fontMode == AppFontMode.CUSTOM && customFontFamily == null) {
+                AppFontMode.BUNDLED
+            } else {
+                fontMode
+            }
+            val fontFamilies = remember(effectiveFontMode, customFontFamily) {
+                resolveAppFontFamilies(effectiveFontMode, customFontFamily)
+            }
+
+            HyperBridgeTheme(fontFamilies = fontFamilies) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     MainRootNavigation(onExit = { finish() })
                 }
@@ -101,51 +117,25 @@ fun MainRootNavigation(onExit: () -> Unit) {
     val currentVersionName = packageInfo?.versionName ?: "0.5.0"
 
     var isSetupComplete by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    var isMinDelayElapsed by rememberSaveable { mutableStateOf(false) }
-    var isSplashFinished by rememberSaveable { mutableStateOf(false) }
-    val splashState = remember {
-        SplashTransitionState().apply {
-            hideDestinationLogo = !isSplashFinished
-        }
-    }
-
     LaunchedEffect(Unit) {
         preferences.isSetupComplete.collect { isSetupComplete = it }
     }
 
-    LaunchedEffect(isSplashFinished) {
-        if (!isSplashFinished && !isMinDelayElapsed) {
-            delay(2000L)
-            isMinDelayElapsed = true
+    if (isSetupComplete == null) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
         }
-    }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        if (isSetupComplete != null) {
-            androidx.compose.runtime.CompositionLocalProvider(
-                LocalSplashTransitionState provides splashState
-            ) {
-                androidx.compose.runtime.key(isSetupComplete) {
-                    MainNavigationContent(
-                        isSetupComplete = isSetupComplete!!,
-                        context = context,
-                        scope = scope,
-                        preferences = preferences,
-                        backupManager = backupManager,
-                        currentVersionCode = currentVersionCode,
-                        currentVersionName = currentVersionName,
-                        onExit = onExit
-                    )
-                }
-            }
-        }
-
-        if (!isSplashFinished) {
-            HyperLaunchSplashOverlay(
-                isMinTimeElapsed = isMinDelayElapsed,
-                isDestinationReady = isSetupComplete != null,
-                splashState = splashState,
-                onFinished = { isSplashFinished = true }
+    } else {
+        androidx.compose.runtime.key(isSetupComplete) {
+            MainNavigationContent(
+                isSetupComplete = isSetupComplete!!,
+                context = context,
+                scope = scope,
+                preferences = preferences,
+                backupManager = backupManager,
+                currentVersionCode = currentVersionCode,
+                currentVersionName = currentVersionName,
+                onExit = onExit
             )
         }
     }
@@ -221,27 +211,10 @@ private fun MainNavigationContent(
             }
         },
         transitionSpec = {
-            (slideInHorizontally(
-                initialOffsetX = { it / 2 },
-                animationSpec = tween(360, easing = FastOutSlowInEasing)
-            ) + fadeIn(animationSpec = tween(320, easing = FastOutSlowInEasing)) +
-                scaleIn(initialScale = 0.96f, animationSpec = tween(360, easing = FastOutSlowInEasing))) togetherWith
-                (slideOutHorizontally(
-                    targetOffsetX = { -it / 4 },
-                    animationSpec = tween(340, easing = FastOutSlowInEasing)
-                ) + fadeOut(animationSpec = tween(260)) +
-                    scaleOut(targetScale = 0.95f, animationSpec = tween(340, easing = FastOutSlowInEasing)))
+            HyperMotion.pageTransition(forward = true)
         },
         popTransitionSpec = {
-            (slideInHorizontally(
-                initialOffsetX = { -it / 4 },
-                animationSpec = tween(340, easing = FastOutSlowInEasing)
-            ) + fadeIn(animationSpec = tween(300, easing = FastOutSlowInEasing)) +
-                scaleIn(initialScale = 0.95f, animationSpec = tween(340, easing = FastOutSlowInEasing))) togetherWith
-                (slideOutHorizontally(
-                    targetOffsetX = { it / 2 },
-                    animationSpec = tween(320, easing = FastOutSlowInEasing)
-                ) + fadeOut(animationSpec = tween(240)))
+            HyperMotion.pageTransition(forward = false)
         },
         predictivePopTransitionSpec = { swipeEdge ->
             val origin = if (swipeEdge == BackEventCompat.EDGE_LEFT) {

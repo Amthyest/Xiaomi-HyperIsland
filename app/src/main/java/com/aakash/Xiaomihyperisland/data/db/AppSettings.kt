@@ -24,6 +24,8 @@ object SettingsKeys {
     const val FLOATING_SETUP_CONFIRMED_PACKAGES = "floating_setup_confirmed_packages"
     const val BRIDGE_ALL_APPS_ENABLED = "bridge_all_apps_enabled"
     const val AUTO_ADD_NEW_APPS = "auto_add_new_apps"
+    const val APP_FONT_MODE = "app_font_mode"
+    const val APP_CUSTOM_FONT_FILE = "app_custom_font_file"
 
     // Global Configs
     const val GLOBAL_FLOAT = "global_float"
@@ -68,11 +70,4 @@ object SettingsKeys {
     const val VPN_PROVIDER_PRIORITY = "vpn_provider_priority"
     const val PRIVACY_INDICATOR_STYLE = "privacy_indicator_style"
     const val PRIVACY_INDICATOR_SHOW_TEXT = "privacy_indicator_show_text"
-
-    // Appearance, Typography, Haptics & Effects
-    const val APP_THEME_MODE = "app_theme_mode"
-    const val APP_FONT_MODE = "app_font_mode"
-    const val APP_CUSTOM_FONT_FILE = "app_custom_font_file"
-    const val HAPTIC_FEEDBACK_ENABLED = "haptic_feedback_enabled"
-    const val BLUR_EFFECTS_ENABLED = "blur_effects_enabled"
 }

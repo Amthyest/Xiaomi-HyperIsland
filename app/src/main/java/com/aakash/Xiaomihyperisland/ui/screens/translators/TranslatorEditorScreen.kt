@@ -149,7 +149,6 @@ import com.aakash.Xiaomihyperisland.models.widget.CustomWidgetDocument
 import com.aakash.Xiaomihyperisland.ui.components.EmptyState
 import com.aakash.Xiaomihyperisland.ui.components.EnginePreview
 import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
-import com.aakash.Xiaomihyperisland.ui.components.HyperSteppedSlider
 import com.aakash.Xiaomihyperisland.ui.components.island.HyperOsIslandPreview
 import com.aakash.Xiaomihyperisland.ui.components.island.IslandPreviewMode
 import com.aakash.Xiaomihyperisland.ui.components.island.IslandTemplateGallery
@@ -5998,11 +5997,23 @@ fun TranslatorBehaviorContent(
                                 fontWeight = FontWeight.Bold
                             )
 
-                            HyperSteppedSlider(
-                                values = timeoutSteps,
-                                selectedValue = currentTimeout,
-                                fallbackIndex = 0,
-                                onValueSelected = { selectedSeconds ->
+                            val currentIndex = timeoutSteps.indexOf(currentTimeout).coerceAtLeast(0).toFloat()
+                            val timeoutSliderState = rememberSliderState(
+                                value = currentIndex,
+                                steps = timeoutSteps.size - 2,
+                                trackRange = 0f..(timeoutSteps.size - 1).toFloat()
+                            )
+                            SideEffect {
+                                if (!timeoutSliderState.isDragging && timeoutSliderState.value != currentIndex) {
+                                    timeoutSliderState.value = currentIndex
+                                }
+                            }
+
+                            Slider(
+                                state = timeoutSliderState,
+                                onValueChange = { index ->
+                                    timeoutSliderState.value = index
+                                    val selectedSeconds = timeoutSteps[index.roundToInt().coerceIn(0, timeoutSteps.lastIndex)]
                                     onBehaviorChange(behavior.copy(timeoutSeconds = selectedSeconds))
                                 }
                             )
@@ -6075,11 +6086,23 @@ fun TranslatorBehaviorContent(
                                 fontWeight = FontWeight.Bold
                             )
 
-                            HyperSteppedSlider(
-                                values = timePopUpSteps,
-                                selectedValue = currentFloatTimeout,
-                                fallbackIndex = 1,
-                                onValueSelected = { selectedSeconds ->
+                            val currentIndexPop = timePopUpSteps.indexOf(currentFloatTimeout).coerceAtLeast(1).toFloat()
+                            val floatTimeoutSliderState = rememberSliderState(
+                                value = currentIndexPop,
+                                steps = timePopUpSteps.size - 2,
+                                trackRange = 0f..(timePopUpSteps.size - 1).toFloat()
+                            )
+                            SideEffect {
+                                if (!floatTimeoutSliderState.isDragging && floatTimeoutSliderState.value != currentIndexPop) {
+                                    floatTimeoutSliderState.value = currentIndexPop
+                                }
+                            }
+
+                            Slider(
+                                state = floatTimeoutSliderState,
+                                onValueChange = { index ->
+                                    floatTimeoutSliderState.value = index
+                                    val selectedSeconds = timePopUpSteps[index.roundToInt().coerceIn(0, timePopUpSteps.lastIndex)]
                                     onBehaviorChange(behavior.copy(floatTimeoutSeconds = selectedSeconds))
                                 }
                             )

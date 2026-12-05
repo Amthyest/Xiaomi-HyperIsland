@@ -4,27 +4,21 @@ import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -37,10 +31,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
@@ -49,37 +44,45 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp as lerpColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aakash.Xiaomihyperisland.R
 import com.aakash.Xiaomihyperisland.ui.AppListViewModel
-import com.aakash.Xiaomihyperisland.ui.components.HyperAppLogo
-import com.aakash.Xiaomihyperisland.ui.components.LocalBlurEffectsEnabled
-import com.aakash.Xiaomihyperisland.ui.components.hyperGlassEffect
-import com.aakash.Xiaomihyperisland.ui.components.splashLogoTarget
+import com.aakash.Xiaomihyperisland.ui.components.HyperMotion
+import com.aakash.Xiaomihyperisland.ui.components.rememberPressScale
 import com.aakash.Xiaomihyperisland.ui.screens.design.DesignManagerScreen
 import com.aakash.Xiaomihyperisland.ui.screens.design.DesignScreen
 import com.aakash.Xiaomihyperisland.ui.screens.design.DesignSection
@@ -91,9 +94,10 @@ import com.aakash.Xiaomihyperisland.ui.screens.theme.ThemeCreatorScreen
 import com.aakash.Xiaomihyperisland.ui.screens.theme.ThemeManagerScreen
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
-import com.aakash.Xiaomihyperisland.ui.theme.LocalHyperHaptics
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.haze
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 private enum class DesignRoute {
@@ -145,34 +149,6 @@ fun HomeScreen(
     val showWarning by prefs.featuredPermissionWarningFlow.collectAsState(initial = false)
     val scope = rememberCoroutineScope()
     val colors = HyperUiTheme.colors
-    val haptics = LocalHyperHaptics.current
-    val blurEnabled = LocalBlurEffectsEnabled.current
-    val dockHazeState = remember { HazeState() }
-
-    var designScrollTopTrigger by remember { mutableIntStateOf(0) }
-    var activeScrollTopTrigger by remember { mutableIntStateOf(0) }
-    var libraryScrollTopTrigger by remember { mutableIntStateOf(0) }
-    var settingsScrollTopTrigger by remember { mutableIntStateOf(0) }
-
-    val handleTabSelect: (Int) -> Unit = { newTab ->
-        haptics.tap()
-        if (selectedTab == newTab) {
-            when (newTab) {
-                0 -> {
-                    if (designRoute != DesignRoute.DASHBOARD) {
-                        designRoute = DesignRoute.DASHBOARD
-                    } else {
-                        designScrollTopTrigger++
-                    }
-                }
-                1 -> activeScrollTopTrigger++
-                2 -> libraryScrollTopTrigger++
-                3 -> settingsScrollTopTrigger++
-            }
-        } else {
-            selectedTab = newTab
-        }
-    }
 
     if (editingWidgetId != null) BackHandler { editingWidgetId = null }
     if (showWidgetPicker) BackHandler { showWidgetPicker = false }
@@ -237,25 +213,28 @@ fun HomeScreen(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                         header = {
                             Spacer(Modifier.height(12.dp))
-                            HyperAppLogo(
-                                size = 40.dp,
-                                cornerRadius = 11.dp,
+                            Image(
+                                painter = painterResource(id = R.drawable.ic_logo_foreground),
                                 contentDescription = stringResource(R.string.app_name),
-                                modifier = Modifier.splashLogoTarget(enabled = true, cornerRadiusDp = 11f)
+                                modifier = Modifier.size(40.dp)
                             )
                         }
                     ) {
                         Spacer(modifier = Modifier.weight(1f))
 
+                        val railItemColors = NavigationRailItemDefaults.colors(
+                            selectedIconColor = colors.blue,
+                            selectedTextColor = colors.blue,
+                            indicatorColor = colors.blue.copy(alpha = 0.14f)
+                        )
+
                         NavigationRailItem(
                             selected = selectedTab == 0,
-                            onClick = { handleTabSelect(0) },
+                            onClick = { selectedTab = 0 },
                             colors = NavigationRailItemDefaults.colors(
                                 selectedIconColor = colors.purple,
                                 selectedTextColor = colors.purple,
-                                indicatorColor = colors.purple.copy(alpha = if (colors.isDark) 0.16f else 0.13f),
-                                unselectedIconColor = colors.secondaryText,
-                                unselectedTextColor = colors.secondaryText
+                                indicatorColor = colors.purple.copy(alpha = 0.14f)
                             ),
                             icon = {
                                 Icon(
@@ -268,14 +247,8 @@ fun HomeScreen(
 
                         NavigationRailItem(
                             selected = selectedTab == 1,
-                            onClick = { handleTabSelect(1) },
-                            colors = NavigationRailItemDefaults.colors(
-                                selectedIconColor = colors.blue,
-                                selectedTextColor = colors.blue,
-                                indicatorColor = colors.blue.copy(alpha = if (colors.isDark) 0.16f else 0.13f),
-                                unselectedIconColor = colors.secondaryText,
-                                unselectedTextColor = colors.secondaryText
-                            ),
+                            onClick = { selectedTab = 1 },
+                            colors = railItemColors,
                             icon = {
                                 Icon(
                                     if (selectedTab == 1) HyperIcons.BridgeActiveFilled else HyperIcons.BridgeActive,
@@ -287,13 +260,11 @@ fun HomeScreen(
 
                         NavigationRailItem(
                             selected = selectedTab == 2,
-                            onClick = { handleTabSelect(2) },
+                            onClick = { selectedTab = 2 },
                             colors = NavigationRailItemDefaults.colors(
                                 selectedIconColor = colors.teal,
                                 selectedTextColor = colors.teal,
-                                indicatorColor = colors.teal.copy(alpha = if (colors.isDark) 0.16f else 0.13f),
-                                unselectedIconColor = colors.secondaryText,
-                                unselectedTextColor = colors.secondaryText
+                                indicatorColor = colors.teal.copy(alpha = 0.14f)
                             ),
                             icon = {
                                 Icon(
@@ -306,13 +277,11 @@ fun HomeScreen(
 
                         NavigationRailItem(
                             selected = selectedTab == 3,
-                            onClick = { handleTabSelect(3) },
+                            onClick = { selectedTab = 3 },
                             colors = NavigationRailItemDefaults.colors(
                                 selectedIconColor = colors.xiaomiOrange,
                                 selectedTextColor = colors.xiaomiOrange,
-                                indicatorColor = colors.xiaomiOrange.copy(alpha = if (colors.isDark) 0.16f else 0.13f),
-                                unselectedIconColor = colors.secondaryText,
-                                unselectedTextColor = colors.secondaryText
+                                indicatorColor = colors.xiaomiOrange.copy(alpha = 0.14f)
                             ),
                             icon = {
                                 Icon(
@@ -325,10 +294,6 @@ fun HomeScreen(
 
                         Spacer(modifier = Modifier.weight(1f))
                     }
-                    VerticalDivider(
-                        thickness = 0.8.dp,
-                        color = colors.divider.copy(alpha = if (colors.isDark) 0.35f else 0.65f)
-                    )
                 }
 
                 Box(
@@ -339,63 +304,57 @@ fun HomeScreen(
                     AnimatedContent(
                         targetState = selectedTab,
                         transitionSpec = {
-                            val forward = targetState > initialState
-                            (fadeIn(tween(260, easing = FastOutSlowInEasing)) +
-                                slideInHorizontally(
-                                    initialOffsetX = { if (forward) it / 8 else -it / 8 },
-                                    animationSpec = tween(280, easing = FastOutSlowInEasing)
-                                ) +
-                                scaleIn(initialScale = 0.98f, animationSpec = tween(260)))
-                                .togetherWith(
-                                    fadeOut(tween(180)) +
-                                        slideOutHorizontally(
-                                            targetOffsetX = { if (forward) -it / 10 else it / 10 },
-                                            animationSpec = tween(220, easing = FastOutSlowInEasing)
-                                        )
-                                )
+                            HyperMotion.tabTransition(forward = targetState > initialState)
                         },
                         label = "RailTabTransition"
-                    ) { tab ->
-                        when (tab) {
-                        0 -> {
-                            when (designRoute) {
-                                DesignRoute.STUDIO_EDITOR -> {
-                                    StudioDesignScreen(
-                                        widgetId = editingCustomWidgetId,
-                                        onBack = {
-                                            editingCustomWidgetId = null
-                                            designRoute = previousStudioRoute
+                    ) { currentTab ->
+                        when (currentTab) {
+                            0 -> {
+                                AnimatedContent(
+                                    targetState = designRoute,
+                                    transitionSpec = {
+                                        HyperMotion.pageTransition(forward = targetState.ordinal >= initialState.ordinal)
+                                    },
+                                    label = "RailDesignRouteTransition"
+                                ) { currentRoute ->
+                                    when (currentRoute) {
+                                        DesignRoute.STUDIO_EDITOR -> {
+                                            StudioDesignScreen(
+                                                widgetId = editingCustomWidgetId,
+                                                onBack = {
+                                                    editingCustomWidgetId = null
+                                                    designRoute = previousStudioRoute
+                                                }
+                                            )
                                         }
-                                    )
-                                }
 
-                                DesignRoute.THEME_CREATOR -> {
-                                    ThemeCreatorScreen(
-                                        editThemeId = editingThemeId,
-                                        onBack = {
-                                            designRoute = DesignRoute.THEME_MANAGER
-                                            editingThemeId = null
-                                        },
-                                        onThemeCreated = {
-                                            designRoute = DesignRoute.THEME_MANAGER
-                                            editingThemeId = null
+                                        DesignRoute.THEME_CREATOR -> {
+                                            ThemeCreatorScreen(
+                                                editThemeId = editingThemeId,
+                                                onBack = {
+                                                    designRoute = DesignRoute.THEME_MANAGER
+                                                    editingThemeId = null
+                                                },
+                                                onThemeCreated = {
+                                                    designRoute = DesignRoute.THEME_MANAGER
+                                                    editingThemeId = null
+                                                }
+                                            )
                                         }
-                                    )
-                                }
 
-                                DesignRoute.TRANSLATOR_EDITOR -> {
-                                    com.aakash.Xiaomihyperisland.ui.screens.translators.TranslatorEditorScreen(
-                                        translatorId = editingTranslatorId,
-                                        initialPackageName = newTranslatorPackageName,
-                                        onBack = {
-                                            designRoute = previousTranslatorManagerRoute
-                                            editingTranslatorId = null
-                                            newTranslatorPackageName = null
+                                        DesignRoute.TRANSLATOR_EDITOR -> {
+                                            com.aakash.Xiaomihyperisland.ui.screens.translators.TranslatorEditorScreen(
+                                                translatorId = editingTranslatorId,
+                                                initialPackageName = newTranslatorPackageName,
+                                                onBack = {
+                                                    designRoute = previousTranslatorManagerRoute
+                                                    editingTranslatorId = null
+                                                    newTranslatorPackageName = null
+                                                }
+                                            )
                                         }
-                                    )
-                                }
 
-                                else -> {
+                                        else -> {
                                     val selectedSection = when (designRoute) {
                                         DesignRoute.THEME_MANAGER -> DesignSection.THEMES
                                         DesignRoute.WIDGET_LIST -> DesignSection.WIDGETS
@@ -460,18 +419,11 @@ fun HomeScreen(
                                         onSettingsClick = onSettingsClick,
                                         showSettingsButton = false,
                                         selectedSection = selectedSection,
-                                        scrollToTopTrigger = designScrollTopTrigger,
                                         detailContent = {
                                             AnimatedContent(
                                                 targetState = renderedDetailRoute,
                                                 transitionSpec = {
-                                                    (fadeIn(tween(180)) + slideInHorizontally(
-                                                        initialOffsetX = { it / 10 },
-                                                        animationSpec = spring(
-                                                            dampingRatio = Spring.DampingRatioNoBouncy,
-                                                            stiffness = Spring.StiffnessMedium
-                                                        )
-                                                    )).togetherWith(fadeOut(tween(120)))
+                                                    HyperMotion.tabTransition(forward = targetState.ordinal >= initialState.ordinal)
                                                 },
                                                 label = "DesignDetailContentTransition"
                                             ) { targetRoute ->
@@ -549,53 +501,53 @@ fun HomeScreen(
                                         }
                                     )
                                 }
-                            }
-                        }
-
-                        1 -> {
-                            AdaptiveAppsPage(
-                                isLibraryPage = false,
-                                apps = activeApps,
-                                isLoading = isLoading,
-                                systemIntegrations = systemIntegrations,
-                                viewModel = viewModel,
-                                showWarning = showWarning,
-                                onWarningClick = {
-                                    val intent = Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                                        putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
                                     }
-                                    context.startActivity(intent)
-                                },
-                                onDismissWarning = {
-                                    scope.launch { prefs.setFeaturedPermissionWarning(false) }
-                                },
-                                onNavConfigClick = onNavConfigClick,
-                                onCreateTranslator = onCreateTranslatorForApp,
-                                onEditTranslator = onEditTranslatorFromApp,
-                                scrollToTopTrigger = activeScrollTopTrigger
-                            )
-                        }
+                                }
+                            }
 
-                        2 -> {
-                            AdaptiveAppsPage(
-                                isLibraryPage = true,
-                                apps = libraryApps,
-                                isLoading = isLoading,
-                                systemIntegrations = systemIntegrations,
-                                viewModel = viewModel,
-                                showWarning = false,
-                                onNavConfigClick = onNavConfigClick,
-                                onCreateTranslator = onCreateTranslatorForApp,
-                                onEditTranslator = onEditTranslatorFromApp,
-                                scrollToTopTrigger = libraryScrollTopTrigger
-                            )
-                        }
+                            1 -> {
+                                AdaptiveAppsPage(
+                                    isLibraryPage = false,
+                                    apps = activeApps,
+                                    isLoading = isLoading,
+                                    systemIntegrations = systemIntegrations,
+                                    viewModel = viewModel,
+                                    showWarning = showWarning,
+                                    onWarningClick = {
+                                        val intent = Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                                            putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                        }
+                                        context.startActivity(intent)
+                                    },
+                                    onDismissWarning = {
+                                        scope.launch { prefs.setFeaturedPermissionWarning(false) }
+                                    },
+                                    onNavConfigClick = onNavConfigClick,
+                                    onCreateTranslator = onCreateTranslatorForApp,
+                                    onEditTranslator = onEditTranslatorFromApp
+                                )
+                            }
 
-                        3 -> com.aakash.Xiaomihyperisland.ui.screens.settings.AdaptiveSettingsScreen(
-                            showRootBackButton = false,
-                            onExit = { selectedTab = 1 },
-                            scrollToTopTrigger = settingsScrollTopTrigger
-                        )
+                            2 -> {
+                                AdaptiveAppsPage(
+                                    isLibraryPage = true,
+                                    apps = libraryApps,
+                                    isLoading = isLoading,
+                                    systemIntegrations = systemIntegrations,
+                                    viewModel = viewModel,
+                                    showWarning = false,
+                                    onNavConfigClick = onNavConfigClick,
+                                    onCreateTranslator = onCreateTranslatorForApp,
+                                    onEditTranslator = onEditTranslatorFromApp
+                                )
+                            }
+
+                            3 -> {
+                                com.aakash.Xiaomihyperisland.ui.screens.settings.AdaptiveSettingsScreen(
+                                    showRootBackButton = false,
+                                    onExit = { selectedTab = 1 }
+                                )
+                            }
                         }
                     }
                 }
@@ -617,55 +569,20 @@ fun HomeScreen(
                 Box(modifier = Modifier.fillMaxSize()) {
                     AnimatedContent(
                         targetState = selectedTab,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .then(if (blurEnabled) Modifier.haze(state = dockHazeState) else Modifier),
                         transitionSpec = {
-                            val forward = targetState > initialState
-                            (fadeIn(tween(260, easing = FastOutSlowInEasing)) +
-                                slideInHorizontally(
-                                    initialOffsetX = { if (forward) it / 6 else -it / 6 },
-                                    animationSpec = tween(280, easing = FastOutSlowInEasing)
-                                ) +
-                                scaleIn(initialScale = 0.97f, animationSpec = tween(260)))
-                                .togetherWith(
-                                    fadeOut(tween(180)) +
-                                        slideOutHorizontally(
-                                            targetOffsetX = { if (forward) -it / 8 else it / 8 },
-                                            animationSpec = tween(220, easing = FastOutSlowInEasing)
-                                        ) +
-                                        scaleOut(targetScale = 0.97f, animationSpec = tween(220))
-                                )
+                            HyperMotion.tabTransition(forward = targetState > initialState)
                         },
-                        label = "PhoneTabTransition"
-                    ) { tab ->
-                        when (tab) {
-                        0 -> {
-                            AnimatedContent(
-                                targetState = designRoute,
-                                transitionSpec = {
-                                    if (targetState.ordinal > initialState.ordinal) {
-                                        (slideInHorizontally(
-                                            initialOffsetX = { it / 2 },
-                                            animationSpec = tween(320, easing = FastOutSlowInEasing)
-                                        ) + fadeIn(tween(260)) + scaleIn(initialScale = 0.96f, animationSpec = tween(320, easing = FastOutSlowInEasing))) togetherWith
-                                            (slideOutHorizontally(
-                                                targetOffsetX = { -it / 4 },
-                                                animationSpec = tween(280, easing = FastOutSlowInEasing)
-                                            ) + fadeOut(tween(200)) + scaleOut(targetScale = 0.96f, animationSpec = tween(280)))
-                                    } else {
-                                        (slideInHorizontally(
-                                            initialOffsetX = { -it / 4 },
-                                            animationSpec = tween(300, easing = FastOutSlowInEasing)
-                                        ) + fadeIn(tween(260)) + scaleIn(initialScale = 0.96f, animationSpec = tween(300))) togetherWith
-                                            (slideOutHorizontally(
-                                                targetOffsetX = { it / 2 },
-                                                animationSpec = tween(280, easing = FastOutSlowInEasing)
-                                            ) + fadeOut(tween(200)))
-                                    }
-                                },
-                                label = "DesignTabNav"
-                            ) { route ->
+                        label = "CompactTabTransition"
+                    ) { currentTab ->
+                        when (currentTab) {
+                            0 -> {
+                                AnimatedContent(
+                                    targetState = designRoute,
+                                    transitionSpec = {
+                                        HyperMotion.pageTransition(forward = targetState.ordinal > initialState.ordinal)
+                                    },
+                                    label = "DesignTabNav"
+                                ) { route ->
                                 when (route) {
                                     DesignRoute.DASHBOARD -> {
                                         DesignScreen(
@@ -690,8 +607,7 @@ fun HomeScreen(
                                             },
                                             onLaunchPicker = { showWidgetPicker = true },
                                             onSettingsClick = onSettingsClick,
-                                            showSettingsButton = false,
-                                            scrollToTopTrigger = designScrollTopTrigger
+                                            showSettingsButton = false
                                         )
                                     }
 
@@ -823,8 +739,7 @@ fun HomeScreen(
                                     com.aakash.Xiaomihyperisland.ui.SystemIntegrationId.DEBUGGING -> {}
                                 }
                             },
-                            onSettingsClick = onSettingsClick,
-                            scrollToTopTrigger = activeScrollTopTrigger
+                            onSettingsClick = onSettingsClick
                         )
 
                         2 -> LibraryPage(
@@ -844,60 +759,22 @@ fun HomeScreen(
                                 }
                             },
                             onSettingsClick = onSettingsClick,
-                            showSettingsButton = false,
-                            scrollToTopTrigger = libraryScrollTopTrigger
+                            showSettingsButton = false
                         )
 
                         3 -> com.aakash.Xiaomihyperisland.ui.screens.settings.AdaptiveSettingsScreen(
                             showRootBackButton = false,
                             onExit = { selectedTab = 1 },
-                            onDetailVisibilityChange = { settingsHasDetailPane = it },
-                            scrollToTopTrigger = settingsScrollTopTrigger
+                            onDetailVisibilityChange = { settingsHasDetailPane = it }
                         )
                         }
                     }
 
-                    // Soft bottom fade scrim behind the floating nav bar & gesture handle
+                    // Floating HyperOS Island Capsule Navigation Dock
                     AnimatedVisibility(
                         visible = showBottomDock,
-                        enter = fadeIn(tween(200)),
-                        exit = fadeOut(tween(150)),
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(
-                                    Brush.verticalGradient(
-                                        colorStops = arrayOf(
-                                            0.0f to Color.Transparent,
-                                            0.55f to MaterialTheme.colorScheme.background.copy(
-                                                alpha = if (colors.isDark) 0.72f else 0.78f
-                                            ),
-                                            1.0f to MaterialTheme.colorScheme.background.copy(
-                                                alpha = if (colors.isDark) 0.96f else 0.97f
-                                            )
-                                        )
-                                    )
-                                )
-                                .navigationBarsPadding()
-                                .height(108.dp)
-                        )
-                    }
-
-                    // Floating HyperOS Island Capsule Navigation Dock with Haze Glass Blur
-                    AnimatedVisibility(
-                        visible = showBottomDock,
-                        enter = slideInVertically(
-                            initialOffsetY = { it },
-                            animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioLowBouncy,
-                                stiffness = Spring.StiffnessMediumLow
-                            )
-                        ) + fadeIn(tween(200)),
-                        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(tween(150)),
+                        enter = HyperMotion.bouncyDockEnter(),
+                        exit = HyperMotion.bouncyDockExit(),
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .navigationBarsPadding()
@@ -905,8 +782,7 @@ fun HomeScreen(
                     ) {
                         HyperFloatingNavDock(
                             selectedTab = selectedTab,
-                            hazeState = dockHazeState,
-                            onSelectTab = handleTabSelect
+                            onSelectTab = { selectedTab = it }
                         )
                     }
                 }
@@ -948,202 +824,252 @@ fun HomeScreen(
     }
 }
 
+@Immutable
+private data class HyperDockTab(
+    val index: Int,
+    val tag: String,
+    val label: String,
+    val icon: ImageVector,
+    val selectedIcon: ImageVector,
+    val accentColor: Color
+)
+
 @Composable
 private fun HyperFloatingNavDock(
     selectedTab: Int,
-    hazeState: HazeState?,
     onSelectTab: (Int) -> Unit
 ) {
     val colors = HyperUiTheme.colors
-    val blurEnabled = LocalBlurEffectsEnabled.current
-    val shape = RoundedCornerShape(30.dp)
-    val activeAccent = when (selectedTab) {
-        0 -> colors.purple
-        1 -> colors.blue
-        2 -> colors.teal
-        else -> colors.xiaomiOrange
-    }
-    val glassSurfaceColor = if (blurEnabled) {
-        Color.Transparent
-    } else if (colors.isDark) {
-        MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.96f)
-    } else {
-        Color(0xFFFFFFFF).copy(alpha = 0.97f)
+    val density = LocalDensity.current
+    val haptic = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+
+    val tabs = listOf(
+        HyperDockTab(
+            index = 0,
+            tag = "design",
+            label = stringResource(R.string.design),
+            icon = HyperIcons.DesignStudio,
+            selectedIcon = HyperIcons.DesignStudioFilled,
+            accentColor = colors.purple
+        ),
+        HyperDockTab(
+            index = 1,
+            tag = "active",
+            label = stringResource(R.string.tab_active),
+            icon = HyperIcons.BridgeActive,
+            selectedIcon = HyperIcons.BridgeActiveFilled,
+            accentColor = colors.blue
+        ),
+        HyperDockTab(
+            index = 2,
+            tag = "library",
+            label = stringResource(R.string.tab_library),
+            icon = HyperIcons.AppLibrary,
+            selectedIcon = HyperIcons.AppLibraryFilled,
+            accentColor = colors.teal
+        ),
+        HyperDockTab(
+            index = 3,
+            tag = "settings",
+            label = stringResource(R.string.settings),
+            icon = HyperIcons.SettingsGear,
+            selectedIcon = HyperIcons.SettingsGearFilled,
+            accentColor = colors.xiaomiOrange
+        )
+    )
+
+    val pillPosition = remember { Animatable(selectedTab.toFloat()) }
+    var isDragging by remember { mutableStateOf(false) }
+    val currentSelectedTab by rememberUpdatedState(selectedTab)
+    val currentOnSelectTab by rememberUpdatedState(onSelectTab)
+
+    LaunchedEffect(selectedTab, isDragging) {
+        if (!isDragging) {
+            pillPosition.animateTo(
+                targetValue = selectedTab.toFloat(),
+                animationSpec = spring(
+                    dampingRatio = 0.72f,
+                    stiffness = 340f
+                )
+            )
+        }
     }
 
     Surface(
-        shape = shape,
-        color = glassSurfaceColor,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.96f),
         border = BorderStroke(
             width = 1.dp,
-            brush = Brush.verticalGradient(
-                colors = if (colors.isDark) {
-                    listOf(
-                        activeAccent.copy(alpha = 0.34f),
-                        colors.divider.copy(alpha = 0.55f),
-                        activeAccent.copy(alpha = 0.18f)
-                    )
-                } else {
-                    listOf(
-                        Color.White.copy(alpha = 0.96f),
-                        Color(0xFFDCE3EF).copy(alpha = 0.90f),
-                        Color(0xFFCCD6E8).copy(alpha = 0.95f)
-                    )
-                }
-            )
+            color = colors.divider.copy(alpha = if (colors.isDark) 0.7f else 0.9f)
         ),
-        // Avoid translucent shadow bleed inside blurred Light Mode Surface
-        shadowElevation = if (blurEnabled) 0.dp else if (colors.isDark) 12.dp else 8.dp,
+        shadowElevation = 10.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .hyperGlassEffect(
-                hazeState = hazeState,
-                shape = shape,
-                enabled = blurEnabled,
-                blurRadius = if (colors.isDark) 28.dp else 32.dp,
-                tintAlpha = if (colors.isDark) 0.72f else 0.82f
-            )
+            .testTag("floating_nav_dock")
     ) {
-        Row(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(horizontal = 6.dp, vertical = 6.dp)
         ) {
-            HyperDockItem(
-                label = stringResource(R.string.design),
-                icon = HyperIcons.DesignStudio,
-                selectedIcon = HyperIcons.DesignStudioFilled,
-                selected = selectedTab == 0,
-                accentColor = colors.purple,
-                onClick = { onSelectTab(0) },
-                modifier = Modifier.weight(1f)
+            val totalWidthPx = constraints.maxWidth.toFloat().coerceAtLeast(1f)
+            val slotWidthPx = totalWidthPx / tabs.size.toFloat()
+
+            val currentPos = pillPosition.value.coerceIn(0f, tabs.lastIndex.toFloat())
+            val velocityStretch = (abs(pillPosition.velocity) * 0.022f).coerceIn(0f, 0.24f)
+            val dragStretch = if (isDragging) 0.06f else 0f
+            val stretch = (velocityStretch + dragStretch).coerceIn(0f, 0.26f)
+
+            val pillWidthPx = slotWidthPx * (1f + stretch)
+            val centerX = (currentPos + 0.5f) * slotWidthPx
+            val pillLeftPx = (centerX - pillWidthPx / 2f)
+                .coerceIn(0f, (totalWidthPx - pillWidthPx).coerceAtLeast(0f))
+            val pillScaleY = 1f - (stretch * 0.14f)
+
+            val lowIdx = floor(currentPos).toInt().coerceIn(0, tabs.lastIndex)
+            val highIdx = ceil(currentPos).toInt().coerceIn(0, tabs.lastIndex)
+            val frac = (currentPos - lowIdx).coerceIn(0f, 1f)
+            val activePillAccent = lerpColor(
+                tabs[lowIdx].accentColor,
+                tabs[highIdx].accentColor,
+                frac
             )
-            HyperDockItem(
-                label = stringResource(R.string.tab_active),
-                icon = HyperIcons.BridgeActive,
-                selectedIcon = HyperIcons.BridgeActiveFilled,
-                selected = selectedTab == 1,
-                accentColor = colors.blue,
-                onClick = { onSelectTab(1) },
-                modifier = Modifier.weight(1f)
-            )
-            HyperDockItem(
-                label = stringResource(R.string.tab_library),
-                icon = HyperIcons.AppLibrary,
-                selectedIcon = HyperIcons.AppLibraryFilled,
-                selected = selectedTab == 2,
-                accentColor = colors.teal,
-                onClick = { onSelectTab(2) },
-                modifier = Modifier.weight(1f)
-            )
-            HyperDockItem(
-                label = stringResource(R.string.settings),
-                icon = HyperIcons.SettingsGear,
-                selectedIcon = HyperIcons.SettingsGearFilled,
-                selected = selectedTab == 3,
-                accentColor = colors.xiaomiOrange,
-                onClick = { onSelectTab(3) },
-                modifier = Modifier.weight(1f)
-            )
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .pointerInput(tabs.size, totalWidthPx) {
+                        detectHorizontalDragGestures(
+                            onDragStart = {
+                                isDragging = true
+                            },
+                            onDragEnd = {
+                                val target = pillPosition.value
+                                    .roundToInt()
+                                    .coerceIn(0, tabs.lastIndex)
+                                if (target != currentSelectedTab) {
+                                    currentOnSelectTab(target)
+                                }
+                                isDragging = false
+                            },
+                            onDragCancel = {
+                                isDragging = false
+                            },
+                            onHorizontalDrag = { change, dragAmount ->
+                                change.consume()
+                                val nextPos = (pillPosition.value + dragAmount / slotWidthPx)
+                                    .coerceIn(0f, tabs.lastIndex.toFloat())
+                                scope.launch {
+                                    pillPosition.snapTo(nextPos)
+                                }
+                                val hovered = nextPos.roundToInt().coerceIn(0, tabs.lastIndex)
+                                if (hovered != currentSelectedTab) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    currentOnSelectTab(hovered)
+                                }
+                            }
+                        )
+                    }
+            ) {
+                // Single continuous sliding & stretching capsule indicator
+                Box(
+                    modifier = Modifier
+                        .offset { IntOffset(pillLeftPx.roundToInt(), 0) }
+                        .width(with(density) { pillWidthPx.toDp() })
+                        .height(58.dp)
+                        .graphicsLayer { scaleY = pillScaleY }
+                        .clip(CircleShape)
+                        .background(activePillAccent.copy(alpha = 0.14f))
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    tabs.forEach { tab ->
+                        val proximity = (1f - abs(currentPos - tab.index)).coerceIn(0f, 1f)
+                        HyperDockItem(
+                            tab = tab,
+                            proximity = proximity,
+                            selected = selectedTab == tab.index,
+                            onClick = {
+                                if (selectedTab != tab.index) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onSelectTab(tab.index)
+                                }
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
 private fun HyperDockItem(
-    label: String,
-    icon: ImageVector,
-    selectedIcon: ImageVector,
+    tab: HyperDockTab,
+    proximity: Float,
     selected: Boolean,
-    accentColor: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = HyperUiTheme.colors
     val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val itemScale by animateFloatAsState(
-        targetValue = when {
-            pressed -> 0.92f
-            selected -> 1.02f
-            else -> 1f
-        },
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        ),
-        label = "DockItemScale"
+    val pressScale = rememberPressScale(
+        interactionSource = interactionSource,
+        pressedScale = 0.90f
     )
-    val bgColor by animateColorAsState(
-        targetValue = if (selected) {
-            accentColor.copy(alpha = if (colors.isDark) 0.22f else 0.13f)
-        } else {
-            Color.Transparent
-        },
-        animationSpec = tween(220),
-        label = "DockBg"
+    val contentColor = lerpColor(
+        MaterialTheme.colorScheme.onSurfaceVariant,
+        tab.accentColor,
+        proximity
     )
-    val borderColor by animateColorAsState(
-        targetValue = if (selected && !colors.isDark) {
-            accentColor.copy(alpha = 0.28f)
-        } else {
-            Color.Transparent
-        },
-        animationSpec = tween(220),
-        label = "DockPillBorder"
-    )
-    val unselectedContent = if (colors.isDark) {
-        colors.secondaryText
-    } else {
-        colors.primaryText.copy(alpha = 0.72f)
-    }
-    val contentColor by animateColorAsState(
-        targetValue = if (selected) accentColor else unselectedContent,
-        animationSpec = tween(220),
-        label = "DockFg"
-    )
+    val iconScale = lerp(1f, 1.09f, proximity)
 
-    Surface(
+    Box(
         modifier = modifier
             .height(58.dp)
+            .clip(CircleShape)
+            .testTag("nav_tab_${tab.tag}")
             .graphicsLayer {
-                scaleX = itemScale
-                scaleY = itemScale
+                scaleX = pressScale
+                scaleY = pressScale
             }
-            .clip(RoundedCornerShape(24.dp))
             .clickable(
                 interactionSource = interactionSource,
-                indication = androidx.compose.material3.ripple(),
+                indication = null,
+                role = Role.Tab,
                 onClick = onClick
             ),
-        shape = RoundedCornerShape(24.dp),
-        color = bgColor,
-        border = if (selected && !colors.isDark) BorderStroke(0.75.dp, borderColor) else null
+        contentAlignment = Alignment.Center
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Column(
-                modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Icon(
-                    imageVector = if (selected) selectedIcon else icon,
-                    contentDescription = label,
-                    tint = contentColor,
-                    modifier = Modifier.size(21.dp)
-                )
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-                    color = contentColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+        Column(
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                imageVector = if (proximity > 0.5f || selected) tab.selectedIcon else tab.icon,
+                contentDescription = tab.label,
+                tint = contentColor,
+                modifier = Modifier
+                    .size(21.dp)
+                    .graphicsLayer {
+                        scaleX = iconScale
+                        scaleY = iconScale
+                    }
+            )
+            Spacer(Modifier.height(3.dp))
+            Text(
+                text = tab.label,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = if (proximity > 0.5f || selected) FontWeight.Bold else FontWeight.SemiBold,
+                color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

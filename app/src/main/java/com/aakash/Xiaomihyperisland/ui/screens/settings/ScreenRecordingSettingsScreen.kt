@@ -33,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -65,7 +66,6 @@ import com.aakash.Xiaomihyperisland.models.ScreenRecordingLeftDesign
 import com.aakash.Xiaomihyperisland.models.ScreenRecordingRightDesign
 import com.aakash.Xiaomihyperisland.ui.components.ExpressiveSectionTitle
 import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
-import com.aakash.Xiaomihyperisland.ui.components.HyperSteppedSlider
 import com.aakash.Xiaomihyperisland.ui.components.formatSeconds
 import com.aakash.Xiaomihyperisland.ui.components.timeoutSteps
 import com.aakash.Xiaomihyperisland.ui.theme.HyperBridgeTheme
@@ -322,13 +322,15 @@ fun ScreenRecordingSettingsContent(
                                 fontWeight = FontWeight.Bold
                             )
 
-                            HyperSteppedSlider(
-                                values = timeoutSteps,
-                                selectedValue = savedTimeout,
-                                fallbackIndex = 0,
-                                onValueSelected = { selectedSeconds ->
+                            val currentIndex = timeoutSteps.indexOf(savedTimeout).coerceAtLeast(0).toFloat()
+                            Slider(
+                                value = currentIndex,
+                                onValueChange = { index ->
+                                    val selectedSeconds = timeoutSteps[index.toInt()]
                                     onSavedTimeoutChange(selectedSeconds)
                                 },
+                                valueRange = 0f..(timeoutSteps.size - 1).toFloat(),
+                                steps = timeoutSteps.size - 2,
                                 colors = SliderDefaults.colors(
                                     thumbColor = hyperColors.blue,
                                     activeTrackColor = hyperColors.blue,

@@ -61,6 +61,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -94,7 +95,6 @@ import com.aakash.Xiaomihyperisland.models.WidgetConfig
 import com.aakash.Xiaomihyperisland.models.WidgetRenderMode
 import com.aakash.Xiaomihyperisland.models.WidgetSize
 import com.aakash.Xiaomihyperisland.ui.components.HyperHeaderActionButton
-import com.aakash.Xiaomihyperisland.ui.components.HyperSlider
 import com.aakash.Xiaomihyperisland.ui.theme.HyperIcons
 import com.aakash.Xiaomihyperisland.ui.theme.HyperUiTheme
 import kotlinx.coroutines.flow.first
@@ -348,12 +348,12 @@ fun WidgetConfigScreen(
                                     isTimeoutEnabled = isTimeoutEnabled,
                                     onTimeoutEnabledChange = { isTimeoutEnabled = it },
                                     timeoutSeconds = timeoutSeconds,
-                                    onTimeoutChange = { timeoutSeconds = it.roundToInt().coerceIn(1, 30) },
+                                    onTimeoutChange = { timeoutSeconds = it.toInt() },
                                     renderMode = renderMode,
                                     autoUpdateEnabled = autoUpdateEnabled,
                                     onAutoUpdateChange = { autoUpdateEnabled = it },
                                     updateInterval = updateInterval,
-                                    onUpdateIntervalChange = { updateInterval = it.roundToInt().coerceIn(0, 60).toFloat() }
+                                    onUpdateIntervalChange = { updateInterval = it }
                                 )
                             }
                         }
@@ -555,11 +555,11 @@ fun BehaviorSettings(
                     fontWeight = FontWeight.Bold,
                     color = HyperUiTheme.colors.blue
                 )
-                HyperSlider(
+                Slider(
                     value = timeoutSeconds.toFloat(),
                     onValueChange = onTimeoutChange,
                     valueRange = 1f..30f,
-                    hapticStep = 1f
+                    steps = 28
                 )
             }
         }
@@ -584,11 +584,11 @@ fun BehaviorSettings(
                             fontWeight = FontWeight.Bold,
                             color = HyperUiTheme.colors.blue
                         )
-                        HyperSlider(
+                        Slider(
                             value = updateInterval,
                             onValueChange = onUpdateIntervalChange,
                             valueRange = 0f..60f,
-                            hapticStep = 5f
+                            steps = 10
                         )
                         Text(
                             stringResource(R.string.config_refresh_warning),
